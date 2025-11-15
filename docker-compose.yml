@@ -6,8 +6,8 @@ services:
     container_name: boardgame_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: platform
-      POSTGRES_PASSWORD: dev_password
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
@@ -44,8 +44,8 @@ services:
     container_name: boardgame_rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: platform
-      RABBITMQ_DEFAULT_PASS: dev_password
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
     ports:
       - "5672:5672"   # AMQP
       - "15672:15672" # Management UI
@@ -72,6 +72,7 @@ services:
       KC_DB_PASSWORD: dev_password
       KC_HOSTNAME_STRICT: false
       KC_HTTP_ENABLED: true
+      KC_HEALTH_ENABLED: true
     ports:
       - "8080:8080"
     command: start-dev
@@ -81,187 +82,203 @@ services:
     networks:
       - boardgame-network
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;grep 'HTTP/1.1 200 OK' <&3"]
-      interval: 30s
-      timeout: 10s
-      retries: 10
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.0/8080 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
 
   # ============================================
   # APPLICATION SERVICES
   # ============================================
-  # Images are built by GitLab CI/CD and pulled from GitLab Container Registry
-  # To use pre-built images, set CI_REGISTRY_IMAGE environment variable
-  # Example: export CI_REGISTRY_IMAGE=registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2
+  # For PRODUCTION (pull from GitLab Container Registry):
+  #   Uncomment 'image:' and comment out 'build:'
+  # For LOCAL DEVELOPMENT (build from source):
+  #   Comment out 'image:' and uncomment 'build:'
   
-  # platform-backend:
-  #   image: ${CI_REGISTRY_IMAGE}/backend:latest
-  #   # For local development with build:
-  #   # build:
-  #   #   context: ./backend
-  #   #   dockerfile: Dockerfile
-  #   container_name: platform_backend
-  #   restart: unless-stopped
-  #   environment:
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/boardgame_platform
-  #     SPRING_DATASOURCE_USERNAME: platform
-  #     SPRING_DATASOURCE_PASSWORD: dev_password
-  #     SPRING_REDIS_HOST: redis
-  #     SPRING_REDIS_PORT: 6379
-  #     SPRING_RABBITMQ_HOST: rabbitmq
-  #     SPRING_RABBITMQ_PORT: 5672
-  #     SPRING_RABBITMQ_USERNAME: platform
-  #     SPRING_RABBITMQ_PASSWORD: dev_password
-  #     KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
-  #   ports:
-  #     - "8081:8081"
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #     rabbitmq:
-  #       condition: service_healthy
-  #     keycloak:
-  #       condition: service_healthy
-  #   networks:
-  #     - boardgame-network
+  platform-backend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2/backend:latest
+    # Local development: Build from source
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: platform_backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/boardgame_platform
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - boardgame-network
 
-  # platform-frontend:
-  #   image: ${CI_REGISTRY_IMAGE}/frontend:latest
-  #   # For local development with build:
-  #   # build:
-  #   #   context: ./frontend
-  #   #   dockerfile: Dockerfile
-  #   container_name: platform_frontend
-  #   restart: unless-stopped
-  #   ports:
-  #     - "3000:3000"
-  #   environment:
-  #     VITE_API_URL: http://localhost:8081
-  #     VITE_KEYCLOAK_URL: http://localhost:8080
-  #   depends_on:
-  #     - platform-backend
-  #   networks:
-  #     - boardgame-network
+  platform-frontend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2/frontend:latest
+    # Local development: Build from source
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: platform_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_URL: http://localhost:8081
+      VITE_KEYCLOAK_URL: http://localhost:8080
+    depends_on:
+      - platform-backend
+    networks:
+      - boardgame-network
 
-  # tictactoe-backend:
-  #   image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/tic-tac-toe/backend:latest
-  #   # For local development with build:
-  #   # build:
-  #   #   context: ../tic-tac-toe/backend
-  #   #   dockerfile: Dockerfile
-  #   container_name: tictactoe_backend
-  #   restart: unless-stopped
-  #   environment:
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tictactoe
-  #     SPRING_DATASOURCE_USERNAME: platform
-  #     SPRING_DATASOURCE_PASSWORD: dev_password
-  #     SPRING_RABBITMQ_HOST: rabbitmq
-  #     SPRING_RABBITMQ_PORT: 5672
-  #     SPRING_RABBITMQ_USERNAME: platform
-  #     SPRING_RABBITMQ_PASSWORD: dev_password
-  #     KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
-  #     PLATFORM_URL: http://platform-backend:8081
-  #   ports:
-  #     - "8082:8082"
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     rabbitmq:
-  #       condition: service_healthy
-  #     keycloak:
-  #       condition: service_healthy
-  #   networks:
-  #     - boardgame-network
+  tictactoe-backend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/tic-tac-toe/backend:latest
+    # Local development: Build from source
+    build:
+      context: ../tic-tac-toe/backend
+      dockerfile: Dockerfile
+    container_name: tictactoe_backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tictactoe
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      PLATFORM_URL: http://platform-backend:8081
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - boardgame-network
 
-  # tictactoe-frontend:
-  #   image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/tic-tac-toe/frontend:latest
-  #   # For local development with build:
-  #   # build:
-  #   #   context: ../tic-tac-toe/frontend
-  #   #   dockerfile: Dockerfile
-  #   container_name: tictactoe_frontend
-  #   restart: unless-stopped
-  #   ports:
-  #     - "3001:3000"
-  #   environment:
-  #     VITE_GAME_API_URL: http://localhost:8082
-  #     VITE_PLATFORM_API_URL: http://localhost:8081
-  #     VITE_KEYCLOAK_URL: http://localhost:8080
-  #   depends_on:
-  #     - tictactoe-backend
-  #   networks:
-  #     - boardgame-network
+  tictactoe-frontend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/tic-tac-toe/frontend:latest
+    # Local development: Build from source
+    build:
+      context: ../tic-tac-toe/frontend
+      dockerfile: Dockerfile
+    container_name: tictactoe_frontend
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      VITE_GAME_API_URL: http://localhost:8082
+      VITE_PLATFORM_API_URL: http://localhost:8081
+      VITE_KEYCLOAK_URL: http://localhost:8080
+    depends_on:
+      - tictactoe-backend
+    networks:
+      - boardgame-network
 
-  # showcase-backend:
-  #   image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/showcase-game/backend:latest
-  #   # For local development with build:
-  #   # build:
-  #   #   context: ../showcase-game/backend
-  #   #   dockerfile: Dockerfile
-  #   container_name: showcase_backend
-  #   restart: unless-stopped
-  #   environment:
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/showcase
-  #     SPRING_DATASOURCE_USERNAME: platform
-  #     SPRING_DATASOURCE_PASSWORD: dev_password
-  #     SPRING_RABBITMQ_HOST: rabbitmq
-  #     SPRING_RABBITMQ_PORT: 5672
-  #     SPRING_RABBITMQ_USERNAME: platform
-  #     SPRING_RABBITMQ_PASSWORD: dev_password
-  #     KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
-  #     PLATFORM_URL: http://platform-backend:8081
-  #   ports:
-  #     - "8083:8083"
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     rabbitmq:
-  #       condition: service_healthy
-  #     keycloak:
-  #       condition: service_healthy
-  #   networks:
-  #     - boardgame-network
+  showcase-backend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/showcase-game/backend:latest
+    # Local development: Build from source
+    build:
+      context: ../showcase-game/backend
+      dockerfile: Dockerfile
+    container_name: showcase_backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/showcase
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      PLATFORM_URL: http://platform-backend:8081
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - boardgame-network
 
-  # showcase-frontend:
-  #   build:
-  #     context: ../showcase-game/frontend
-  #     dockerfile: Dockerfile
-  #   container_name: showcase_frontend
-  #   restart: unless-stopped
-  #   ports:
-  #     - "3002:3000"
-  #   environment:
-  #     VITE_GAME_API_URL: http://localhost:8083
-  #     VITE_PLATFORM_API_URL: http://localhost:8081
-  #     VITE_KEYCLOAK_URL: http://localhost:8080
-  #   depends_on:
-  #     - showcase-backend
-  #   networks:
-  #     - boardgame-network
+  showcase-frontend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/showcase-game/frontend:latest
+    # Local development: Build from source
+    build:
+      context: ../showcase-game/frontend
+      dockerfile: Dockerfile
+    container_name: showcase_frontend
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      VITE_GAME_API_URL: http://localhost:8083
+      VITE_PLATFORM_API_URL: http://localhost:8081
+      VITE_KEYCLOAK_URL: http://localhost:8080
+    depends_on:
+      - showcase-backend
+    networks:
+      - boardgame-network
 
-  # external-adapter:
-  #   build:
-  #     context: ../external-game-adaptor/backend
-  #     dockerfile: Dockerfile
-  #   container_name: external_adapter
-  #   restart: unless-stopped
-  #   environment:
-  #     SPRING_RABBITMQ_HOST: rabbitmq
-  #     SPRING_RABBITMQ_PORT: 5672
-  #     SPRING_RABBITMQ_USERNAME: platform
-  #     SPRING_RABBITMQ_PASSWORD: dev_password
-  #     KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
-  #     PLATFORM_URL: http://platform-backend:8081
-  #   ports:
-  #     - "8084:8084"
-  #   depends_on:
-  #     rabbitmq:
-  #       condition: service_healthy
-  #     keycloak:
-  #       condition: service_healthy
-  #   networks:
-  #     - boardgame-network
+  external-adapter:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/external-game-adaptor/backend:latest
+    # Local development: Build from source
+    build:
+      context: ../external-game-adaptor/backend
+      dockerfile: Dockerfile
+    container_name: external_adapter
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/external_adapter
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      PLATFORM_URL: http://platform-backend:8081
+    ports:
+      - "8084:8084"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - boardgame-network
 
 
 volumes:

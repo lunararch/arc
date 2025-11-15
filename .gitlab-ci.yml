@@ -4,16 +4,13 @@ stages:
   - deploy
 
 variables:
-  # GitLab Container Registry
   REGISTRY: $CI_REGISTRY
   BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend
   FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend
   
-  # Docker build settings
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
 
-# Build backend Docker image
 build-backend:
   stage: build
   image: docker:24-cli
@@ -22,21 +19,16 @@ build-backend:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    # Build the backend image
     - docker build -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $BACKEND_IMAGE:latest ./backend
     
-    # Push both tags
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $BACKEND_IMAGE:latest
   only:
     - main
     - develop
-  # Remove or update tags based on available runners
-  # For GitLab.com shared runners, remove 'tags:' or use 'saas-linux-small-amd64'
   tags:
-    - saas-linux-small-amd64
+    - saas-linux-medium-amd64
 
-# Build frontend Docker image
 build-frontend:
   stage: build
   image: docker:24-cli
@@ -45,21 +37,16 @@ build-frontend:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    # Build the frontend image
     - docker build -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $FRONTEND_IMAGE:latest ./frontend
     
-    # Push both tags
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $FRONTEND_IMAGE:latest
   only:
     - main
     - develop
-  # Remove or update tags based on available runners
-  # For GitLab.com shared runners, remove 'tags:' or use 'saas-linux-small-amd64'
   tags:
-    - saas-linux-small-amd64
+    - saas-linux-medium-amd64
 
-# Optional: Run tests before building
 test-backend:
   stage: test
   image: gradle:8.14-jdk21
