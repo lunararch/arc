@@ -1,0 +1,90 @@
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  # GitLab Container Registry
+  REGISTRY: $CI_REGISTRY
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend
+  
+  # Docker build settings
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+
+# Build backend Docker image
+build-backend:
+  stage: build
+  image: docker:24-cli
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    # Build the backend image
+    - docker build -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $BACKEND_IMAGE:latest ./backend
+    
+    # Push both tags
+    - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $BACKEND_IMAGE:latest
+  only:
+    - main
+    - develop
+  tags:
+    - docker
+
+# Build frontend Docker image
+build-frontend:
+  stage: build
+  image: docker:24-cli
+  services:
+    - docker:24-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    # Build the frontend image
+    - docker build -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $FRONTEND_IMAGE:latest ./frontend
+    
+    # Push both tags
+    - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $FRONTEND_IMAGE:latest
+  only:
+    - main
+    - develop
+  tags:
+    - docker
+
+# Optional: Run tests before building
+test-backend:
+  stage: test
+  image: gradle:8.14-jdk21
+  script:
+    - cd backend
+    - gradle test
+  artifacts:
+    reports:
+      junit: backend/build/test-results/test/TEST-*.xml
+  only:
+    - main
+    - develop
+    - merge_requests
+
+# Optional: Deploy to staging/production
+# deploy-staging:
+#   stage: deploy
+#   script:
+#     - echo "Deploy to staging environment"
+#     - ssh user@staging-server "cd /app && docker-compose pull && docker-compose up -d"
+#   only:
+#     - develop
+#   when: manual
+
+# deploy-production:
+#   stage: deploy
+#   script:
+#     - echo "Deploy to production environment"
+#     - ssh user@prod-server "cd /app && docker-compose pull && docker-compose up -d"
+#   only:
+#     - main
+#   when: manual
