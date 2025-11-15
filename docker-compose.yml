@@ -1,4 +1,4 @@
-name: SteamV2
+name: Arc
 
 services:
   postgres:
@@ -98,7 +98,7 @@ services:
 
   platform-backend:
     # Production: Pull from registry
-    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2/backend:latest
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/arc/backend:latest
     # Local development: Build from source
     build:
       context: ./backend
@@ -132,7 +132,7 @@ services:
 
   platform-frontend:
     # Production: Pull from registry
-    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2/frontend:latest
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/arc/frontend:latest
     # Local development: Build from source
     build:
       context: ./frontend

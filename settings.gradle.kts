@@ -1,4 +1,4 @@
-rootProject.name="steamv2"
+rootProject.name="arc"
 
 include("backend", "frontend")
 

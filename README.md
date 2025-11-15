@@ -1,4 +1,4 @@
-# steamV2
+# Arc
 
 
 
@@ -22,7 +22,7 @@ git push -uf origin main
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/arc/-/settings/integrations)
 
 ## Collaborate with your team
 
