@@ -1,4 +1,4 @@
-package be.kdg.ip3.backend;
+package be.kdg.ip3.arc;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
