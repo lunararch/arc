@@ -1,4 +1,4 @@
-package be.kdg.ip3.backend;
+package be.kdg.ip3.arc;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
