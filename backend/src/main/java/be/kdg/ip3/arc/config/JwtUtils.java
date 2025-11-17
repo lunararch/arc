@@ -13,17 +13,17 @@ import java.util.Set;
 @Component
 public class JwtUtils {
     public SecurityContext extractSecurityContext(Jwt jwt) {
-        return SecurityContext.builder()
-                .userId(jwt.getSubject())
-                .username(jwt.getClaimAsString("preferred_username"))
-                .email(jwt.getClaimAsString("email"))
-                .firstName(jwt.getClaimAsString("given_name"))
-                .lastName(jwt.getClaimAsString("family_name"))
-                .roles(extractRoles(jwt))
-                .tokenId(jwt.getId())
-                .expirationTime(jwt.getExpiresAt() != null ? jwt.getExpiresAt().getEpochSecond() : 0)
-                .issuedAt(jwt.getIssuedAt() != null ? jwt.getIssuedAt().getEpochSecond() : 0)
-                .build();
+        return new SecurityContext(
+                jwt.getSubject(),
+                jwt.getClaimAsString("preferred_username"),
+                jwt.getClaimAsString("email"),
+                jwt.getClaimAsString("given_name"),
+                jwt.getClaimAsString("family_name"),
+                extractRoles(jwt),
+                jwt.getId(),
+                jwt.getExpiresAt() != null ? jwt.getExpiresAt().getEpochSecond() : 0,
+                jwt.getIssuedAt() != null ? jwt.getIssuedAt().getEpochSecond() : 0
+        );
     }
 
     public SecurityContext extractSecurityContext(Authentication authentication) {

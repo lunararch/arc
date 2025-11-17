@@ -38,7 +38,8 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/available").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/games/register").permitAll() // For game self-registration
+                        .requestMatchers(HttpMethod.GET, "/api/games/**").permitAll()
+//                        .requestMatchers(HttpMethod.POST, "/api/games/register").permitAll() // For game self-registration
 
                         // Player endpoints - require 'player' role
                         .requestMatchers(HttpMethod.GET, "/api/profile/**").hasRole("player")
@@ -58,6 +59,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/admin/**").hasRole("admin")
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/**").hasRole("admin")
                         .requestMatchers(HttpMethod.GET, "/api/analytics/**").hasRole("admin")
+                        .requestMatchers(HttpMethod.POST, "/api/games/register").hasRole("admin")
 
                         // All other requests require authentication
                         .anyRequest().authenticated()

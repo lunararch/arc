@@ -1,0 +1,99 @@
+package be.kdg.ip3.arc.gamecatalog.api;
+
+import be.kdg.ip3.arc.gamecatalog.api.dto.GameDTO;
+import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationRequest;
+import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationResponse;
+import be.kdg.ip3.arc.gamecatalog.application.GameCatalogService;
+import be.kdg.ip3.arc.gamecatalog.exceptions.GameAlreadyExistsException;
+import be.kdg.ip3.arc.gamecatalog.exceptions.GameNotFoundException;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/games")
+@CrossOrigin(origins = "*")
+public class GameCatalogController {
+    private static final Logger log = LoggerFactory.getLogger(GameCatalogController.class);
+    private final GameCatalogService gameCatalogService;
+
+    public GameCatalogController(GameCatalogService gameCatalogService) {
+        this.gameCatalogService = gameCatalogService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<GameRegistrationResponse> registerGame(
+            @Valid @RequestBody GameRegistrationRequest request) {
+        try {
+            log.info("Received game registration request for: {}", request.getName());
+            GameRegistrationResponse response = gameCatalogService.registerGame(request);
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (GameAlreadyExistsException e) {
+            log.warn("Game registration failed: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new GameRegistrationResponse(
+                            null,
+                            null,
+                            "ERROR",
+                            e.getMessage()
+                    ));
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GameDTO>> getAllGames() {
+        List<GameDTO> games = gameCatalogService.getAllGames();
+        return ResponseEntity.ok(games);
+    }
+
+    @GetMapping("/active")
+    public ResponseEntity<List<GameDTO>> getActiveGames() {
+        List<GameDTO> games = gameCatalogService.getActiveGames();
+        return ResponseEntity.ok(games);
+    }
+
+    @GetMapping("/{gameId}")
+    public ResponseEntity<GameDTO> getGameById(@PathVariable String gameId) {
+        try {
+            GameDTO game = gameCatalogService.getGameById(gameId);
+            return ResponseEntity.ok(game);
+        } catch (GameNotFoundException e) {
+            log.warn("Game not found: {}", gameId);
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping("/{gameId}/heartbeat")
+    public ResponseEntity<Void> updateHeartbeat(@PathVariable String gameId) {
+        try {
+            gameCatalogService.updateHeartbeat(gameId);
+            return ResponseEntity.ok().build();
+        } catch (GameNotFoundException e) {
+            log.warn("Game not found for heartbeat: {}", gameId);
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping("/{gameId}/deactivate")
+    public ResponseEntity<Void> deactivateGame(@PathVariable String gameId) {
+        try {
+            gameCatalogService.deactivateGame(gameId);
+            return ResponseEntity.ok().build();
+        } catch (GameNotFoundException e) {
+            log.warn("Game not found for deactivation: {}", gameId);
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleException(Exception e) {
+        log.error("Error in game catalog controller", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("An error occurred: " + e.getMessage());
+    }
+}

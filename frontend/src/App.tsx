@@ -1,68 +1,114 @@
 import { useState } from 'react'
 import { useAuth } from './context/AuthContext'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { GameCatalog } from './components/GameCatalog/GameCatalog'
+import { GameRegistrationForm } from './components/Admin/GameRegistrationForm'
 import './App.css'
 
+type View = 'games' | 'register' | 'store' | 'friends';
+
 function App() {
-  const [count, setCount] = useState(0)
-  const { authenticated, user, login, logout, isAdmin, isPlayer } = useAuth()
+  const { authenticated, user, login, logout, isAdmin } = useAuth()
+  const [currentView, setCurrentView] = useState<View>('games');
+
+  if (!authenticated) {
+    return (
+      <div className="login-container">
+        <div className="login-card card">
+          <h1>🎮 Arc Platform</h1>
+          <p>Board Game Platform</p>
+          <button onClick={login} className="btn-primary">
+            🔐 Login with Keycloak
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Board Game Platform - Arc</h1>
-      
-      {/* Authentication Section */}
-      <div className="card" style={{ marginBottom: '20px' }}>
-        {!authenticated ? (
-          <div>
-            <h2>Welcome! Please login</h2>
-            <button onClick={login} style={{ padding: '10px 20px', fontSize: '16px' }}>
-              🔐 Login with Keycloak
-            </button>
-          </div>
-        ) : (
-          <div>
-            <h2>Welcome, {user?.firstName || user?.username || 'User'}! 👋</h2>
-            <p>Email: {user?.email}</p>
-            <p>
-              Roles: 
-              {isPlayer() && <span style={{ color: 'green' }}> Player ✓</span>}
-              {isAdmin() && <span style={{ color: 'blue' }}> Admin ✓</span>}
-            </p>
-            <button onClick={logout} style={{ padding: '10px 20px', fontSize: '16px', backgroundColor: '#d9534f' }}>
-              🚪 Logout
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Only show this if authenticated */}
-      {authenticated && (
-        <div className="card">
-          <button onClick={() => setCount((count) => count + 1)}>
-            count is {count}
-          </button>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test HMR
-          </p>
+    <div className="app-layout">
+      {/* Sidebar */}
+      <aside className="app-sidebar">
+        <div className="app-sidebar__header">
+          <h2>≡ My dashboard</h2>
         </div>
-      )}
+        
+        <nav className="app-sidebar__nav">
+          <div 
+            className={`nav-item ${currentView === 'games' ? 'active' : ''}`}
+            onClick={() => setCurrentView('games')}
+          >
+            🎮 Game Catalog
+          </div>
+          
+          {isAdmin() && (
+            <div 
+              className={`nav-item ${currentView === 'register' ? 'active' : ''}`}
+              onClick={() => setCurrentView('register')}
+            >
+              ➕ Register Game
+            </div>
+          )}
+          
+          <div 
+            className={`nav-item ${currentView === 'store' ? 'active' : ''}`}
+            onClick={() => setCurrentView('store')}
+          >
+            🏪 Store
+          </div>
+          
+          <div 
+            className={`nav-item ${currentView === 'friends' ? 'active' : ''}`}
+            onClick={() => setCurrentView('friends')}
+          >
+            👥 Friends
+          </div>
+        </nav>
+      </aside>
 
-      {!authenticated && (
-        <p className="read-the-docs">
-          You need to login to access the platform features
-        </p>
-      )}
-    </>
+      <main className="app-main">
+        <header className="app-header">
+          <div className="app-header__search">
+            <input 
+              type="search" 
+              placeholder="🔍 Search..." 
+              className="search-input"
+            />
+          </div>
+          
+          <div className="app-header__actions">
+            <button className="user-menu">
+              <div className="user-menu__avatar">
+                {user?.firstName?.[0] || user?.username?.[0] || 'U'}
+              </div>
+              <span className="user-menu__name">
+                {user?.firstName || user?.username || 'User'}
+              </span>
+            </button>
+            
+            <button onClick={logout} className="btn-danger">
+              Logout
+            </button>
+          </div>
+        </header>
+
+        <div className="app-content">
+          {currentView === 'games' && <GameCatalog />}
+          {currentView === 'register' && isAdmin() && <GameRegistrationForm />}
+          {currentView === 'store' && (
+            <div className="card">
+              <h2>Store</h2>
+              <p>Store coming soon...</p>
+            </div>
+          )}
+          {currentView === 'friends' && (
+            <div className="card">
+              <h2>Friends</h2>
+              <p>Friends list coming soon...</p>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
   )
 }
 

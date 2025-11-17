@@ -1,0 +1,80 @@
+### STEP 1: Obtain Admin Access Token (RUN THIS FIRST!)
+# This gets an access token for the admin user
+# The token is automatically saved to {{access_token}} variable
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+    &client_id=platform-backend
+    &client_secret=kkvpEUxrAjKdo4vBg2SLRWdAtANDWHJM
+    &username=admin.user
+    &password=admin123
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+    client.global.set("refresh_token", response.body.refresh_token);
+    client.log("✅ Admin token saved! Expires in: " + response.body.expires_in + " seconds");
+%}
+
+
+### STEP 2: Register Tic-Tac-Toe Game
+# Requires ADMIN role - make sure you ran STEP 1 first!
+POST http://localhost:8081/api/games/register
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "name": "Tic-Tac-Toe",
+  "description": "Classic Tic-Tac-Toe game with single player (AI) and multiplayer modes",
+  "version": "1.0.0",
+  "iconUrl": "http://localhost:3001/tictactoe-icon.png",
+  "gameUrl": "http://localhost:3001",
+  "achievements": [
+    "First Win - Win your first game",
+    "Unbeatable - Win 3 games in a row",
+    "Quick Thinker - Win a game in under 30 seconds",
+    "AI Slayer - Defeat the AI on hard difficulty",
+    "Comeback King - Win after being one move from defeat"
+  ]
+}
+
+###
+
+### Register Showcase Game (Example)
+POST http://localhost:8081/api/games/register
+Content-Type: application/json
+
+{
+  "name": "Showcase Game",
+  "description": "Demo game showcasing platform features",
+  "version": "1.0.0",
+  "iconUrl": "http://localhost:3002/showcase-icon.png",
+  "gameUrl": "http://localhost:3002"
+}
+
+###
+
+### Get All Games
+GET http://localhost:8081/api/games
+
+###
+
+### Get Active Games Only
+GET http://localhost:8081/api/games/active
+
+###
+
+### Get Specific Game by ID (replace with actual game ID)
+GET http://localhost:8081/api/games/{{gameId}}
+
+###
+
+### Update Game Heartbeat (replace with actual game ID)
+POST http://localhost:8081/api/games/{{gameId}}/heartbeat
+
+###
+
+### Deactivate Game (replace with actual game ID)
+POST http://localhost:8081/api/games/{{gameId}}/deactivate
+
+###
