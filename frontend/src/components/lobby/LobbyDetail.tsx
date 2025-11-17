@@ -3,15 +3,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { lobbyApi } from '../../services/lobbyApi';
 import { LobbyStatus } from '../../types/lobby';
 import LobbyCountdown from './LobbyCountdown';
-import { useLobby } from '../../hooks/useLobbyQueries';
+import { useLobby } from '../../hooks';
 import { 
   useLeaveLobby, 
   useSetReady, 
   useStartGame, 
   useDeleteLobby 
-} from '../../hooks/useLobbyMutations';
-import { useAutoStartCheck, useStopPollingOnGameStart } from '../../hooks/useLobbyEffects';
-import { useIsHost, useIsParticipant, useIsReady } from '../../hooks/useLobbyUser';
+} from '../../hooks';
+import { useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect } from '../../hooks/useLobbyEffects';
+import { useIsHost, useIsParticipant, useIsReady } from '../../hooks';
 
 interface LobbyDetailProps {
   lobbyId: string;
@@ -23,19 +23,17 @@ export default function LobbyDetail({ lobbyId, currentUserId, onBack }: LobbyDet
   const queryClient = useQueryClient();
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  // Query lobby details with custom hook
   const { data: lobby, isLoading, error } = useLobby(lobbyId, autoRefresh ? 2000 : undefined);
 
-  // Check if user has specific roles
   const isHost = useIsHost(lobby?.hostUserId);
   const isParticipant = useIsParticipant(lobby?.participantIds);
   const isReady = useIsReady(lobby?.readyParticipantIds);
 
-  // Auto-start check and polling control
   useAutoStartCheck(lobbyId, lobby?.status);
   useStopPollingOnGameStart(lobby?.status, setAutoRefresh);
+  
+  useGameRedirect(lobbyId, lobby?.gameId, lobby?.status, lobby?.participantIds);
 
-  // Mutations with custom hooks
   const leaveMutation = useLeaveLobby(onBack);
   const readyMutation = useSetReady(lobbyId);
   const startMutation = useStartGame(lobbyId);
@@ -97,7 +95,6 @@ export default function LobbyDetail({ lobbyId, currentUserId, onBack }: LobbyDet
           </div>
         </div>
 
-        {/* Always show countdown timer when lobby is waiting or full */}
         {(lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) && (
           <LobbyCountdown 
             createdAt={lobby.createdAt}

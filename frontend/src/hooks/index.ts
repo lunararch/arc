@@ -12,7 +12,7 @@ export {
 } from './useLobbyMutations';
 
 // Effect hooks
-export { useAutoStartCheck, useStopPollingOnGameStart } from './useLobbyEffects';
+export { useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect } from './useLobbyEffects';
 
 // User hooks
 export {

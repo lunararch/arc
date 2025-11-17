@@ -1,42 +1,93 @@
-import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { lobbyApi } from '../services/lobbyApi';
-import { LobbyStatus } from '../types/lobby';
+import {useEffect} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
+import {lobbyApi} from '../services/lobbyApi'
+import {api} from '../services/api';
+import {getKeycloak} from '../keycloak';
+import {LobbyStatus} from '../types/lobby';
 
-/**
- * Hook to automatically check for auto-start conditions
- * Runs every 3 seconds while lobby is in WAITING or FULL status
- */
+
 export function useAutoStartCheck(lobbyId: string | null, status: LobbyStatus | undefined) {
-  const queryClient = useQueryClient();
+    const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (!lobbyId) return;
-    if (status !== LobbyStatus.WAITING && status !== LobbyStatus.FULL) return;
+    useEffect(() => {
+        if (!lobbyId) return;
+        if (status !== LobbyStatus.WAITING && status !== LobbyStatus.FULL) return;
 
-    const interval = setInterval(async () => {
-      try {
-        await lobbyApi.checkAutoStart(lobbyId);
-        queryClient.invalidateQueries({ queryKey: ['lobby', lobbyId] });
-      } catch (error) {
-        console.error('Error checking auto-start:', error);
-      }
-    }, 3000);
+        const interval = setInterval(async () => {
+            try {
+                await lobbyApi.checkAutoStart(lobbyId);
+                queryClient.invalidateQueries({queryKey: ['lobby', lobbyId]});
+            } catch (error) {
+                console.error('Error checking auto-start:', error);
+            }
+        }, 5000);
 
-    return () => clearInterval(interval);
-  }, [lobbyId, status, queryClient]);
+        return () => clearInterval(interval);
+    }, [lobbyId, status, queryClient]);
 }
 
-/**
- * Hook to stop polling when game starts or completes
- */
 export function useStopPollingOnGameStart(
-  status: LobbyStatus | undefined,
-  onStop: (shouldStop: boolean) => void
+    status: LobbyStatus | undefined,
+    onStop: (shouldStop: boolean) => void
 ) {
-  useEffect(() => {
-    if (status === LobbyStatus.IN_PROGRESS || status === LobbyStatus.COMPLETED) {
-      onStop(true);
-    }
-  }, [status, onStop]);
+    useEffect(() => {
+        if (status === LobbyStatus.IN_PROGRESS || status === LobbyStatus.COMPLETED) {
+            onStop(true);
+        }
+    }, [status, onStop]);
+}
+
+
+export function useGameRedirect(
+    lobbyId: string | null,
+    gameId: string | undefined,
+    status: LobbyStatus | undefined,
+    participantIds: string[] | undefined
+) {
+    useEffect(() => {
+        if (!lobbyId || !gameId) return;
+        if (status !== LobbyStatus.IN_PROGRESS) return;
+
+        const redirectToGame = async () => {
+            try {
+                const game = await api.getGameById(gameId);
+                const keycloak = getKeycloak();
+                const token = keycloak.token;
+                const myId = (keycloak as any).tokenParsed?.sub || (keycloak as any).subject || null;
+
+                if (!token) {
+                    console.error('No authentication token available for game redirect');
+                    return;
+                }
+
+                const participantsParam = participantIds && participantIds.length > 0
+                    ? `&participants=${encodeURIComponent(participantIds.join(','))}`
+                    : '';
+                const myIdParam = myId ? `&myId=${encodeURIComponent(myId)}` : '';
+
+                console.log('Redirecting with participants:', participantIds);
+                console.log('Participants param:', participantsParam);
+
+
+                const gameUrlMap: Record<string, string> = {
+                    'Tik Tak Teen': `http://localhost:3001/game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}`,
+                    //TOOD showcase spelleke
+                    //TOOD docent spelleke
+                };
+
+                const gameUrl = gameUrlMap[game.name] || gameUrlMap[game.name.toLowerCase()] || gameUrlMap[game.name.toUpperCase()];
+
+                if (gameUrl) {
+                    console.log(`Redirecting to ${game.name}: ${gameUrl.split('?')[0]}...`);
+                    window.location.href = gameUrl;
+                } else {
+                    console.warn(`No URL mapping found for game: ${game.name} (ID: ${gameId})`);
+                }
+            } catch (error) {
+                console.error('Error fetching game details for redirect:', error);
+            }
+        };
+
+        redirectToGame();
+    }, [lobbyId, gameId, status, participantIds]);
 }
