@@ -47,7 +47,6 @@ export async function apiCall<T>(
     return response.json();
 }
 
-// Define types for API responses
 interface UserProfile {
     id: string;
     username: string;
@@ -77,6 +76,27 @@ interface Analytics {
     [key: string]: unknown;
 }
 
+export interface GameRegistrationResponse {
+    gameId?: string;
+    name?: string;
+    status?: string;
+    message?: string;
+}
+
+export interface GameCatalogEntry {
+    gameId: string;
+    name: string;
+    description: string;
+    version: string;
+    iconUrl?: string;
+    gameUrl: string;
+    status: string;
+    registeredAt: string;
+    lastHeartbeat: string;
+    isOnline: boolean;
+    achievements?: string[];
+}
+
 export const api = {
     getProfile: () => apiCall<UserProfile>('/profile'),
     updateProfile: (data: Partial<UserProfile>) => apiCall<UserProfile>('/profile', {
@@ -85,6 +105,22 @@ export const api = {
     }),
 
     getAvailableGames: () => apiCall<Game[]>('/games/available'),
+    
+    getAllGames: () => apiCall<GameCatalogEntry[]>('/games'),
+    getActiveGames: () => apiCall<GameCatalogEntry[]>('/games/active'),
+    getGameById: (gameId: string) => apiCall<GameCatalogEntry>(`/games/${gameId}`),
+    registerGame: (data: {
+        name: string;
+        description: string;
+        version: string;
+        iconUrl?: string;
+        gameUrl: string;
+        achievements?: string[];
+    }) => apiCall<GameRegistrationResponse>('/games/register', {
+        method: 'POST',
+        body: JSON.stringify(data)
+    }),
+    
     startGame: (gameId: string) => apiCall<void>(`/games/${gameId}/play`, {
         method: 'POST'
     }),

@@ -1,14 +1,10 @@
 package be.kdg.ip3.arc.domain;
 
-import lombok.*;
+import lombok.Getter;
 
 import java.util.Set;
 
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class SecurityContext {
     private String userId;
     private String username;
@@ -19,6 +15,23 @@ public class SecurityContext {
     private String tokenId;
     private long expirationTime;
     private long issuedAt;
+
+    public SecurityContext() {
+    }
+
+    public SecurityContext(String userId, String username, String email,
+                           String firstName, String lastName, Set<String> roles,
+                           String tokenId, long expirationTime, long issuedAt) {
+        this.userId = userId;
+        this.username = username;
+        this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.roles = roles;
+        this.tokenId = tokenId;
+        this.expirationTime = expirationTime;
+        this.issuedAt = issuedAt;
+    }
 
     public boolean hasRole(String role) {
         return roles != null && roles.contains(role);

@@ -1,20 +1,26 @@
 package be.kdg.ip3.arc.domain;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class KeycloakConfiguration {
     private String realm;
     private String clientId;
     private String serverUrl;
     private String jwkSetUri;
     private String issuerUri;
+
+    public KeycloakConfiguration() {
+    }
+
+    public KeycloakConfiguration(String realm, String clientId, String serverUrl,
+                                 String jwkSetUri, String issuerUri) {
+        this.realm = realm;
+        this.clientId = clientId;
+        this.serverUrl = serverUrl;
+        this.jwkSetUri = jwkSetUri;
+        this.issuerUri = issuerUri;
+    }
 
     public String getTokenEndpoint() {
         return String.format("%s/realms/%s/protocol/openid-connect/token", serverUrl, realm);
