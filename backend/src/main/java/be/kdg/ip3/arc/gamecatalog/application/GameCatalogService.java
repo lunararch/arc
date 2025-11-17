@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 public class GameCatalogService {
     private static final Logger log = LoggerFactory.getLogger(GameCatalogService.class);
     private final GameRepository gameRepository;
-    private static final int HEARTBEAT_TIMEOUT_MINUTES = 5;
 
     public GameCatalogService(GameRepository gameRepository) {
         this.gameRepository = gameRepository;
@@ -33,11 +32,11 @@ public class GameCatalogService {
         }
 
         Game game = Game.create(
-                request.getName(),
-                request.getDescription(),
-                request.getVersion(),
-                request.getIconUrl(),
-                request.getGameUrl()
+            request.getName(),
+            request.getDescription(),
+            request.getVersion(),
+            request.getIconUrl(),
+            request.getGameUrl()
         );
 
         if (request.getAchievements() != null && !request.getAchievements().isEmpty()) {
@@ -89,7 +88,7 @@ public class GameCatalogService {
                 .collect(Collectors.toList());
     }
 
-    public List<Game> getAllGamesInternal() {
+    List<Game> getAllGamesInternal() {
         return gameRepository.findAll();
     }
 
@@ -108,7 +107,7 @@ public class GameCatalogService {
     public void updateHeartbeat(String gameId) {
         Game game = gameRepository.findById(GameId.of(gameId))
                 .orElseThrow(() -> new GameNotFoundException(gameId, "id"));
-
+        
         game.updateHeartbeat();
         gameRepository.save(game);
         log.debug("Updated heartbeat for game: {}", game.getName());
@@ -117,7 +116,7 @@ public class GameCatalogService {
     public void deactivateGame(String gameId) {
         Game game = gameRepository.findById(GameId.of(gameId))
                 .orElseThrow(() -> new GameNotFoundException(gameId, "id"));
-
+        
         game.deactivate();
         gameRepository.save(game);
         log.info("Deactivated game: {}", game.getName());
@@ -134,7 +133,7 @@ public class GameCatalogService {
                 game.getStatus().name(),
                 game.getRegisteredAt(),
                 game.getLastHeartbeat(),
-                game.isOnline(HEARTBEAT_TIMEOUT_MINUTES),
+                game.isOnline(),
                 game.getAchievements()
         );
     }

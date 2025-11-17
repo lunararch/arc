@@ -6,10 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
-public interface JpaGameRepository extends JpaRepository<JpaGameEntity, UUID> {
+public interface JpaGameRepository extends JpaRepository<JpaGameEntity, String> {
     Optional<JpaGameEntity> findByName(String name);
     List<JpaGameEntity> findByStatus(GameStatus status);
     boolean existsByName(String name);

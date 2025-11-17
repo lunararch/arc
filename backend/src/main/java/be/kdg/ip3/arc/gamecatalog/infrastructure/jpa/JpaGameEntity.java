@@ -1,5 +1,7 @@
 package be.kdg.ip3.arc.gamecatalog.infrastructure.jpa;
 
+import be.kdg.ip3.arc.gamecatalog.domain.Game;
+import be.kdg.ip3.arc.gamecatalog.domain.GameId;
 import be.kdg.ip3.arc.gamecatalog.domain.GameStatus;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -14,14 +16,13 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Entity
 @Table(name = "games")
 @Getter
 public class JpaGameEntity {
     @Id
-    private UUID id;
+    private String id;
 
     @Column(unique = true, nullable = false)
     private String name;
@@ -55,7 +56,7 @@ public class JpaGameEntity {
     public JpaGameEntity() {
     }
 
-    public JpaGameEntity(UUID id, String name, String description, String version,
+    public JpaGameEntity(String id, String name, String description, String version,
                          String iconUrl, String gameUrl, GameStatus status,
                          LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
                          List<String> achievements) {
@@ -69,5 +70,35 @@ public class JpaGameEntity {
         this.registeredAt = registeredAt;
         this.lastHeartbeat = lastHeartbeat;
         this.achievements = achievements;
+    }
+
+    public static JpaGameEntity toEntity(Game game) {
+        return new JpaGameEntity(
+                game.getGameId().value(),
+                game.getName(),
+                game.getDescription(),
+                game.getVersion(),
+                game.getIconUrl(),
+                game.getGameUrl(),
+                game.getStatus(),
+                game.getRegisteredAt(),
+                game.getLastHeartbeat(),
+                game.getAchievements()
+        );
+    }
+
+    public static Game toDomain(JpaGameEntity entity) {
+        return Game.reconstruct(
+                new GameId(entity.getId()),
+                entity.getName(),
+                entity.getDescription(),
+                entity.getVersion(),
+                entity.getIconUrl(),
+                entity.getGameUrl(),
+                entity.getStatus(),
+                entity.getRegisteredAt(),
+                entity.getLastHeartbeat(),
+                entity.getAchievements()
+        );
     }
 }

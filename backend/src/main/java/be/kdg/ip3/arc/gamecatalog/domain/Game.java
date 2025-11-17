@@ -18,6 +18,8 @@ public class Game {
     private LocalDateTime lastHeartbeat;
     private List<String> achievements;
 
+    public static final int HEARTBEAT_TIMEOUT_MINUTES = 5;
+
     public Game(GameId gameId, String name, String description, String version,
                  String iconUrl, String gameUrl, GameStatus status,
                  LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
@@ -50,6 +52,14 @@ public class Game {
         );
     }
 
+    public static Game reconstruct(GameId gameId, String name, String description, String version,
+                                   String iconUrl, String gameUrl, GameStatus status,
+                                   LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
+                                   List<String> achievements) {
+        return new Game(gameId, name, description, version, iconUrl, gameUrl,
+                status, registeredAt, lastHeartbeat, achievements);
+    }
+
     public void updateHeartbeat() {
         this.lastHeartbeat = LocalDateTime.now();
         this.status = GameStatus.ACTIVE;
@@ -59,9 +69,9 @@ public class Game {
         this.status = GameStatus.INACTIVE;
     }
 
-    public boolean isOnline(int timeoutMinutes) {
+    public boolean isOnline() {
         return status == GameStatus.ACTIVE &&
-                lastHeartbeat.plusMinutes(timeoutMinutes).isAfter(LocalDateTime.now());
+                lastHeartbeat.plusMinutes(HEARTBEAT_TIMEOUT_MINUTES).isAfter(LocalDateTime.now());
     }
 
     public Game updateDetails(String description, String version, String iconUrl,
@@ -73,13 +83,5 @@ public class Game {
         this.achievements = achievements;
         this.lastHeartbeat = LocalDateTime.now();
         return this;
-    }
-
-    public static Game reconstruct(GameId gameId, String name, String description, String version,
-                                   String iconUrl, String gameUrl, GameStatus status,
-                                   LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
-                                   List<String> achievements) {
-        return new Game(gameId, name, description, version, iconUrl, gameUrl,
-                status, registeredAt, lastHeartbeat, achievements);
     }
 }

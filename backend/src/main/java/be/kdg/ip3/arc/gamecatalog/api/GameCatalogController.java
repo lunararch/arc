@@ -17,7 +17,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/games")
-@CrossOrigin(origins = "*")
 public class GameCatalogController {
     private static final Logger log = LoggerFactory.getLogger(GameCatalogController.class);
     private final GameCatalogService gameCatalogService;

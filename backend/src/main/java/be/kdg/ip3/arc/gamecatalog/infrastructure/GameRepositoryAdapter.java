@@ -22,34 +22,34 @@ public class GameRepositoryAdapter implements GameRepository {
 
     @Override
     public Game save(Game game) {
-        JpaGameEntity entity = toEntity(game);
+        JpaGameEntity entity = JpaGameEntity.toEntity(game);
         JpaGameEntity saved = jpaGameRepository.save(entity);
-        return toDomain(saved);
+        return JpaGameEntity.toDomain(saved);
     }
 
     @Override
     public Optional<Game> findById(GameId gameId) {
         return jpaGameRepository.findById(gameId.value())
-                .map(this::toDomain);
+                .map(JpaGameEntity::toDomain);
     }
 
     @Override
     public Optional<Game> findByName(String name) {
         return jpaGameRepository.findByName(name)
-                .map(this::toDomain);
+                .map(JpaGameEntity::toDomain);
     }
 
     @Override
     public List<Game> findAll() {
         return jpaGameRepository.findAll().stream()
-                .map(this::toDomain)
+                .map(JpaGameEntity::toDomain)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<Game> findAllActive() {
         return jpaGameRepository.findByStatus(GameStatus.ACTIVE).stream()
-                .map(this::toDomain)
+                .map(JpaGameEntity::toDomain)
                 .collect(Collectors.toList());
     }
 
@@ -63,35 +63,7 @@ public class GameRepositoryAdapter implements GameRepository {
         return jpaGameRepository.existsByName(name);
     }
 
-    private JpaGameEntity toEntity(Game game) {
-        return new JpaGameEntity(
-                game.getGameId().value(),
-                game.getName(),
-                game.getDescription(),
-                game.getVersion(),
-                game.getIconUrl(),
-                game.getGameUrl(),
-                game.getStatus(),
-                game.getRegisteredAt(),
-                game.getLastHeartbeat(),
-                game.getAchievements()
-        );
-    }
 
-    private Game toDomain(JpaGameEntity entity) {
-        return Game.reconstruct(
-                new GameId(entity.getId()),
-                entity.getName(),
-                entity.getDescription(),
-                entity.getVersion(),
-                entity.getIconUrl(),
-                entity.getGameUrl(),
-                entity.getStatus(),
-                entity.getRegisteredAt(),
-                entity.getLastHeartbeat(),
-                entity.getAchievements()
-        );
-    }
 }
 
 
