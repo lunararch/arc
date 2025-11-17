@@ -32,7 +32,7 @@ export async function apiCall<T>(
             try {
                 const kc = getKeycloak();
                 if (kc && kc.login) {
-                    kc.login({ redirectUri: window.location.origin });
+                    await kc.login({redirectUri: window.location.origin});
                 } else {
                     console.error('Keycloak.login not available when handling 401');
                 }

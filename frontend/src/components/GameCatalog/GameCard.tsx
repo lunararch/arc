@@ -1,15 +1,15 @@
-import React from 'react';
 import type { GameCatalogEntry } from '../../services/api';
 import './GameCard.css';
 
 interface GameCardProps {
     game: GameCatalogEntry;
+    onSelect: (gameId: string) => void;
 }
 
-export const GameCard: React.FC<GameCardProps> = ({ game }) => {
+export const GameCard = ({ game, onSelect }: GameCardProps) => {
     const handlePlayGame = () => {
-        if (game.gameUrl) {
-            window.open(game.gameUrl, '_blank');
+        if (game.isOnline) {
+            onSelect(game.gameId);
         }
     };
 
@@ -61,7 +61,7 @@ export const GameCard: React.FC<GameCardProps> = ({ game }) => {
                     onClick={handlePlayGame}
                     disabled={!game.isOnline}
                 >
-                    {game.isOnline ? 'Play Game' : 'Unavailable'}
+                    {game.isOnline ? 'Join Lobby' : 'Unavailable'}
                 </button>
             </div>
         </div>

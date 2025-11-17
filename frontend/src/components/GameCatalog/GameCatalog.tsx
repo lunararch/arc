@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import type { GameCatalogEntry } from '../../services/api';
 import { GameCard } from './GameCard';
 import './GameCatalog.css';
 
-export const GameCatalog: React.FC = () => {
+interface GameCatalogProps {
+    onGameSelect: (gameId: string) => void;
+}
+
+export const GameCatalog = ({ onGameSelect }: GameCatalogProps) => {
     const [games, setGames] = useState<GameCatalogEntry[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -94,7 +98,11 @@ export const GameCatalog: React.FC = () => {
             ) : (
                 <div className="game-catalog__grid">
                     {games.map((game) => (
-                        <GameCard key={game.gameId} game={game} />
+                        <GameCard 
+                            key={game.gameId} 
+                            game={game} 
+                            onSelect={onGameSelect}
+                        />
                     ))}
                 </div>
             )}
