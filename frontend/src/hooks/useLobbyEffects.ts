@@ -53,7 +53,7 @@ export function useGameRedirect(
                 const game = await api.getGameById(gameId);
                 const keycloak = getKeycloak();
                 const token = keycloak.token;
-                const myId = (keycloak as any).tokenParsed?.sub || (keycloak as any).subject || null;
+                const myId = keycloak.tokenParsed?.sub || keycloak.subject || null;
 
                 if (!token) {
                     console.error('No authentication token available for game redirect');
@@ -70,7 +70,7 @@ export function useGameRedirect(
 
 
                 const gameUrlMap: Record<string, string> = {
-                    'Tik Tak Teen': `http://localhost:3001/game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}`,
+                    [game.name]: `${game.gameUrl}/game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}`,
                     //TOOD showcase spelleke
                     //TOOD docent spelleke
                 };
