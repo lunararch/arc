@@ -43,6 +43,9 @@ dependencies {
     // OAuth2 Resource Server (for Keycloak JWT validation)
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    //RabbitMQ
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
 }
 
 tasks.named('test') {

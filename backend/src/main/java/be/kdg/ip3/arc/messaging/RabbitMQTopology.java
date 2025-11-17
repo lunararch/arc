@@ -1,0 +1,143 @@
+package be.kdg.ip3.arc.messaging;
+
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.core.FanoutExchange;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+
+@Configuration
+public class RabbitMQTopology {
+    
+    //EXCHANGE NAMES
+    public static final String GAME_EVENTS_EXCHANGE = "game.events.topic";
+    public static final String ANALYTICS_EVENTS_EXCHANGE = "analytics.events.fanout";
+
+    //ROUTING KEYS - Game Events (Pattern: game.{gameType}.{eventType})
+    public static final String ROUTING_KEY_TICTACTOE_MOVE_MADE = "game.tictactoe.move_made";
+    public static final String ROUTING_KEY_TICTACTOE_GAME_ENDED = "game.tictactoe.game_ended";
+    public static final String ROUTING_KEY_TICTACTOE_GAME_STARTED = "game.tictactoe.game_started";
+    public static final String ROUTING_KEY_TICTACTOE_PLAYER_JOINED = "game.tictactoe.player_joined";
+    
+    public static final String ROUTING_KEY_SHOWCASE_MOVE_MADE = "game.showcase.move_made";
+    public static final String ROUTING_KEY_SHOWCASE_GAME_ENDED = "game.showcase.game_ended";
+    public static final String ROUTING_KEY_SHOWCASE_GAME_STARTED = "game.showcase.game_started";
+
+    //QUEUE NAMES
+    public static final String PLATFORM_GAME_EVENTS_QUEUE = "platform.game_events.queue";
+    public static final String PLATFORM_STATISTICS_QUEUE = "platform.statistics.queue";
+    public static final String ANALYTICS_ALL_EVENTS_QUEUE = "analytics.all_events.queue";
+
+    //EXCHANGES
+    @Bean
+    public TopicExchange gameEventsExchange() {
+        return new TopicExchange(GAME_EVENTS_EXCHANGE, true, false);
+    }
+
+    @Bean
+    public FanoutExchange analyticsEventsExchange() {
+        return new FanoutExchange(ANALYTICS_EVENTS_EXCHANGE, true, false);
+    }
+
+    //QUEUES
+    @Bean
+    public Queue platformGameEventsQueue() {
+        return new Queue(PLATFORM_GAME_EVENTS_QUEUE, true);
+    }
+
+    @Bean
+    public Queue platformStatisticsQueue() {
+        return new Queue(PLATFORM_STATISTICS_QUEUE, true);
+    }
+
+    @Bean
+    public Queue analyticsAllEventsQueue() {
+        return new Queue(ANALYTICS_ALL_EVENTS_QUEUE, true);
+    }
+
+    //BINDINGS - Tic-Tac-Toe Events to Platform
+    @Bean
+    public Binding bindTicTacToeMoveMadeToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_TICTACTOE_MOVE_MADE);
+    }
+
+    @Bean
+    public Binding bindTicTacToeGameEndedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_TICTACTOE_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindTicTacToeGameStartedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_TICTACTOE_GAME_STARTED);
+    }
+
+    @Bean
+    public Binding bindTicTacToePlayerJoinedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_TICTACTOE_PLAYER_JOINED);
+    }
+
+    //BINDINGS - Showcase Events to Platform
+    @Bean
+    public Binding bindShowcaseMoveMadeToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_SHOWCASE_MOVE_MADE);
+    }
+
+    @Bean
+    public Binding bindShowcaseGameEndedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_SHOWCASE_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindShowcaseGameStartedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEventsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_SHOWCASE_GAME_STARTED);
+    }
+
+    //BINDINGS - Game Ended Events to Statistics
+    @Bean
+    public Binding bindTicTacToeGameEndedToStatistics() {
+        return BindingBuilder
+                .bind(platformStatisticsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_TICTACTOE_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindShowcaseGameEndedToStatistics() {
+        return BindingBuilder
+                .bind(platformStatisticsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_SHOWCASE_GAME_ENDED);
+    }
+
+    //BINDINGS - All Events to Analytics (Fanout)
+    @Bean
+    public Binding bindGameEventsToAnalytics() {
+        return BindingBuilder
+                .bind(analyticsAllEventsQueue())
+                .to(analyticsEventsExchange());
+    }
+}

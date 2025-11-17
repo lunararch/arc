@@ -111,10 +111,10 @@ services:
       SPRING_DATASOURCE_PASSWORD: 'password'
       SPRING_REDIS_HOST: 'redis'
       SPRING_REDIS_PORT: '6379'
-      SPRING_RABBITMQ_HOST: 'rabbitmq'
-      SPRING_RABBITMQ_PORT: '5672'
-      SPRING_RABBITMQ_USERNAME: 'user'
-      SPRING_RABBITMQ_PASSWORD: 'password'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
     ports:
       - "8081:8081"
@@ -162,10 +162,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tictactoe
       SPRING_DATASOURCE_USERNAME: 'user'
       SPRING_DATASOURCE_PASSWORD: 'password'
-      SPRING_RABBITMQ_HOST: 'rabbitmq'
-      SPRING_RABBITMQ_PORT: '5672'
-      SPRING_RABBITMQ_USERNAME: 'user'
-      SPRING_RABBITMQ_PASSWORD: 'password'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       PLATFORM_URL: http://platform-backend:8081
     ports:
@@ -213,10 +213,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/showcase
       SPRING_DATASOURCE_USERNAME: 'user'
       SPRING_DATASOURCE_PASSWORD: 'password'
-      SPRING_RABBITMQ_HOST: 'rabbitmq'
-      SPRING_RABBITMQ_PORT: '5672'
-      SPRING_RABBITMQ_USERNAME: 'user'
-      SPRING_RABBITMQ_PASSWORD: 'password'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       PLATFORM_URL: http://platform-backend:8081
     ports:
@@ -264,10 +264,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/external_adapter
       SPRING_DATASOURCE_USERNAME: 'user'
       SPRING_DATASOURCE_PASSWORD: 'password'
-      SPRING_RABBITMQ_HOST: 'rabbitmq'
-      SPRING_RABBITMQ_PORT: '5672'
-      SPRING_RABBITMQ_USERNAME: 'user'
-      SPRING_RABBITMQ_PASSWORD: 'password'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       PLATFORM_URL: http://platform-backend:8081
     ports:
