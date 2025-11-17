@@ -1,0 +1,100 @@
+### Lobby Delete by Host Test
+### Tests host deleting lobby before game starts
+
+@baseUrl = http://localhost:8081
+
+### 1. Acquire token for Player 1
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+  &client_id=tictactoe-backend
+  &client_secret=pUw9BoGAMQjm0WxqpQj8rVosK7o0lI21
+  &username=john
+  &password=player123
+
+> {%
+  client.global.set("access_token_p1", response.body.access_token);
+  client.log("✅ Player1 token saved!");
+%}
+
+### 2. Acquire token for Player 2
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+  &client_id=tictactoe-backend
+  &client_secret=pUw9BoGAMQjm0WxqpQj8rVosK7o0lI21
+  &username=admin.user
+  &password=admin123
+
+> {%
+  client.global.set("access_token_p2", response.body.access_token);
+  client.log("✅ Player2 token saved!");
+%}
+
+### 3. Player 1 creates lobby
+# @name createLobby
+POST {{baseUrl}}/api/lobby
+Content-Type: application/json
+Authorization: Bearer {{access_token_p1}}
+
+{
+  "gameId": "tic-tac-toe",
+  "name": "Test Delete",
+  "minPlayers": 2,
+  "maxPlayers": 2
+}
+
+> {%
+  const body = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+  client.global.set("lobbyId", body.lobbyId);
+  client.log("✅ lobbyId saved: " + body.lobbyId);
+%}
+
+### 4. Player 2 joins
+POST {{baseUrl}}/api/lobby/{{lobbyId}}/join
+Authorization: Bearer {{access_token_p2}}
+
+### 5. Check lobby exists
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 6. Host deletes lobby
+DELETE {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 7. Verify lobby is deleted (404)
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 8. Create another lobby and try Player 2 deleting (should fail - not host)
+# @name createLobby2
+POST {{baseUrl}}/api/lobby
+Content-Type: application/json
+Authorization: Bearer {{access_token_p1}}
+
+{
+  "gameId": "tic-tac-toe",
+  "name": "Host Only Delete",
+  "minPlayers": 2,
+  "maxPlayers": 2
+}
+
+> {%
+  const body = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+  client.global.set("lobbyId2", body.lobbyId);
+  client.log("✅ lobbyId2 saved: " + body.lobbyId);
+%}
+
+### 9. Player 2 joins
+POST {{baseUrl}}/api/lobby/{{lobbyId2}}/join
+Authorization: Bearer {{access_token_p2}}
+
+### 10. Player 2 tries to delete (403 Forbidden)
+DELETE {{baseUrl}}/api/lobby/{{lobbyId2}}
+Authorization: Bearer {{access_token_p2}}
+
+### 11. Verify lobby still exists
+GET {{baseUrl}}/api/lobby/{{lobbyId2}}
+Authorization: Bearer {{access_token_p1}}

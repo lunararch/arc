@@ -1,7 +1,6 @@
-import React from 'react';
 import { useAuth } from '../context/AuthContext';
 
-export const Navbar: React.FC = () => {
+export const Navbar = () => {
     const { authenticated, user, login, logout, isAdmin, isPlayer } = useAuth();
 
     return (

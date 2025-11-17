@@ -6,7 +6,7 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type=password
     &client_id=platform-backend
-    &client_secret=kkvpEUxrAjKdo4vBg2SLRWdAtANDWHJM
+    &client_secret=fsw3HnCFrR5s3TNr8AaYUaJ219iaw9vp
     &username=admin.user
     &password=admin123
 
@@ -19,6 +19,9 @@ grant_type=password
 
 ### STEP 2: Register Tic-Tac-Toe Game
 # Requires ADMIN role - make sure you ran STEP 1 first!
+# IMPORTANT: After registration, copy the returned gameId and add it to tic-tac-toe's application.yml:
+#   arc.platform.game-id=<paste-game-id-here>
+# Then restart tic-tac-toe backend to start sending heartbeats automatically
 POST http://localhost:8081/api/games/register
 Content-Type: application/json
 Authorization: Bearer {{access_token}}
@@ -37,6 +40,13 @@ Authorization: Bearer {{access_token}}
     "Comeback King - Win after being one move from defeat"
   ]
 }
+
+> {%
+    client.global.set("gameId", response.body.gameId);
+    client.log("✅ Game registered! Game ID: " + response.body.gameId);
+    client.log("📝 Add this to tic-tac-toe/backend/src/main/resources/application.yml:");
+    client.log("   arc.platform.game-id=" + response.body.gameId);
+%}
 
 ###
 

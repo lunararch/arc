@@ -2,13 +2,25 @@ import { useState } from 'react'
 import { useAuth } from './context/AuthContext'
 import { GameCatalog } from './components/GameCatalog/GameCatalog'
 import { GameRegistrationForm } from './components/Admin/GameRegistrationForm'
+import LobbyPage from './pages/Lobby'
 import './App.css'
 
-type View = 'games' | 'register' | 'store' | 'friends';
+type View = 'games' | 'register' | 'store' | 'friends' | 'lobby';
 
 function App() {
   const { authenticated, user, login, logout, isAdmin } = useAuth()
   const [currentView, setCurrentView] = useState<View>('games');
+  const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+
+  const handleGameSelect = (gameId: string) => {
+    setSelectedGameId(gameId);
+    setCurrentView('lobby');
+  };
+
+  const handleBackToGames = () => {
+    setSelectedGameId(null);
+    setCurrentView('games');
+  };
 
   if (!authenticated) {
     return (
@@ -92,7 +104,10 @@ function App() {
         </header>
 
         <div className="app-content">
-          {currentView === 'games' && <GameCatalog />}
+          {currentView === 'games' && <GameCatalog onGameSelect={handleGameSelect} />}
+          {currentView === 'lobby' && selectedGameId && (
+            <LobbyPage gameId={selectedGameId} onBack={handleBackToGames} />
+          )}
           {currentView === 'register' && isAdmin() && <GameRegistrationForm />}
           {currentView === 'store' && (
             <div className="card">

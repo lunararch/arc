@@ -1,0 +1,56 @@
+import { apiCall } from './api';
+import type { CreateLobbyRequest, Lobby } from '../types/lobby';
+import { LobbyStatus } from '../types/lobby';
+
+const LOBBY_BASE = '/lobby';
+
+export const lobbyApi = {
+  createLobby: (request: CreateLobbyRequest) =>
+    apiCall<Lobby>(`${LOBBY_BASE}`, {
+      method: 'POST',
+      body: JSON.stringify(request),
+    }),
+
+  getLobby: (lobbyId: string) =>
+    apiCall<Lobby>(`${LOBBY_BASE}/${lobbyId}`),
+
+  getLobbiesForGame: (gameId: string, status?: LobbyStatus) => {
+    const params = status ? `?status=${status}` : '';
+    return apiCall<Lobby[]>(`${LOBBY_BASE}/game/${gameId}${params}`);
+  },
+
+  joinLobby: (lobbyId: string) =>
+    apiCall<Lobby>(`${LOBBY_BASE}/${lobbyId}/join`, {
+      method: 'POST',
+    }),
+
+  leaveLobby: (lobbyId: string) =>
+    apiCall<Lobby | { message: string }>(`${LOBBY_BASE}/${lobbyId}/leave`, {
+      method: 'PUT',
+    }),
+
+  setReady: (lobbyId: string, ready: boolean) =>
+    apiCall<Lobby>(`${LOBBY_BASE}/${lobbyId}/ready?ready=${ready}`, {
+      method: 'POST',
+    }),
+
+  checkAutoStart: (lobbyId: string) =>
+    apiCall<Lobby | { autoStarted: false }>(`${LOBBY_BASE}/${lobbyId}/check-auto-start`, {
+      method: 'PUT',
+    }),
+
+  startGame: (lobbyId: string) =>
+    apiCall<Lobby>(`${LOBBY_BASE}/${lobbyId}/start`, {
+      method: 'PUT',
+    }),
+
+  completeLobby: (lobbyId: string) =>
+    apiCall<Lobby>(`${LOBBY_BASE}/${lobbyId}/complete`, {
+      method: 'PUT',
+    }),
+
+  deleteLobby: (lobbyId: string) =>
+    apiCall<void>(`${LOBBY_BASE}/${lobbyId}`, {
+      method: 'DELETE',
+    }),
+};

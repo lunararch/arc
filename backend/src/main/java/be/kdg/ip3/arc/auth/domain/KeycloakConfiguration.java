@@ -1,4 +1,4 @@
-package be.kdg.ip3.arc.domain;
+package be.kdg.ip3.arc.auth.domain;
 
 import lombok.Getter;
 

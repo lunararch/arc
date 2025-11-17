@@ -1,0 +1,154 @@
+package be.kdg.ip3.arc.lobby.api;
+
+
+import be.kdg.ip3.arc.lobby.api.dto.CreateLobbyRequest;
+import be.kdg.ip3.arc.lobby.api.dto.LobbyDTO;
+import be.kdg.ip3.arc.lobby.application.LobbyService;
+import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
+import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/lobby")
+public class LobbyController {
+
+    private final LobbyService lobbyService;
+    private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
+
+    public LobbyController(LobbyService lobbyService) {
+        this.lobbyService = lobbyService;
+    }
+
+    @PostMapping
+    public ResponseEntity<LobbyDTO> createLobby(
+            @Valid @RequestBody CreateLobbyRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString("sub");
+        log.info("Creating lobby for game {} by user {}", request.gameId(), userId);
+        
+        Lobby lobby = lobbyService.createLobby(userId, request);
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(LobbyDTO.from(lobby));
+    }
+
+    @PostMapping("/{lobbyId}/join")
+    public ResponseEntity<LobbyDTO> joinLobby(
+            @PathVariable String lobbyId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString("sub");
+        log.info("User {} joining lobby {}", userId, lobbyId);
+        
+        Lobby lobby = lobbyService.joinLobby(lobbyId, userId);
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
+    }
+
+    @PutMapping("/{lobbyId}/leave")
+    public ResponseEntity<?> leaveLobby(
+            @PathVariable String lobbyId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString("sub");
+        log.info("User {} leaving lobby {}", userId, lobbyId);
+        
+        Lobby lobby = lobbyService.leaveLobby(lobbyId, userId);
+        
+        if (lobby == null) {
+            return ResponseEntity.ok(Map.of("message", "Lobby deleted as it became empty"));
+        }
+        
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
+    }
+
+    @PostMapping("/{lobbyId}/ready")
+    public ResponseEntity<LobbyDTO> setReady(
+            @PathVariable String lobbyId,
+            @RequestParam(defaultValue = "true") boolean ready,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString("sub");
+        log.info("User {} setting ready={} in lobby {}", userId, ready, lobbyId);
+        
+        Lobby lobby = lobbyService.setPlayerReady(lobbyId, userId, ready);
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
+    }
+
+    @PutMapping("/{lobbyId}/check-auto-start")
+    public ResponseEntity<?> checkAutoStart(@PathVariable String lobbyId) {
+        log.debug("Checking auto-start for lobby {}", lobbyId);
+        
+        Lobby lobby = lobbyService.checkAutoStart(lobbyId);
+        
+        if (lobby != null) {
+            return ResponseEntity.ok(LobbyDTO.from(lobby));
+        }
+        
+        return ResponseEntity.ok(Map.of("autoStarted", false));
+    }
+
+    @PutMapping("/{lobbyId}/start")
+    public ResponseEntity<LobbyDTO> startGame(
+            @PathVariable String lobbyId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString("sub");
+        log.info("User {} starting game in lobby {}", userId, lobbyId);
+        
+        Lobby lobby = lobbyService.startGame(lobbyId, userId);
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
+    }
+
+    @PutMapping("/{lobbyId}/complete")
+    public ResponseEntity<LobbyDTO> completeLobby(@PathVariable String lobbyId) {
+        log.info("Completing lobby {}", lobbyId);
+        
+        Lobby lobby = lobbyService.completeLobby(lobbyId);
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<LobbyDTO>> getLobbiesForGame(
+            @PathVariable String gameId,
+            @RequestParam(required = false) LobbyStatus status) {
+        
+        log.debug("Fetching lobbies for game {} with status {}", gameId, status);
+        
+        List<LobbyDTO> lobbies = lobbyService.getLobbiesForGame(gameId, status)
+                .stream()
+                .map(LobbyDTO::from)
+                .toList();
+        
+        return ResponseEntity.ok(lobbies);
+    }
+
+    @GetMapping("/{lobbyId}")
+    public ResponseEntity<LobbyDTO> getLobby(@PathVariable String lobbyId) {
+        log.debug("Fetching lobby {}", lobbyId);
+        
+        Lobby lobby = lobbyService.getLobby(lobbyId);
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
+    }
+
+    @DeleteMapping("/{lobbyId}")
+    public ResponseEntity<Void> deleteLobby(
+            @PathVariable String lobbyId,
+            @AuthenticationPrincipal Jwt jwt) {
+        
+        String userId = jwt.getClaimAsString("sub");
+        log.info("User {} deleting lobby {}", userId, lobbyId);
+        
+        lobbyService.deleteLobby(lobbyId, userId);
+        return ResponseEntity.noContent().build();
+    }
+}

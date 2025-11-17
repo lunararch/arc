@@ -1,0 +1,85 @@
+### Lobby Tic-Tac-Toe with AI
+### Tests single player tic-tac-toe (should start AI game after timer)
+
+@baseUrl = http://localhost:8081
+
+### 1. Acquire token for Player 1
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+  &client_id=tictactoe-backend
+  &client_secret=pUw9BoGAMQjm0WxqpQj8rVosK7o0lI21
+  &username=john
+  &password=player123
+
+> {%
+  client.global.set("access_token_p1", response.body.access_token);
+  client.log("✅ Player1 token saved!");
+%}
+
+### 2. Create tic-tac-toe lobby with min 1 player
+# @name createLobby
+POST {{baseUrl}}/api/lobby
+Content-Type: application/json
+Authorization: Bearer {{access_token_p1}}
+
+{
+  "gameId": "tic-tac-toe",
+  "name": "Solo vs AI",
+  "minPlayers": 1,
+  "maxPlayers": 2
+}
+
+> {%
+  const body = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+  client.global.set("lobbyId", body.lobbyId);
+  client.log("✅ lobbyId saved: " + body.lobbyId);
+%}
+
+### 3. Check lobby - only 1 player (host)
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 4. Player marks ready (starts timer for AI game)
+POST {{baseUrl}}/api/lobby/{{lobbyId}}/ready?ready=true
+Authorization: Bearer {{access_token_p1}}
+
+### 5. Check lobby - should show ready and canAutoStart=true (all players ready)
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 6. Check auto-start - should start immediately (all players ready)
+PUT {{baseUrl}}/api/lobby/{{lobbyId}}/check-auto-start
+Authorization: Bearer {{access_token_p1}}
+
+### 7. Verify game started - IN_PROGRESS with 1 player (AI will be added by game service)
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 8. Test with manual start instead
+# @name createLobby2
+POST {{baseUrl}}/api/lobby
+Content-Type: application/json
+Authorization: Bearer {{access_token_p1}}
+
+{
+  "gameId": "tic-tac-toe",
+  "name": "Solo vs AI - Manual Start",
+  "minPlayers": 1,
+  "maxPlayers": 2
+}
+
+> {%
+  const body = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+  client.global.set("lobbyId2", body.lobbyId);
+  client.log("✅ lobbyId2 saved: " + body.lobbyId);
+%}
+
+### 9. Host manually starts game (without ready)
+PUT {{baseUrl}}/api/lobby/{{lobbyId2}}/start
+Authorization: Bearer {{access_token_p1}}
+
+### 10. Verify game started
+GET {{baseUrl}}/api/lobby/{{lobbyId2}}
+Authorization: Bearer {{access_token_p1}}

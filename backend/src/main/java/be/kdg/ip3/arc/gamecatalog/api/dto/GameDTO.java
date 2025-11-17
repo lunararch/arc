@@ -1,5 +1,6 @@
 package be.kdg.ip3.arc.gamecatalog.api.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -16,11 +17,9 @@ public class GameDTO {
     private String status;
     private LocalDateTime registeredAt;
     private LocalDateTime lastHeartbeat;
+    @JsonProperty("isOnline")
     private boolean isOnline;
     private List<String> achievements;
-
-    public GameDTO() {
-    }
 
     public GameDTO(String gameId, String name, String description, String version,
                    String iconUrl, String gameUrl, String status,

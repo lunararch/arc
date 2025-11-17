@@ -1,4 +1,4 @@
-package be.kdg.ip3.arc.config;
+package be.kdg.ip3.arc.auth.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -7,6 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -30,7 +31,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -39,7 +40,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/available").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/**").permitAll()
-//                        .requestMatchers(HttpMethod.POST, "/api/games/register").permitAll() // For game self-registration
 
                         // Player endpoints - require 'player' role
                         .requestMatchers(HttpMethod.GET, "/api/profile/**").hasRole("player")
@@ -47,6 +47,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/friends/**").hasRole("player")
                         .requestMatchers(HttpMethod.GET, "/api/lobby/**").hasRole("player")
                         .requestMatchers(HttpMethod.POST, "/api/lobby/**").hasRole("player")
+                        .requestMatchers(HttpMethod.PUT, "/api/lobby/**").hasRole("player")
+                        .requestMatchers(HttpMethod.DELETE, "/api/lobby/**").hasRole("player")
                         .requestMatchers(HttpMethod.POST, "/api/games/*/play").hasRole("player")
                         .requestMatchers(HttpMethod.GET, "/api/achievements/**").hasRole("player")
                         .requestMatchers(HttpMethod.GET, "/api/statistics/**").hasRole("player")

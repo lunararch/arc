@@ -1,0 +1,104 @@
+### Lobby Host Transfer Test
+### Tests host transfer when host leaves
+
+@baseUrl = http://localhost:8081
+
+### 1. Acquire token for Player 1 (will be host)
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+  &client_id=tictactoe-backend
+  &client_secret=pUw9BoGAMQjm0WxqpQj8rVosK7o0lI21
+  &username=john
+  &password=player123
+
+> {%
+  client.global.set("access_token_p1", response.body.access_token);
+  client.log("✅ Player1 token saved!");
+%}
+
+### 2. Acquire token for Player 2
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+  &client_id=tictactoe-backend
+  &client_secret=pUw9BoGAMQjm0WxqpQj8rVosK7o0lI21
+  &username=admin.user
+  &password=admin123
+
+> {%
+  client.global.set("access_token_p2", response.body.access_token);
+  client.log("✅ Player2 token saved!");
+%}
+
+### 3. Acquire token for Player 3
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+  &client_id=tictactoe-backend
+  &client_secret=pUw9BoGAMQjm0WxqpQj8rVosK7o0lI21
+  &username=jane
+  &password=player123
+
+> {%
+  client.global.set("access_token_p3", response.body.access_token);
+  client.log("✅ Player3 token saved!");
+%}
+
+### 4. Player 1 creates a lobby (becomes host)
+# @name createLobby
+POST {{baseUrl}}/api/lobby
+Content-Type: application/json
+Authorization: Bearer {{access_token_p1}}
+
+{
+  "gameId": "tic-tac-toe",
+  "name": "Host Transfer Test",
+  "minPlayers": 2,
+  "maxPlayers": 3
+}
+
+> {%
+  const body = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+  client.global.set("lobbyId", body.lobbyId);
+  client.log("✅ lobbyId saved: " + body.lobbyId);
+%}
+
+### 5. Player 2 joins
+POST {{baseUrl}}/api/lobby/{{lobbyId}}/join
+Authorization: Bearer {{access_token_p2}}
+
+### 6. Player 3 joins
+POST {{baseUrl}}/api/lobby/{{lobbyId}}/join
+Authorization: Bearer {{access_token_p3}}
+
+### 7. Check lobby - Player 1 should be host
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}
+
+### 8. Player 1 (host) leaves - host should transfer to Player 2
+PUT {{baseUrl}}/api/lobby/{{lobbyId}}/leave
+Authorization: Bearer {{access_token_p1}}
+
+### 9. Check lobby - Player 2 should now be host
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p2}}
+
+### 10. Player 2 (new host) leaves - host should transfer to Player 3
+PUT {{baseUrl}}/api/lobby/{{lobbyId}}/leave
+Authorization: Bearer {{access_token_p2}}
+
+### 11. Check lobby - Player 3 should now be host
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p3}}
+
+### 12. Player 3 (last player) leaves - lobby should be deleted
+PUT {{baseUrl}}/api/lobby/{{lobbyId}}/leave
+Authorization: Bearer {{access_token_p3}}
+
+### 13. Try to get deleted lobby - should return 404
+GET {{baseUrl}}/api/lobby/{{lobbyId}}
+Authorization: Bearer {{access_token_p1}}

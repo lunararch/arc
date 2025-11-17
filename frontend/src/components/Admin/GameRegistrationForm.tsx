@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { api } from '../../services/api';
 import './GameRegistrationForm.css';
 
@@ -11,7 +11,7 @@ interface GameFormData {
     achievements?: string[];
 }
 
-export const GameRegistrationForm: React.FC = () => {
+export const GameRegistrationForm = () => {
     const [formData, setFormData] = useState<GameFormData>({
         name: '',
         description: '',
