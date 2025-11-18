@@ -51,8 +51,11 @@ interface UserProfile {
     id: string;
     username: string;
     email: string;
+    displayName?: string;
     firstName?: string;
     lastName?: string;
+    avatarUrl?: string;
+    bio?: string;
 }
 
 interface Game {
@@ -98,8 +101,8 @@ export interface GameCatalogEntry {
 }
 
 export const api = {
-    getProfile: () => apiCall<UserProfile>('/profile'),
-    updateProfile: (data: Partial<UserProfile>) => apiCall<UserProfile>('/profile', {
+    getProfile: () => apiCall<UserProfile>('/profile/me'),
+    updateProfile: (data: { displayName?: string; avatarUrl?: string; bio?: string }) => apiCall<UserProfile>('/profile/me', {
         method: 'PUT',
         body: JSON.stringify(data)
     }),

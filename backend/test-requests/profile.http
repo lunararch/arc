@@ -1,0 +1,33 @@
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+    &client_id=platform-backend
+    &client_secret=q0hxHTuZ3VC8suqReTqaUJvjwRMOkV48
+    &username=john.player
+    &password=player123
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+### Get current user profile
+GET http://localhost:8081/api/profile/me
+Authorization: Bearer {{access_token}}
+
+### Update current user profile
+PUT http://localhost:8081/api/profile/me
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "displayName": "John123",
+  "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=john",
+  "bio": "Passionate board game enthusiast. Love strategy games!"
+}
+
+### Get profile by ID
+GET http://localhost:8081/api/profile/profile-973b9689-01ff-44a9-83f9-1b8290b33435
+Authorization: Bearer {{access_token}}
+
+

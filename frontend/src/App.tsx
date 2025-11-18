@@ -1,16 +1,39 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from './context/AuthContext'
-import { GameCatalog } from './components/GameCatalog/GameCatalog'
-import { GameRegistrationForm } from './components/Admin/GameRegistrationForm'
+import { GameCatalog } from './components/gameCatalog/GameCatalog'
+import { GameRegistrationForm } from './components/admin/GameRegistrationForm'
+import { ProfileView } from './components/profile/ProfileView.tsx'
 import LobbyPage from './pages/Lobby'
+import { useProfile } from './hooks'
 import './App.css'
 
-type View = 'games' | 'register' | 'store' | 'friends' | 'lobby';
+type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile';
 
 function App() {
   const { authenticated, user, login, logout, isAdmin } = useAuth()
-  const [currentView, setCurrentView] = useState<View>('games');
+  const getInitialView = (): View => {
+    const path = window.location.pathname;
+    if (path.startsWith('/profile')) return 'profile';
+    return 'games';
+  };
+  const [currentView, setCurrentView] = useState<View>(getInitialView);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+  const { data: profile } = useProfile();
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail as View | undefined;
+      if (!detail) return;
+      const allowed: View[] = ['games', 'register', 'store', 'friends', 'lobby', 'profile'];
+      if (allowed.includes(detail)) {
+        setCurrentView(detail);
+      }
+    };
+
+    window.addEventListener('navigate', handler as EventListener);
+
+    return () => window.removeEventListener('navigate', handler as EventListener);
+  }, []);
 
   const handleGameSelect = (gameId: string) => {
     setSelectedGameId(gameId);
@@ -38,7 +61,6 @@ function App() {
 
   return (
     <div className="app-layout">
-      {/* Sidebar */}
       <aside className="app-sidebar">
         <div className="app-sidebar__header">
           <h2>≡ My dashboard</h2>
@@ -74,6 +96,13 @@ function App() {
           >
             👥 Friends
           </div>
+          
+          <div 
+            className={`nav-item ${currentView === 'profile' ? 'active' : ''}`}
+            onClick={() => setCurrentView('profile')}
+          >
+            👤 Profile
+          </div>
         </nav>
       </aside>
 
@@ -88,15 +117,27 @@ function App() {
           </div>
           
           <div className="app-header__actions">
-            <button className="user-menu">
-              <div className="user-menu__avatar">
-                {user?.firstName?.[0] || user?.username?.[0] || 'U'}
-              </div>
+            <button
+              className="user-menu"
+              onClick={() => setCurrentView('profile')}
+              aria-label="Open profile"
+            >
+              {profile?.avatarUrl ? (
+                <img 
+                  className="user-menu__avatar-img" 
+                  src={profile.avatarUrl} 
+                  alt="Profile"
+                />
+              ) : (
+                <div className="user-menu__avatar">
+                  {user?.firstName?.[0] || user?.username?.[0] || 'U'}
+                </div>
+              )}
               <span className="user-menu__name">
-                {user?.firstName || user?.username || 'User'}
+                {profile?.displayName || user?.firstName || user?.username || 'User'}
               </span>
             </button>
-            
+
             <button onClick={logout} className="btn-danger">
               Logout
             </button>
@@ -121,6 +162,7 @@ function App() {
               <p>Friends list coming soon...</p>
             </div>
           )}
+          {currentView === 'profile' && <ProfileView />}
         </div>
       </main>
     </div>
