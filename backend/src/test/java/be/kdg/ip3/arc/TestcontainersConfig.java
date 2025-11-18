@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.containers.RabbitMQContainer;
+import org.testcontainers.containers.GenericContainer;
 
 @Configuration
 class TestcontainersConfig {
@@ -19,7 +20,15 @@ class TestcontainersConfig {
     @Bean
     @ServiceConnection
     RabbitMQContainer rabbitMQContainer() {
-        return new RabbitMQContainer(DockerImageName.parse("rabbitmq:3.11-management"));
+        return new RabbitMQContainer(DockerImageName.parse("rabbitmq:4.2.1-alpine"));
     }
+
+    @Bean
+    @ServiceConnection
+    GenericContainer<?> redisContainer() {
+        return new GenericContainer<>(DockerImageName.parse("redis:8.4-rc1-alpine")).withExposedPorts(6379);
+    }
+
+
 
 }
