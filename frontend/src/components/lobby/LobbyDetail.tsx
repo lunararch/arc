@@ -10,7 +10,7 @@ import {
   useStartGame, 
   useDeleteLobby 
 } from '../../hooks';
-import { useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect } from '../../hooks/useLobbyEffects';
+import { useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect } from '../../hooks';
 import { useIsHost, useIsParticipant, useIsReady } from '../../hooks';
 
 interface LobbyDetailProps {

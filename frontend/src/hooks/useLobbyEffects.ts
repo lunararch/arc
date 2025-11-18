@@ -5,7 +5,6 @@ import {api} from '../services/api';
 import {getKeycloak} from '../keycloak';
 import {LobbyStatus} from '../types/lobby';
 
-
 export function useAutoStartCheck(lobbyId: string | null, status: LobbyStatus | undefined) {
     const queryClient = useQueryClient();
 
@@ -68,11 +67,10 @@ export function useGameRedirect(
                 console.log('Redirecting with participants:', participantIds);
                 console.log('Participants param:', participantsParam);
 
+                const gameUrlWithSlash: string = game.gameUrl.endsWith("/") ? game.gameUrl : game.gameUrl + "/";
 
                 const gameUrlMap: Record<string, string> = {
-                    [game.name]: `${game.gameUrl}/game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}`,
-                    //TOOD showcase spelleke
-                    //TOOD docent spelleke
+                    [game.name]: `${gameUrlWithSlash}game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}`,
                 };
 
                 const gameUrl = gameUrlMap[game.name] || gameUrlMap[game.name.toLowerCase()] || gameUrlMap[game.name.toUpperCase()];

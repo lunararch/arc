@@ -6,7 +6,6 @@ import be.kdg.ip3.arc.lobby.domain.lobby.LobbyId;
 import be.kdg.ip3.arc.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ip3.arc.lobby.exceptions.InvalidLobbyStateException;
-import be.kdg.ip3.arc.lobby.exceptions.LobbyFullException;
 import be.kdg.ip3.arc.lobby.exceptions.LobbyNotFoundException;
 import be.kdg.ip3.arc.lobby.exceptions.UnauthorizedException;
 import jakarta.transaction.Transactional;
@@ -50,21 +49,11 @@ public class LobbyService {
         Lobby lobby = lobbyRepository.findById(lobbyId.id())
                 .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
 
-        try {
-            lobby.addParticipant(userId);
-            Lobby updatedLobby = lobbyRepository.save(lobby);
-            log.info("User {} joined lobby {} successfully", userId, lobbyIdValue);
-            return updatedLobby;
-        } catch (IllegalStateException e) {
-            if (e.getMessage().contains("full")) {
-                throw new LobbyFullException("Lobby is full");
-            } else if (e.getMessage().contains("status")) {
-                throw new InvalidLobbyStateException("Cannot join lobby with status: " + lobby.getStatus());
-            } else if (e.getMessage().contains("already in the lobby")) {
-                throw new InvalidLobbyStateException("User is already in the lobby");
-            }
-            throw e;
-        }
+        lobby.addParticipant(userId);
+        Lobby updatedLobby = lobbyRepository.save(lobby);
+        log.info("User {} joined lobby {} successfully", userId, lobbyIdValue);
+        return updatedLobby;
+
     }
 
 
@@ -75,21 +64,17 @@ public class LobbyService {
         Lobby lobby = lobbyRepository.findById(lobbyId.id())
                 .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
 
-        try {
-            boolean shouldDelete = lobby.removeParticipant(userId);
+        boolean shouldDelete = lobby.removeParticipant(userId);
 
-            if (shouldDelete) {
-                lobbyRepository.delete(lobby);
-                log.info("Lobby {} deleted as it became empty", lobbyIdValue);
-                return null;
-            }
-
-            Lobby updatedLobby = lobbyRepository.save(lobby);
-            log.info("User {} left lobby {} successfully", userId, lobbyIdValue);
-            return updatedLobby;
-        } catch (IllegalStateException e) {
-            throw new InvalidLobbyStateException(e.getMessage());
+        if (shouldDelete) {
+            lobbyRepository.delete(lobby);
+            log.info("Lobby {} deleted as it became empty", lobbyIdValue);
+            return null;
         }
+
+        Lobby updatedLobby = lobbyRepository.save(lobby);
+        log.info("User {} left lobby {} successfully", userId, lobbyIdValue);
+        return updatedLobby;
     }
 
     public Lobby startGame(String lobbyIdValue, String userId) {
@@ -102,15 +87,11 @@ public class LobbyService {
         if (!lobby.isHost(userId)) {
             throw new UnauthorizedException("Only the host can start the game");
         }
+        lobby.start();
+        Lobby updatedLobby = lobbyRepository.save(lobby);
+        log.info("Game started in lobby {}", lobbyIdValue);
+        return updatedLobby;
 
-        try {
-            lobby.start();
-            Lobby updatedLobby = lobbyRepository.save(lobby);
-            log.info("Game started in lobby {}", lobbyIdValue);
-            return updatedLobby;
-        } catch (IllegalStateException e) {
-            throw new InvalidLobbyStateException(e.getMessage());
-        }
     }
 
     public Lobby completeLobby(String lobbyIdValue) {
@@ -120,14 +101,10 @@ public class LobbyService {
         Lobby lobby = lobbyRepository.findById(lobbyId.id())
                 .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
 
-        try {
-            lobby.complete();
-            Lobby updatedLobby = lobbyRepository.save(lobby);
-            log.info("Lobby {} completed", lobbyIdValue);
-            return updatedLobby;
-        } catch (IllegalStateException e) {
-            throw new InvalidLobbyStateException(e.getMessage());
-        }
+        lobby.complete();
+        Lobby updatedLobby = lobbyRepository.save(lobby);
+        log.info("Lobby {} completed", lobbyIdValue);
+        return updatedLobby;
     }
 
     public List<Lobby> getLobbiesForGame(String gameId, LobbyStatus status) {
@@ -175,14 +152,11 @@ public class LobbyService {
         Lobby lobby = lobbyRepository.findById(lobbyId.id())
                 .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
 
-        try {
-            lobby.setPlayerReady(userId, ready);
-            Lobby updatedLobby = lobbyRepository.save(lobby);
-            log.info("User {} ready status updated in lobby {}", userId, lobbyIdValue);
-            return updatedLobby;
-        } catch (IllegalStateException e) {
-            throw new InvalidLobbyStateException(e.getMessage());
-        }
+        lobby.setPlayerReady(userId, ready);
+        Lobby updatedLobby = lobbyRepository.save(lobby);
+        log.info("User {} ready status updated in lobby {}", userId, lobbyIdValue);
+        return updatedLobby;
+
     }
 
     public Lobby checkAutoStart(String lobbyIdValue) {
@@ -192,13 +166,8 @@ public class LobbyService {
 
         if (lobby.shouldAutoStart()) {
             log.info("Auto-starting lobby {}", lobbyIdValue);
-            try {
-                lobby.start();
-                return lobbyRepository.save(lobby);
-            } catch (IllegalStateException e) {
-                log.warn("Failed to auto-start lobby {}: {}", lobbyIdValue, e.getMessage());
-                return null;
-            }
+            lobby.start();
+            return lobbyRepository.save(lobby);
         }
 
         return null;

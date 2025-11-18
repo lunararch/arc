@@ -2,9 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { lobbyApi } from '../services/lobbyApi';
 import type { CreateLobbyRequest } from '../types/lobby';
 
-/**
- * Hook to create a new lobby
- */
+
 export function useCreateLobby(gameId: string, onSuccess?: (lobbyId: string) => void) {
   const queryClient = useQueryClient();
 
@@ -19,9 +17,6 @@ export function useCreateLobby(gameId: string, onSuccess?: (lobbyId: string) => 
   });
 }
 
-/**
- * Hook to join a lobby
- */
 export function useJoinLobby(gameId: string, onSuccess?: (lobbyId: string) => void) {
   const queryClient = useQueryClient();
 
@@ -37,9 +32,6 @@ export function useJoinLobby(gameId: string, onSuccess?: (lobbyId: string) => vo
   });
 }
 
-/**
- * Hook to leave a lobby
- */
 export function useLeaveLobby(onSuccess?: () => void) {
   const queryClient = useQueryClient();
 
@@ -54,9 +46,6 @@ export function useLeaveLobby(onSuccess?: () => void) {
   });
 }
 
-/**
- * Hook to set ready status
- */
 export function useSetReady(lobbyId: string) {
   const queryClient = useQueryClient();
 
@@ -68,9 +57,6 @@ export function useSetReady(lobbyId: string) {
   });
 }
 
-/**
- * Hook to start a game
- */
 export function useStartGame(lobbyId: string) {
   const queryClient = useQueryClient();
 
@@ -82,9 +68,6 @@ export function useStartGame(lobbyId: string) {
   });
 }
 
-/**
- * Hook to delete a lobby
- */
 export function useDeleteLobby(onSuccess?: () => void) {
   const queryClient = useQueryClient();
 
