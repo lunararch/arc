@@ -16,6 +16,7 @@ compile-backend:
   stage: compile
   image: gradle:8.14-jdk21
   script:
+    - chmod +x ./gradlew
     - ./gradlew :backend:build -x test
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -88,6 +89,21 @@ include:
   - template: Jobs/SAST.gitlab-ci.yml
   - template: Jobs/Container-Scanning.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+container_scanning:
+  needs: ["packaging-backend", "packaging-frontend"]
+  variables:
+    CS_IMAGE: $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
+  rules:
+    - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
+
+container_scanning_frontend:
+  extends: container_scanning
+  needs: ["packaging-frontend"]
+  variables:
+    CS_IMAGE: $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
+  rules:
+    - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
 
 
 # Optional: Deploy to staging/production
