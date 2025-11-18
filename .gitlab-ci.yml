@@ -1,5 +1,6 @@
 stages:
-  - build
+  - compile
+  - packaging
   - test
   - deploy
 
@@ -11,8 +12,28 @@ variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
 
-build-backend:
-  stage: build
+compile-backend:
+  stage: compile
+  image: gradle:8.14-jdk21
+  script:
+    - ./gradlew :backend:build -x test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH'
+
+compile-frontend:
+  stage: compile
+  image: node:20
+  script:
+    - cd frontend
+    - npm install
+    - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH'
+
+packaging-backend:
+  stage: packaging
   image: docker:24-cli
   services:
     - docker:24-dind
@@ -20,17 +41,15 @@ build-backend:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - docker build -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $BACKEND_IMAGE:latest ./backend
-    
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $BACKEND_IMAGE:latest
-  only:
-    - main
-    - develop
+  rules:
+    - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
   tags:
     - saas-linux-medium-amd64
 
-build-frontend:
-  stage: build
+packaging-frontend:
+  stage: packaging
   image: docker:24-cli
   services:
     - docker:24-dind
@@ -38,12 +57,10 @@ build-frontend:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - docker build -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA -t $FRONTEND_IMAGE:latest ./frontend
-    
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $FRONTEND_IMAGE:latest
-  only:
-    - main
-    - develop
+  rules:
+    - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
   tags:
     - saas-linux-medium-amd64
 
@@ -61,10 +78,17 @@ test-backend:
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
-  only:
-    - main
-    - develop
-    - merge_requests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH
+
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
 
 # Optional: Deploy to staging/production
 # deploy-staging:
