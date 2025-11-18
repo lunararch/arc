@@ -127,6 +127,14 @@
   font-size: 0.875rem;
 }
 
+.user-menu__avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-primary);
+}
+
 .user-menu__name {
   font-size: 0.875rem;
   font-weight: 600;
