@@ -24,7 +24,7 @@ class TestcontainersConfig {
     }
 
     @Bean
-    @ServiceConnection
+    @ServiceConnection(name = "redis")
     GenericContainer<?> redisContainer() {
         return new GenericContainer<>(DockerImageName.parse("redis:8.4-rc1-alpine")).withExposedPorts(6379);
     }
