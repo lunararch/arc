@@ -8,6 +8,7 @@ import {useLeaveLobby, useSetReady, useStartGame} from '../../hooks';
 import {useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect} from '../../hooks';
 import {useIsHost, useIsParticipant, useIsReady} from '../../hooks';
 import PlayerName from './PlayerName';
+import PlayerAvatar from './PlayerAvatar';
 import MoveViewer from './MoveViewer';
 
 interface LobbyDetailProps {
@@ -111,20 +112,26 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                 <div className="participants-section">
                     <h3>Participants ({participants.length})</h3>
                     <div className="participants-list">
-                        {participants.map((participantId: string) => (
-                            <div key={participantId} className="participant-item">
-                <span className="participant-name">
-                  {participantId === lobby.hostUserId && '👑 '}
-                    <PlayerName id={participantId} name={
-                        participantId === lobby.winnerId ? lobby.winnerName : undefined
-                    }/>
-                </span>
-                                {readyParticipants.includes(participantId) && (
-                                    <span className="ready-badge">✓ Ready</span>
-                                )}
-                            </div>
-                        ))}
-                    </div>
+                            {Array.from({ length: lobby.maxPlayers }).map((_, idx) => {
+                                const participantId = participants[idx];
+                                return (
+                                    <div key={idx} className="participant-item">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                            <PlayerAvatar id={participantId} size={44} />
+                                            <span className="participant-name">
+                                              {participantId === lobby.hostUserId && '👑 '}
+                                                <PlayerName id={participantId} name={
+                                                    participantId === lobby.winnerId ? lobby.winnerName : undefined
+                                                }/>
+                                            </span>
+                                        </div>
+                                        {participantId && readyParticipants.includes(participantId) && (
+                                            <span className="ready-badge">✓ Ready</span>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
                 </div>
 
                 {lobby.allPlayersReady && (lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) && (
