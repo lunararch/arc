@@ -1,6 +1,7 @@
 import type { Lobby } from '../../types/lobby';
 import { LobbyStatus } from '../../types/lobby';
 import PlayerName from './PlayerName';
+import formatLobbyTitle from './lobbyUtils';
 
 interface LobbyCardProps {
   lobby: Lobby;
@@ -28,7 +29,7 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
   return (
     <div className="lobby-card">
       <div className="lobby-header">
-        <h3>{lobby.name}</h3>
+        <h3>{formatLobbyTitle(lobby)}</h3>
         <span className={`status-badge ${statusColors[lobby.status]}`}>
           {lobby.status}
         </span>

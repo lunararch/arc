@@ -6,7 +6,7 @@ import java.util.List;
 
 public class GameStartedEvent {
     private String gameId;
-    private String gameType; //"tictactoe", "showcase", "external"
+    private String gameType;
     private List<String> playerIds;
     
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -26,33 +26,15 @@ public class GameStartedEvent {
     public String getGameId() {
         return gameId;
     }
-
-    public void setGameId(String gameId) {
-        this.gameId = gameId;
-    }
-
     public String getGameType() {
         return gameType;
-    }
-
-    public void setGameType(String gameType) {
-        this.gameType = gameType;
     }
 
     public List<String> getPlayerIds() {
         return playerIds;
     }
-
-    public void setPlayerIds(List<String> playerIds) {
-        this.playerIds = playerIds;
-    }
-
     public LocalDateTime getTimestamp() {
         return timestamp;
-    }
-
-    public void setTimestamp(LocalDateTime timestamp) {
-        this.timestamp = timestamp;
     }
 
     @Override

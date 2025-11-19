@@ -10,6 +10,7 @@ import { useCurrentUserId } from '../hooks';
 import type { CreateLobbyRequest } from '../types/lobby';
 import { LobbyStatus } from '../types/lobby';
 import '../styles/lobby.css';
+import formatLobbyTitle from '../components/lobby/lobbyUtils';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -155,7 +156,7 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
                 <tbody>
                   {filteredLobbies.map((lobby) => (
                     <tr key={lobby.lobbyId}>
-                      <td>{lobby.name}</td>
+                      <td>{formatLobbyTitle(lobby)}</td>
                       <td>
                         {lobby.startedAt 
                           ? new Date(lobby.startedAt).toLocaleString() 

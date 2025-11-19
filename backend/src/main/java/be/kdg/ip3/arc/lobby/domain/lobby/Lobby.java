@@ -18,6 +18,7 @@ public class Lobby {
     
     private final LobbyId lobbyId;
     private final String gameId;
+    private String externalGameId;
     private String hostUserId;
     private final String name;
     private LobbyStatus status;
@@ -51,6 +52,7 @@ public class Lobby {
 
         this.lobbyId = LobbyId.generate();
         this.gameId = gameId;
+        this.externalGameId = null;
         this.hostUserId = hostUserId;
         this.name = name;
         this.status = LobbyStatus.WAITING;
@@ -65,13 +67,14 @@ public class Lobby {
         this.loserId = null;
     }
 
-    private Lobby(LobbyId lobbyId, String gameId, String hostUserId, String name,
+    private Lobby(LobbyId lobbyId, String gameId, String externalGameId, String hostUserId, String name,
                   LobbyStatus status, int minPlayers, int maxPlayers,
                   List<String> participantIds, List<String> readyParticipantIds,
                   LocalDateTime createdAt, LocalDateTime startedAt, LocalDateTime endedAt,
                   LocalDateTime readyStartTime, String winnerId, String loserId) {
         this.lobbyId = lobbyId;
         this.gameId = gameId;
+        this.externalGameId = externalGameId;
         this.hostUserId = hostUserId;
         this.name = name;
         this.status = status;
@@ -87,12 +90,12 @@ public class Lobby {
         this.loserId = loserId;
     }
 
-    public static Lobby reconstruct(LobbyId lobbyId, String gameId, String hostUserId, String name,
+    public static Lobby reconstruct(LobbyId lobbyId, String gameId, String externalGameId, String hostUserId, String name,
                                      LobbyStatus status, int minPlayers, int maxPlayers,
                                      List<String> participantIds, List<String> readyParticipantIds,
                                      LocalDateTime createdAt, LocalDateTime startedAt, LocalDateTime endedAt,
                                      LocalDateTime readyStartTime, String winnerId, String loserId) {
-        return new Lobby(lobbyId, gameId, hostUserId, name, status, minPlayers, maxPlayers,
+        return new Lobby(lobbyId, gameId, externalGameId, hostUserId, name, status, minPlayers, maxPlayers,
                 participantIds, readyParticipantIds, createdAt, startedAt, endedAt, readyStartTime, winnerId, loserId);
     }
 
@@ -133,7 +136,7 @@ public class Lobby {
 
         if (Objects.equals(hostUserId, userId)) {
             if (!participantIds.isEmpty()) {
-                this.hostUserId = participantIds.get(0);
+                this.hostUserId = participantIds.getFirst();
                 log.info("Host transferred from {} to {}", userId, this.hostUserId);
             } else {
                 return true;
@@ -151,7 +154,6 @@ public class Lobby {
         if (status != LobbyStatus.FULL && status != LobbyStatus.WAITING) {
             throw new IllegalStateException("Lobby must be FULL or WAITING to start");
         }
-        // Allow starting with 1 player if 60 seconds have passed (AI game)
         if (participantIds.size() < minPlayers) {
             if (participantIds.size() == 1 && createdAt != null && 
                 LocalDateTime.now().isAfter(createdAt.plusSeconds(60))) {
@@ -210,7 +212,7 @@ public class Lobby {
         return Collections.unmodifiableList(readyParticipantIds);
     }
 
-    public void setPlayerReady(String userId, boolean ready) {
+    public void markPlayerReady(String userId, boolean ready) {
         if (!participantIds.contains(userId)) {
             throw new IllegalStateException("User is not in the lobby");
         }
@@ -260,6 +262,10 @@ public class Lobby {
         }
 
         return false;
+    }
+
+    public void putExternalGameId(String externalGameId) {
+        this.externalGameId = externalGameId;
     }
 
     @Override

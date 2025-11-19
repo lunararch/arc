@@ -41,6 +41,12 @@ public class GameRepositoryAdapter implements GameRepository {
     }
 
     @Override
+    public Optional<Game> findByNameIgnoreCase(String name) {
+        return jpaGameRepository.findByNameIgnoreCase(name)
+                .map(JpaGameEntity::toDomain);
+    }
+
+    @Override
     public List<Game> findAll() {
         return jpaGameRepository.findAll().stream()
                 .map(JpaGameEntity::toDomain)

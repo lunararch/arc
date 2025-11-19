@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class GameCatalogService {
@@ -114,4 +115,10 @@ public class GameCatalogService {
         gameRepository.save(game);
         log.info("Deactivated game: {}", game.getName());
     }
+
+    public Optional<String> findGameIdByNameIgnoreCase(String name) {
+        return gameRepository.findByNameIgnoreCase(name)
+                .map(game -> game.getGameId().toString());
+    }
+
 }
