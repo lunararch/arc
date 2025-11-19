@@ -47,6 +47,32 @@ export default function MoveViewer({ gameId, fallbackId }: MoveViewerProps) {
 
   const board = buildBoard(appliedMoves);
 
+  const findWinningLine = (b: string[][]): Array<[number, number]> | null => {
+    const lines: Array<Array<[number, number]>> = [
+      [[0,0],[0,1],[0,2]],
+      [[1,0],[1,1],[1,2]],
+      [[2,0],[2,1],[2,2]],
+      [[0,0],[1,0],[2,0]],
+      [[0,1],[1,1],[2,1]],
+      [[0,2],[1,2],[2,2]],
+      [[0,0],[1,1],[2,2]],
+      [[0,2],[1,1],[2,0]],
+    ];
+
+    for (const line of lines) {
+      const [a, bpos, c] = line;
+      const v1 = b[a[0]][a[1]];
+      const v2 = b[bpos[0]][bpos[1]];
+      const v3 = b[c[0]][c[1]];
+      if (v1 && v1 === v2 && v2 === v3) {
+        return line;
+      }
+    }
+    return null;
+  };
+
+  const winningLine = (appliedMoves === moves.length && moves.length > 0) ? findWinningLine(board) : null;
+
   return (
     <div className="move-viewer">
       <h4>Move History</h4>
@@ -63,7 +89,7 @@ export default function MoveViewer({ gameId, fallbackId }: MoveViewerProps) {
                   {row.map((cell, cIdx) => (
                     <div
                       key={cIdx}
-                      className={`board-cell ${cell ? 'filled' : 'empty'}`}
+                      className={`board-cell ${cell ? 'filled' : 'empty'} ${winningLine && winningLine.some(([r,c]) => r === rIdx && c === cIdx) ? 'winning' : ''}`}
                       style={{ color: cell === 'X' ? 'var(--accent-x, #f97316)' : cell === 'O' ? 'var(--accent-o, #60a5fa)' : undefined }}
                     >
                       {cell || ''}

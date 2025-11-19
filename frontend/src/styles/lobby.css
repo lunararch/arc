@@ -1,4 +1,3 @@
-/* Lobby Page Layout */
 .lobby-page {
   max-width: 1400px;
   margin: 0 auto;
@@ -205,7 +204,6 @@
   margin-top: var(--spacing-lg);
 }
 
-/* Status Badges */
 .status-badge {
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-sm);
@@ -235,7 +233,6 @@
   color: var(--color-secondary);
 }
 
-/* Buttons */
 .btn-back {
   background: transparent;
   border: 1px solid var(--color-border);
@@ -269,7 +266,6 @@
   background: #218838;
 }
 
-/* Modal */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -382,7 +378,6 @@
   margin-top: var(--spacing-xl);
 }
 
-/* Lobby Detail */
 .lobby-detail {
   max-width: 900px;
   margin: 0 auto;
@@ -463,6 +458,30 @@
   border: 1px solid var(--color-border);
 }
 
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  border: 1px solid rgba(0,0,0,0.12);
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.avatar-initials {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+.avatar-empty {
+  background: transparent;
+}
+
+
 .participant-name {
   font-weight: 500;
   color: var(--color-text-primary);
@@ -477,7 +496,6 @@
   font-weight: 500;
 }
 
-/* Compact participant display for completed games */
 .participants-compact {
   display: flex;
   flex-direction: column;
@@ -547,7 +565,6 @@
   margin: 0;
 }
 
-/* Lobby Countdown */
 .lobby-countdown {
   background: var(--color-bg-secondary);
   border-radius: var(--radius-lg);
@@ -656,7 +673,6 @@
   color: var(--color-danger);
 }
 
-/* Loading and Error States */
 .loading,
 .error {
   text-align: center;

@@ -39,13 +39,24 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
           <div className="info-row">
             <span className="label">Players:</span>
             <div className="participants-compact">
-              {participants.map((participantId: string) => (
-                <div key={participantId} className="participant-compact">
-                  {participantId === lobby.winnerId && '👑 '}
-                  <PlayerName id={participantId} name={participantId === lobby.winnerId ? lobby.winnerName : undefined} />
-                  {participantId === lobby.winnerId && ' (Winner)'}
-                </div>
-              ))}
+              {Array.from({ length: lobby.maxPlayers }).map((_, idx) => {
+                const participantId = participants[idx];
+                return (
+                  <div key={idx} className="participant-compact" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    </div>
+                    {participantId ? (
+                      <>
+                        {participantId === lobby.winnerId && '👑 '}
+                        <PlayerName id={participantId} name={participantId === lobby.winnerId ? lobby.winnerName : undefined} />
+                        {participantId === lobby.winnerId && ' (Winner)'}
+                      </>
+                    ) : (
+                      <span style={{ color: 'var(--color-text-secondary)' }}>Open slot</span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
