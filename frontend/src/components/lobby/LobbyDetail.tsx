@@ -8,6 +8,7 @@ import {useLeaveLobby, useSetReady, useStartGame} from '../../hooks';
 import {useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect} from '../../hooks';
 import {useIsHost, useIsParticipant, useIsReady} from '../../hooks';
 import PlayerName from './PlayerName';
+import formatLobbyTitle from './lobbyUtils';
 import PlayerAvatar from './PlayerAvatar';
 import MoveViewer from './MoveViewer';
 
@@ -62,7 +63,7 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
         <div className="lobby-detail">
             <div className="lobby-detail-header">
                 <button onClick={onBack} className="btn-back">← Back</button>
-                <h2>{lobby.name}</h2>
+                <h2>{formatLobbyTitle(lobby)}</h2>
                 <span className={`status-badge ${getStatusColor(lobby.status)}`}>
           {lobby.status}
         </span>

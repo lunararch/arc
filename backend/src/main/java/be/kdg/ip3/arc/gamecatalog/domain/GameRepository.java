@@ -8,6 +8,7 @@ public interface GameRepository {
     Game save(Game game);
     Optional<Game> findById(GameId gameId);
     Optional<Game> findByName(String name);
+    Optional<Game> findByNameIgnoreCase(String name);
     List<Game> findAll();
     List<Game> findAllActive();
     List<Game> findAllWithFilters(String search, String sortBy, String sortOrder);

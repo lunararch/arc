@@ -83,7 +83,7 @@ public class LobbyController {
         String userId = jwt.getClaimAsString("sub");
         log.info("User {} setting ready={} in lobby {}", userId, ready, lobbyId);
         
-        Lobby lobby = lobbyService.setPlayerReady(lobbyId, userId, ready);
+        Lobby lobby = lobbyService.markPlayerReady(lobbyId, userId, ready);
         return ResponseEntity.ok(LobbyDTO.from(lobby));
     }
 

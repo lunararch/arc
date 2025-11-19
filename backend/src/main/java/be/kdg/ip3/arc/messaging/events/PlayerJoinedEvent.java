@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 public class PlayerJoinedEvent {
     private String gameId;
-    private String gameType; //"tictactoe", "showcase", "external"
+    private String gameType;
     private String userId;
     
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -26,7 +26,7 @@ public class PlayerJoinedEvent {
         return gameId;
     }
 
-    public void setGameId(String gameId) {
+    public void putGameId(String gameId) {
         this.gameId = gameId;
     }
 
@@ -34,7 +34,7 @@ public class PlayerJoinedEvent {
         return gameType;
     }
 
-    public void setGameType(String gameType) {
+    public void putGameType(String gameType) {
         this.gameType = gameType;
     }
 
@@ -42,7 +42,7 @@ public class PlayerJoinedEvent {
         return userId;
     }
 
-    public void setUserId(String userId) {
+    public void putUserId(String userId) {
         this.userId = userId;
     }
 
@@ -50,7 +50,7 @@ public class PlayerJoinedEvent {
         return timestamp;
     }
 
-    public void setTimestamp(LocalDateTime timestamp) {
+    public void putTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
 

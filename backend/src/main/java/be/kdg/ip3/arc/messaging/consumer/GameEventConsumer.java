@@ -1,6 +1,6 @@
 package be.kdg.ip3.arc.messaging.consumer;
 
-import be.kdg.ip3.arc.lobby.application.LobbyService;
+import be.kdg.ip3.arc.lobby.application.GameLobbyOrchestrator;
 import be.kdg.ip3.arc.messaging.RabbitMQTopology;
 import be.kdg.ip3.arc.messaging.events.GameEndedEvent;
 import be.kdg.ip3.arc.messaging.events.GameMoveMadeEvent;
@@ -13,47 +13,42 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class GameEventConsumer {
-    
-    private static final Logger logger = LoggerFactory.getLogger(GameEventConsumer.class);
-    private final LobbyService lobbyService;
 
-    public GameEventConsumer(LobbyService lobbyService) {
-        this.lobbyService = lobbyService;
+    private static final Logger log = LoggerFactory.getLogger(GameEventConsumer.class);
+    private final GameLobbyOrchestrator orchestrator;
+
+    public GameEventConsumer(GameLobbyOrchestrator orchestrator) {
+        this.orchestrator = orchestrator;
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_MOVE_MADE_QUEUE)
     public void handleMoveMade(GameMoveMadeEvent event) {
-        logger.info("Processing move made event: gameId={}, userId={}", 
-                   event.getGameId(), event.getUserId());
-        //TODO Sprint 2: Implement move tracking, spectator notifications, etc.
+        log.debug("move_made received for gameId={}", event.getGameId());
+        // Future: delegate to a spectator/move tracker service
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_GAME_ENDED_QUEUE)
     public void handleGameEnded(GameEndedEvent event) {
-        logger.info("Processing game ended event: gameId={}, result={}, winner={}, loser={}", 
-                   event.getGameId(), event.getResult(), event.getWinnerId(), event.getLoserId());
-        
+        log.debug("game_ended received for gameId={}", event.getGameId());
         try {
-            lobbyService.completeLobby(event.getGameId(), event.getWinnerId(), event.getLoserId());
-            logger.info("Successfully completed lobby {} after game ended", event.getGameId());
-        } catch (Exception e) {
-            logger.error("Failed to complete lobby {} after game ended: {}", event.getGameId(), e.getMessage(), e);
+            orchestrator.processGameEnded(event);
+        } catch (Exception ex) {
+            log.error("Failed processing game ended for {}: {}", event.getGameId(), ex.getMessage());
         }
-        
-        //TODO Sprint 2: Implement achievement checking (STEAM-026), statistics update, etc.
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_GAME_STARTED_QUEUE)
     public void handleGameStarted(GameStartedEvent event) {
-        logger.info("Processing game started event: gameId={}, players={}", 
-                   event.getGameId(), event.getPlayerIds());
-        //TODO Sprint 2: Implement lobby status update, notifications, etc.
+        log.debug("game_started received for gameId={}", event.getGameId());
+        try {
+            orchestrator.processGameStarted(event);
+        } catch (Exception ex) {
+            log.error("Failed processing game started for {}: {}", event.getGameId(), ex.getMessage());
+        }
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_PLAYER_JOINED_QUEUE)
     public void handlePlayerJoined(PlayerJoinedEvent event) {
-        logger.info("Processing player joined event: gameId={}, userId={}", 
-                   event.getGameId(), event.getUserId());
-        //TODO Sprint 2: Implement lobby updates, notifications, etc.
+        log.debug("player_joined received for gameId={}, userId={}", event.getGameId(), event.getUserId());
     }
 }

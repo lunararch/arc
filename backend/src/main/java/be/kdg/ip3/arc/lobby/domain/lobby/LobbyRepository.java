@@ -18,4 +18,6 @@ public interface LobbyRepository {
     void delete(Lobby lobby);
     
     boolean existsById(String lobbyId);
+    
+    Optional<Lobby> findByExternalGameId(String externalGameId);
 }

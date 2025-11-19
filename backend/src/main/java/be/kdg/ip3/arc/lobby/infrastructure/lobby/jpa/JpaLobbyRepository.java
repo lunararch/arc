@@ -15,4 +15,6 @@ public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> 
     Optional<JpaLobbyEntity> findById(String lobbyId);
 
     boolean existsById(String lobbyId);
+    
+    Optional<JpaLobbyEntity> findByExternalGameId(String externalGameId);
 }

@@ -1,7 +1,6 @@
 package be.kdg.ip3.arc.lobby.infrastructure.lobby;
 
 import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyId;
 import be.kdg.ip3.arc.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa.JpaLobbyEntity;
@@ -10,7 +9,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -57,5 +55,10 @@ public class DbLobbyRepository implements LobbyRepository {
     @Override
     public boolean existsById(String lobbyId) {
         return jpaLobbyRepository.existsById(lobbyId);
+    }
+
+    @Override
+    public Optional<Lobby> findByExternalGameId(String externalGameId) {
+        return jpaLobbyRepository.findByExternalGameId(externalGameId).map(JpaLobbyEntity::toDomain);
     }
 }

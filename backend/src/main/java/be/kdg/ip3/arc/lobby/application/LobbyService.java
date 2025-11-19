@@ -129,6 +129,13 @@ public class LobbyService {
         return lobbyRepository.findByGameId(gameId);
     }
 
+    public Lobby getLobbyById(String lobbyIdValue) {
+        log.debug("Fetching lobby by ID: {}", lobbyIdValue);
+        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
+        return lobbyRepository.findById(lobbyId.id())
+                .orElse(null);
+    }
+
 
     public Lobby getLobby(String lobbyIdValue) {
         log.debug("Fetching lobby {}", lobbyIdValue);
@@ -158,14 +165,14 @@ public class LobbyService {
         log.info("Lobby {} deleted", lobbyIdValue);
     }
 
-    public Lobby setPlayerReady(String lobbyIdValue, String userId, boolean ready) {
+    public Lobby markPlayerReady(String lobbyIdValue, String userId, boolean ready) {
         log.info("User {} setting ready={} in lobby {}", userId, ready, lobbyIdValue);
 
         LobbyId lobbyId = LobbyId.of(lobbyIdValue);
         Lobby lobby = lobbyRepository.findById(lobbyId.id())
                 .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
 
-        lobby.setPlayerReady(userId, ready);
+        lobby.markPlayerReady(userId, ready);
         Lobby updatedLobby = lobbyRepository.save(lobby);
         log.info("User {} ready status updated in lobby {}", userId, lobbyIdValue);
         return updatedLobby;
@@ -184,5 +191,21 @@ public class LobbyService {
         }
 
         return null;
+    }
+
+    public Lobby setExternalGameId(String lobbyIdValue, String externalGameId) {
+        log.debug("Setting external game ID {} for lobby {}", externalGameId, lobbyIdValue);
+        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
+        Lobby lobby = lobbyRepository.findById(lobbyId.id())
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        
+        lobby.putExternalGameId(externalGameId);
+        return lobbyRepository.save(lobby);
+    }
+
+    public Lobby getLobbyByExternalGameId(String externalGameId) {
+        log.debug("Fetching lobby by external game ID: {}", externalGameId);
+        return lobbyRepository.findByExternalGameId(externalGameId)
+                .orElse(null);
     }
 }
