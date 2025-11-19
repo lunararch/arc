@@ -29,6 +29,8 @@ public class Lobby {
     private LocalDateTime startedAt;
     private LocalDateTime endedAt;
     private LocalDateTime readyStartTime;
+    private String winnerId;
+    private String loserId;
 
     public Lobby(String gameId, String hostUserId, String name, int minPlayers, int maxPlayers) {
         if (gameId == null || gameId.isBlank()) {
@@ -59,13 +61,15 @@ public class Lobby {
         this.readyParticipantIds = new ArrayList<>();
         this.createdAt = LocalDateTime.now();
         this.readyStartTime = null;
+        this.winnerId = null;
+        this.loserId = null;
     }
 
     private Lobby(LobbyId lobbyId, String gameId, String hostUserId, String name,
                   LobbyStatus status, int minPlayers, int maxPlayers,
                   List<String> participantIds, List<String> readyParticipantIds,
                   LocalDateTime createdAt, LocalDateTime startedAt, LocalDateTime endedAt,
-                  LocalDateTime readyStartTime) {
+                  LocalDateTime readyStartTime, String winnerId, String loserId) {
         this.lobbyId = lobbyId;
         this.gameId = gameId;
         this.hostUserId = hostUserId;
@@ -79,15 +83,17 @@ public class Lobby {
         this.startedAt = startedAt;
         this.endedAt = endedAt;
         this.readyStartTime = readyStartTime;
+        this.winnerId = winnerId;
+        this.loserId = loserId;
     }
 
     public static Lobby reconstruct(LobbyId lobbyId, String gameId, String hostUserId, String name,
                                      LobbyStatus status, int minPlayers, int maxPlayers,
                                      List<String> participantIds, List<String> readyParticipantIds,
                                      LocalDateTime createdAt, LocalDateTime startedAt, LocalDateTime endedAt,
-                                     LocalDateTime readyStartTime) {
+                                     LocalDateTime readyStartTime, String winnerId, String loserId) {
         return new Lobby(lobbyId, gameId, hostUserId, name, status, minPlayers, maxPlayers,
-                participantIds, readyParticipantIds, createdAt, startedAt, endedAt, readyStartTime);
+                participantIds, readyParticipantIds, createdAt, startedAt, endedAt, readyStartTime, winnerId, loserId);
     }
 
     public void addParticipant(String userId) {
@@ -168,6 +174,18 @@ public class Lobby {
         this.endedAt = LocalDateTime.now();
     }
 
+    public void complete(String winnerId, String loserId) {
+        if (status != LobbyStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Lobby must be IN_PROGRESS to complete");
+        }
+
+        this.status = LobbyStatus.COMPLETED;
+        this.endedAt = LocalDateTime.now();
+        this.winnerId = winnerId;
+        this.loserId = loserId;
+        log.info("Lobby {} completed. Winner: {}, Loser: {}", lobbyId.id(), winnerId, loserId);
+    }
+
     public boolean isHost(String userId) {
         return Objects.equals(this.hostUserId, userId);
     }
@@ -225,9 +243,8 @@ public class Lobby {
             return false;
         }
         
-        // Check if 60 seconds have passed since lobby creation (for AI game start)
         if (createdAt != null && LocalDateTime.now().isAfter(createdAt.plusSeconds(60))) {
-            return true; // Start even with 1 player (will be against AI)
+            return true;
         }
 
         if (participantIds.size() < minPlayers) {

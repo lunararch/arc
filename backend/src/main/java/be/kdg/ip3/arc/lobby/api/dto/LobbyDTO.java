@@ -22,7 +22,11 @@ public record LobbyDTO(
         LocalDateTime endedAt,
         LocalDateTime readyStartTime,
         boolean allPlayersReady,
-        boolean canAutoStart
+        boolean canAutoStart,
+        String winnerId,
+        String loserId,
+        String winnerName,
+        String loserName
 ) {
     public static LobbyDTO from(Lobby lobby) {
         return new LobbyDTO(
@@ -41,7 +45,20 @@ public record LobbyDTO(
                 lobby.getEndedAt(),
                 lobby.getReadyStartTime(),
                 lobby.areAllPlayersReady(),
-                lobby.shouldAutoStart()
+                lobby.shouldAutoStart(),
+                lobby.getWinnerId(),
+                lobby.getLoserId(),
+                null,
+                null
+        );
+    }
+    
+    public LobbyDTO withPlayerNames(String winnerName, String loserName) {
+        return new LobbyDTO(
+                lobbyId, gameId, hostUserId, name, status, minPlayers, maxPlayers,
+                currentPlayers, participantIds, readyParticipantIds, createdAt,
+                startedAt, endedAt, readyStartTime, allPlayersReady, canAutoStart,
+                winnerId, loserId, winnerName, loserName
         );
     }
 }

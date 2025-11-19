@@ -32,14 +32,117 @@
   border: 1px solid var(--color-border);
 }
 
-/* Lobby Grid */
+.lobby-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xl);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.lobby-tab {
+  background: transparent;
+  border: none;
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+  bottom: -2px;
+}
+
+.lobby-tab:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+.lobby-tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
 .lobbies-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: var(--spacing-lg);
 }
 
-/* Lobby Card */
+.completed-games-table-container {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.completed-games-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.completed-games-table thead {
+  background: var(--color-bg-tertiary);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.completed-games-table th {
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.completed-games-table tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.2s;
+}
+
+.completed-games-table tbody tr:hover {
+  background: var(--color-bg-hover);
+}
+
+.completed-games-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.completed-games-table td {
+  padding: var(--spacing-md) var(--spacing-lg);
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.winner-cell {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.draw-cell {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.btn-table-action {
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-table-action:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
 .lobby-card {
   background: var(--color-bg-secondary);
   border-radius: var(--radius-lg);
@@ -374,6 +477,19 @@
   font-weight: 500;
 }
 
+/* Compact participant display for completed games */
+.participants-compact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.participant-compact {
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  padding: var(--spacing-xs) 0;
+}
+
 .all-ready-banner,
 .timer-banner {
   background: rgba(100, 108, 255, 0.2);
@@ -414,6 +530,21 @@
 .game-in-progress p,
 .game-completed p {
   color: var(--color-text-secondary);
+}
+
+.winner-announcement {
+  margin: var(--spacing-lg) 0;
+  padding: var(--spacing-md);
+  background: rgba(40, 167, 69, 0.2);
+  border: 2px solid var(--color-success);
+  border-radius: var(--radius-md);
+}
+
+.winner-announcement p {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-success);
+  margin: 0;
 }
 
 /* Lobby Countdown */

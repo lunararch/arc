@@ -1,5 +1,6 @@
 import type { Lobby } from '../../types/lobby';
 import { LobbyStatus } from '../../types/lobby';
+import PlayerName from './PlayerName';
 
 interface LobbyCardProps {
   lobby: Lobby;
@@ -22,6 +23,8 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
     [LobbyStatus.COMPLETED]: 'status-completed',
   };
 
+  
+
   return (
     <div className="lobby-card">
       <div className="lobby-header">
@@ -32,15 +35,32 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
       </div>
 
       <div className="lobby-info">
-        <div className="info-row">
-          <span className="label">Players:</span>
-          <span className="value">
-            {participants.length} / {lobby.maxPlayers}
-            {lobby.minPlayers > 1 && ` (min: ${lobby.minPlayers})`}
-          </span>
-        </div>
+        {lobby.status === LobbyStatus.COMPLETED && participants.length > 0 && (
+          <div className="info-row">
+            <span className="label">Players:</span>
+            <div className="participants-compact">
+              {participants.map((participantId: string) => (
+                <div key={participantId} className="participant-compact">
+                  {participantId === lobby.winnerId && '👑 '}
+                  <PlayerName id={participantId} name={participantId === lobby.winnerId ? lobby.winnerName : undefined} />
+                  {participantId === lobby.winnerId && ' (Winner)'}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-        {readyParticipants.length > 0 && (
+        {lobby.status !== LobbyStatus.COMPLETED && (
+          <div className="info-row">
+            <span className="label">Players:</span>
+            <span className="value">
+              {participants.length} / {lobby.maxPlayers}
+              {lobby.minPlayers > 1 && ` (min: ${lobby.minPlayers})`}
+            </span>
+          </div>
+        )}
+
+        {readyParticipants.length > 0 && lobby.status !== LobbyStatus.COMPLETED && (
           <div className="info-row">
             <span className="label">Ready:</span>
             <span className="value">
@@ -49,15 +69,22 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
           </div>
         )}
 
-        {lobby.allPlayersReady && (
+        {lobby.allPlayersReady && lobby.status !== LobbyStatus.COMPLETED && (
           <div className="info-row ready-indicator">
             ✅ All players ready!
           </div>
         )}
 
-        {isHost && (
+        {isHost && lobby.status !== LobbyStatus.COMPLETED && (
           <div className="info-row">
             <span className="host-badge">👑 Host</span>
+          </div>
+        )}
+
+        {lobby.status === LobbyStatus.COMPLETED && lobby.endedAt && (
+          <div className="info-row">
+            <span className="label">Finished:</span>
+            <span className="value">{new Date(lobby.endedAt).toLocaleString()}</span>
           </div>
         )}
       </div>
@@ -68,16 +95,16 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
             Join Lobby
           </button>
         )}
-        {isParticipant && (
+        {isParticipant && lobby.status !== LobbyStatus.COMPLETED && (
           <button onClick={() => onView(lobby.lobbyId)} className="btn-secondary">
             View Lobby
           </button>
         )}
-        {!canJoin && !isParticipant && (
+        {(!canJoin && !isParticipant) || lobby.status === LobbyStatus.COMPLETED ? (
           <button onClick={() => onView(lobby.lobbyId)} className="btn-secondary">
             View Details
           </button>
-        )}
+        ) : null}
       </div>
     </div>
   );

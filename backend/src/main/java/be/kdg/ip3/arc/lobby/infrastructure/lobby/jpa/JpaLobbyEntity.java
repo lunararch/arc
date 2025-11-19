@@ -64,12 +64,19 @@ public class JpaLobbyEntity {
     @Column(name = "ready_start_time")
     private LocalDateTime readyStartTime;
 
+    @Column(name = "winner_id")
+    private String winnerId;
+
+    @Column(name = "loser_id")
+    private String loserId;
+
     protected JpaLobbyEntity() {} // for JPA
 
     public JpaLobbyEntity(String id, String gameId, String hostUserId, String name, LobbyStatus status,
                           int minPlayers, int maxPlayers, List<String> participantIds,
                           List<String> readyParticipantIds, LocalDateTime createdAt,
-                          LocalDateTime startedAt, LocalDateTime endedAt, LocalDateTime readyStartTime) {
+                          LocalDateTime startedAt, LocalDateTime endedAt, LocalDateTime readyStartTime,
+                          String winnerId, String loserId) {
         this.id = id;
         this.gameId = gameId;
         this.hostUserId = hostUserId;
@@ -83,6 +90,8 @@ public class JpaLobbyEntity {
         this.startedAt = startedAt;
         this.endedAt = endedAt;
         this.readyStartTime = readyStartTime;
+        this.winnerId = winnerId;
+        this.loserId = loserId;
     }
 
     public static JpaLobbyEntity fromDomain(Lobby lobby) {
@@ -99,7 +108,9 @@ public class JpaLobbyEntity {
                 lobby.getCreatedAt(),
                 lobby.getStartedAt(),
                 lobby.getEndedAt(),
-                lobby.getReadyStartTime()
+                lobby.getReadyStartTime(),
+                lobby.getWinnerId(),
+                lobby.getLoserId()
         );
     }
 
@@ -117,7 +128,9 @@ public class JpaLobbyEntity {
                 this.createdAt,
                 this.startedAt,
                 this.endedAt,
-                this.readyStartTime
+                this.readyStartTime,
+                this.winnerId,
+                this.loserId
         );
     }
 

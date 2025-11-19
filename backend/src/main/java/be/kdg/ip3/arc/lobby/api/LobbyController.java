@@ -4,6 +4,7 @@ package be.kdg.ip3.arc.lobby.api;
 import be.kdg.ip3.arc.lobby.api.dto.CreateLobbyRequest;
 import be.kdg.ip3.arc.lobby.api.dto.LobbyDTO;
 import be.kdg.ip3.arc.lobby.application.LobbyService;
+import be.kdg.ip3.arc.lobby.application.LobbyQueryService;
 import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
 import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
 import jakarta.validation.Valid;
@@ -23,10 +24,12 @@ import java.util.Map;
 public class LobbyController {
 
     private final LobbyService lobbyService;
+    private final LobbyQueryService lobbyQueryService;
     private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
-    public LobbyController(LobbyService lobbyService) {
+    public LobbyController(LobbyService lobbyService, LobbyQueryService lobbyQueryService) {
         this.lobbyService = lobbyService;
+        this.lobbyQueryService = lobbyQueryService;
     }
 
     @PostMapping
@@ -124,9 +127,9 @@ public class LobbyController {
         
         log.debug("Fetching lobbies for game {} with status {}", gameId, status);
         
-        List<LobbyDTO> lobbies = lobbyService.getLobbiesForGame(gameId, status)
+        List<LobbyDTO> lobbies = lobbyQueryService.getLobbiesForGame(gameId, status)
                 .stream()
-                .map(LobbyDTO::from)
+                .map(this::toLobbyDTO)
                 .toList();
         
         return ResponseEntity.ok(lobbies);
@@ -136,8 +139,8 @@ public class LobbyController {
     public ResponseEntity<LobbyDTO> getLobby(@PathVariable String lobbyId) {
         log.debug("Fetching lobby {}", lobbyId);
         
-        Lobby lobby = lobbyService.getLobby(lobbyId);
-        return ResponseEntity.ok(LobbyDTO.from(lobby));
+        Lobby lobby = lobbyQueryService.getLobby(lobbyId);
+        return ResponseEntity.ok(toLobbyDTO(lobby));
     }
 
     @DeleteMapping("/{lobbyId}")
@@ -150,5 +153,19 @@ public class LobbyController {
         
         lobbyService.deleteLobby(lobbyId, userId);
         return ResponseEntity.noContent().build();
+    }
+
+    private LobbyDTO toLobbyDTO(Lobby lobby) {
+        LobbyDTO dto = LobbyDTO.from(lobby);
+        
+        if (lobby.getWinnerId() == null && lobby.getLoserId() == null) {
+            return dto;
+        }
+        
+        var playerNames = lobbyQueryService.getPlayerNames(lobby);
+        return dto.withPlayerNames(
+            playerNames.get("winnerName"),
+            playerNames.get("loserName")
+        );
     }
 }

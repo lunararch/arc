@@ -26,7 +26,8 @@ public class ProfileService {
     @Transactional(readOnly = true)
     public Profile getProfileById(String id) {
         return profileRepository.findById(id)
-                .orElseThrow(() -> new ProfileNotFoundException("Profile with ID " + id + " not found"));
+            .or(() -> profileRepository.findByKeycloakId(id))
+            .orElseThrow(() -> new ProfileNotFoundException("Profile with ID or Keycloak ID " + id + " not found"));
     }
 
     @Transactional(readOnly = true)
