@@ -4,6 +4,7 @@ import be.kdg.ip3.arc.gamecatalog.api.dto.GameDTO;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationRequest;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationResponse;
 import be.kdg.ip3.arc.gamecatalog.application.GameCatalogService;
+import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameAlreadyExistsException;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameNotFoundException;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/games")
@@ -45,22 +47,34 @@ public class GameCatalogController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GameDTO>> getAllGames() {
-        List<GameDTO> games = gameCatalogService.getAllGames();
-        return ResponseEntity.ok(games);
+    public ResponseEntity<List<GameDTO>> getAllGames(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortOrder) {
+        List<Game> games = gameCatalogService.getAllGames(search, sortBy, sortOrder);
+        List<GameDTO> gameDTOs = games.stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(gameDTOs);
     }
 
     @GetMapping("/active")
-    public ResponseEntity<List<GameDTO>> getActiveGames() {
-        List<GameDTO> games = gameCatalogService.getActiveGames();
-        return ResponseEntity.ok(games);
+    public ResponseEntity<List<GameDTO>> getActiveGames(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortOrder) {
+        List<Game> games = gameCatalogService.getActiveGames(search, sortBy, sortOrder);
+        List<GameDTO> gameDTOs = games.stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(gameDTOs);
     }
 
     @GetMapping("/{gameId}")
     public ResponseEntity<GameDTO> getGameById(@PathVariable String gameId) {
         try {
-            GameDTO game = gameCatalogService.getGameById(gameId);
-            return ResponseEntity.ok(game);
+            Game game = gameCatalogService.getGameById(gameId);
+            return ResponseEntity.ok(toDTO(game));
         } catch (GameNotFoundException e) {
             log.warn("Game not found: {}", gameId);
             return ResponseEntity.notFound().build();
@@ -87,6 +101,22 @@ public class GameCatalogController {
             log.warn("Game not found for deactivation: {}", gameId);
             return ResponseEntity.notFound().build();
         }
+    }
+
+    private GameDTO toDTO(Game game) {
+        return new GameDTO(
+                game.getGameId().toString(),
+                game.getName(),
+                game.getDescription(),
+                game.getVersion(),
+                game.getIconUrl(),
+                game.getGameUrl(),
+                game.getStatus().name(),
+                game.getRegisteredAt(),
+                game.getLastHeartbeat(),
+                game.isOnline(),
+                game.getAchievements()
+        );
     }
 
     @ExceptionHandler(Exception.class)

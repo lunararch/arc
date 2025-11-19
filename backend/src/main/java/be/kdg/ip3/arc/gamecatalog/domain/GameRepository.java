@@ -10,6 +10,8 @@ public interface GameRepository {
     Optional<Game> findByName(String name);
     List<Game> findAll();
     List<Game> findAllActive();
+    List<Game> findAllWithFilters(String search, String sortBy, String sortOrder);
+    List<Game> findAllActiveWithFilters(String search, String sortBy, String sortOrder);
     void delete(GameId gameId);
     boolean existsByName(String name);
 }
