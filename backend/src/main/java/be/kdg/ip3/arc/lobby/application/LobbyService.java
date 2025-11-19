@@ -107,6 +107,19 @@ public class LobbyService {
         return updatedLobby;
     }
 
+    public Lobby completeLobby(String lobbyIdValue, String winnerId, String loserId) {
+        log.info("Completing lobby {} with winner={}, loser={}", lobbyIdValue, winnerId, loserId);
+
+        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
+        Lobby lobby = lobbyRepository.findById(lobbyId.id())
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+
+        lobby.complete(winnerId, loserId);
+        Lobby updatedLobby = lobbyRepository.save(lobby);
+        log.info("Lobby {} completed with results", lobbyIdValue);
+        return updatedLobby;
+    }
+
     public List<Lobby> getLobbiesForGame(String gameId, LobbyStatus status) {
         log.debug("Fetching lobbies for game {} with status {}", gameId, status);
 

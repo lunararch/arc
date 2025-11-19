@@ -22,6 +22,10 @@ export interface Lobby {
   readyStartTime?: string;
   allPlayersReady: boolean;
   canAutoStart: boolean;
+  winnerId?: string;
+  loserId?: string;
+  winnerName?: string;
+  loserName?: string;
 }
 
 export interface CreateLobbyRequest {

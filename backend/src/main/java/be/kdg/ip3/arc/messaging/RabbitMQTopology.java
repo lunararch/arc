@@ -28,6 +28,10 @@ public class RabbitMQTopology {
 
     //QUEUE NAMES
     public static final String PLATFORM_GAME_EVENTS_QUEUE = "platform.game_events.queue";
+    public static final String PLATFORM_MOVE_MADE_QUEUE = "platform.move_made.queue";
+    public static final String PLATFORM_GAME_ENDED_QUEUE = "platform.game_ended.queue";
+    public static final String PLATFORM_GAME_STARTED_QUEUE = "platform.game_started.queue";
+    public static final String PLATFORM_PLAYER_JOINED_QUEUE = "platform.player_joined.queue";
     public static final String PLATFORM_STATISTICS_QUEUE = "platform.statistics.queue";
     public static final String ANALYTICS_ALL_EVENTS_QUEUE = "analytics.all_events.queue";
 
@@ -49,6 +53,26 @@ public class RabbitMQTopology {
     }
 
     @Bean
+    public Queue platformMoveMadeQueue() {
+        return new Queue(PLATFORM_MOVE_MADE_QUEUE, true);
+    }
+
+    @Bean
+    public Queue platformGameEndedQueue() {
+        return new Queue(PLATFORM_GAME_ENDED_QUEUE, true);
+    }
+
+    @Bean
+    public Queue platformGameStartedQueue() {
+        return new Queue(PLATFORM_GAME_STARTED_QUEUE, true);
+    }
+
+    @Bean
+    public Queue platformPlayerJoinedQueue() {
+        return new Queue(PLATFORM_PLAYER_JOINED_QUEUE, true);
+    }
+
+    @Bean
     public Queue platformStatisticsQueue() {
         return new Queue(PLATFORM_STATISTICS_QUEUE, true);
     }
@@ -62,7 +86,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindTicTacToeMoveMadeToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformMoveMadeQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_TICTACTOE_MOVE_MADE);
     }
@@ -70,7 +94,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindTicTacToeGameEndedToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformGameEndedQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_TICTACTOE_GAME_ENDED);
     }
@@ -78,7 +102,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindTicTacToeGameStartedToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformGameStartedQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_TICTACTOE_GAME_STARTED);
     }
@@ -86,7 +110,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindTicTacToePlayerJoinedToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformPlayerJoinedQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_TICTACTOE_PLAYER_JOINED);
     }
@@ -95,7 +119,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindShowcaseMoveMadeToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformMoveMadeQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_SHOWCASE_MOVE_MADE);
     }
@@ -103,7 +127,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindShowcaseGameEndedToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformGameEndedQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_SHOWCASE_GAME_ENDED);
     }
@@ -111,7 +135,7 @@ public class RabbitMQTopology {
     @Bean
     public Binding bindShowcaseGameStartedToPlatform() {
         return BindingBuilder
-                .bind(platformGameEventsQueue())
+                .bind(platformGameStartedQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_SHOWCASE_GAME_STARTED);
     }

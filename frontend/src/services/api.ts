@@ -52,6 +52,7 @@ interface UserProfile {
     username: string;
     email: string;
     displayName?: string;
+    display_name?: string;
     firstName?: string;
     lastName?: string;
     avatarUrl?: string;
@@ -102,6 +103,7 @@ export interface GameCatalogEntry {
 
 export const api = {
     getProfile: () => apiCall<UserProfile>('/profile/me'),
+    getProfileById: (id: string) => apiCall<UserProfile>(`/profile/${id}`),
     updateProfile: (data: { displayName?: string; avatarUrl?: string; bio?: string }) => apiCall<UserProfile>('/profile/me', {
         method: 'PUT',
         body: JSON.stringify(data)
