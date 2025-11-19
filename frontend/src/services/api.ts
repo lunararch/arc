@@ -111,8 +111,40 @@ export const api = {
 
     getAvailableGames: () => apiCall<Game[]>('/games/available'),
     
-    getAllGames: () => apiCall<GameCatalogEntry[]>('/games'),
-    getActiveGames: () => apiCall<GameCatalogEntry[]>('/games/active'),
+    getAllGames: (params?: {
+        search?: string;
+        sortBy?: string;
+        sortOrder?: 'asc' | 'desc';
+        page?: number;
+        pageSize?: number;
+    }) => {
+        const queryParams = new URLSearchParams();
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.sortBy) queryParams.append('sortBy', params.sortBy);
+        if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+        if (params?.page !== undefined) queryParams.append('page', params.page.toString());
+        if (params?.pageSize !== undefined) queryParams.append('pageSize', params.pageSize.toString());
+        
+        const query = queryParams.toString();
+        return apiCall<GameCatalogEntry[]>(`/games${query ? `?${query}` : ''}`);
+    },
+    getActiveGames: (params?: {
+        search?: string;
+        sortBy?: string;
+        sortOrder?: 'asc' | 'desc';
+        page?: number;
+        pageSize?: number;
+    }) => {
+        const queryParams = new URLSearchParams();
+        if (params?.search) queryParams.append('search', params.search);
+        if (params?.sortBy) queryParams.append('sortBy', params.sortBy);
+        if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+        if (params?.page !== undefined) queryParams.append('page', params.page.toString());
+        if (params?.pageSize !== undefined) queryParams.append('pageSize', params.pageSize.toString());
+        
+        const query = queryParams.toString();
+        return apiCall<GameCatalogEntry[]>(`/games/active${query ? `?${query}` : ''}`);
+    },
     getGameById: (gameId: string) => apiCall<GameCatalogEntry>(`/games/${gameId}`),
     registerGame: (data: {
         name: string;

@@ -19,3 +19,9 @@ export {
 } from './useLobbyUser';
 
 export { useProfile, useUpdateProfile } from './useProfile';
+
+export { useDebounce } from './useDebounce';
+export { useGameFilters } from './useGameFilters';
+export type { GameFilters, GameFiltersActions } from './useGameFilters';
+export { useGameCatalog } from './useGameCatalog';
+export type { GameCatalogState, GameCatalogActions } from './useGameCatalog';

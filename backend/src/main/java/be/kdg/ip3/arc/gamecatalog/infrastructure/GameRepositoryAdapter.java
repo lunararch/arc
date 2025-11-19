@@ -8,6 +8,7 @@ import be.kdg.ip3.arc.gamecatalog.infrastructure.jpa.JpaGameEntity;
 import be.kdg.ip3.arc.gamecatalog.infrastructure.jpa.JpaGameRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -54,6 +55,38 @@ public class GameRepositoryAdapter implements GameRepository {
     }
 
     @Override
+    public List<Game> findAllWithFilters(String search, String sortBy, String sortOrder) {
+        List<JpaGameEntity> entities = jpaGameRepository.findAllWithSearch(search);
+        return sortAndMapToDomain(entities, sortBy, sortOrder);
+    }
+
+    @Override
+    public List<Game> findAllActiveWithFilters(String search, String sortBy, String sortOrder) {
+        List<JpaGameEntity> entities = jpaGameRepository.findAllActiveWithSearch(search);
+        return sortAndMapToDomain(entities, sortBy, sortOrder);
+    }
+
+    private List<Game> sortAndMapToDomain(List<JpaGameEntity> entities, String sortBy, String sortOrder) {
+        boolean ascending = sortOrder == null || !sortOrder.equalsIgnoreCase("desc");
+        
+        Comparator<JpaGameEntity> comparator = switch (sortBy != null ? sortBy.toLowerCase() : "name") {
+            case "date", "registeredat" -> Comparator.comparing(JpaGameEntity::getRegisteredAt);
+            case "status" -> Comparator.comparing(e -> e.getStatus().name());
+            case "online" -> Comparator.comparing(e -> JpaGameEntity.toDomain(e).isOnline());
+            default -> Comparator.comparing(JpaGameEntity::getName, String.CASE_INSENSITIVE_ORDER);
+        };
+        
+        if (!ascending) {
+            comparator = comparator.reversed();
+        }
+        
+        return entities.stream()
+                .sorted(comparator)
+                .map(JpaGameEntity::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void delete(GameId gameId) {
         jpaGameRepository.deleteById(gameId.value());
     }
@@ -62,12 +95,4 @@ public class GameRepositoryAdapter implements GameRepository {
     public boolean existsByName(String name) {
         return jpaGameRepository.existsByName(name);
     }
-
-
 }
-
-
-
-
-
-

@@ -1,6 +1,5 @@
 package be.kdg.ip3.arc.gamecatalog.application;
 
-import be.kdg.ip3.arc.gamecatalog.api.dto.GameDTO;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationRequest;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationResponse;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
@@ -12,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class GameCatalogService {
@@ -82,26 +80,21 @@ public class GameCatalogService {
         );
     }
 
-    public List<GameDTO> getAllGames() {
-        return gameRepository.findAll().stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+    public List<Game> getAllGames(String search, String sortBy, String sortOrder) {
+        return gameRepository.findAllWithFilters(search, sortBy, sortOrder);
     }
 
     List<Game> getAllGamesInternal() {
         return gameRepository.findAll();
     }
 
-    public List<GameDTO> getActiveGames() {
-        return gameRepository.findAllActive().stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+    public List<Game> getActiveGames(String search, String sortBy, String sortOrder) {
+        return gameRepository.findAllActiveWithFilters(search, sortBy, sortOrder);
     }
 
-    public GameDTO getGameById(String gameId) {
-        Game game = gameRepository.findById(GameId.of(gameId))
+    public Game getGameById(String gameId) {
+        return gameRepository.findById(GameId.of(gameId))
                 .orElseThrow(() -> new GameNotFoundException(gameId, "id"));
-        return toDTO(game);
     }
 
     public void updateHeartbeat(String gameId) {
@@ -120,21 +113,5 @@ public class GameCatalogService {
         game.deactivate();
         gameRepository.save(game);
         log.info("Deactivated game: {}", game.getName());
-    }
-
-    private GameDTO toDTO(Game game) {
-        return new GameDTO(
-                game.getGameId().toString(),
-                game.getName(),
-                game.getDescription(),
-                game.getVersion(),
-                game.getIconUrl(),
-                game.getGameUrl(),
-                game.getStatus().name(),
-                game.getRegisteredAt(),
-                game.getLastHeartbeat(),
-                game.isOnline(),
-                game.getAchievements()
-        );
     }
 }
