@@ -14,10 +14,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
-public class GameRepositoryAdapter implements GameRepository {
+public class DbGameRepository implements GameRepository {
     private final JpaGameRepository jpaGameRepository;
 
-    public GameRepositoryAdapter(JpaGameRepository jpaGameRepository) {
+    public DbGameRepository(JpaGameRepository jpaGameRepository) {
         this.jpaGameRepository = jpaGameRepository;
     }
 

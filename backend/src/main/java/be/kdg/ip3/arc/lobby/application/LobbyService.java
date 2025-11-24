@@ -208,4 +208,36 @@ public class LobbyService {
         return lobbyRepository.findByExternalGameId(externalGameId)
                 .orElse(null);
     }
+
+    public Lobby findRecentCompletedLobbyByPlayers(List<String> playerIds) {
+        if (playerIds == null || playerIds.isEmpty()) {
+            log.debug("No player IDs provided for lobby search");
+            return null;
+        }
+        
+        log.info("Searching for completed lobby with players: {}", playerIds);
+        
+        List<Lobby> completedLobbies = lobbyRepository.findByStatusOrderByEndedAtDesc(LobbyStatus.COMPLETED);
+        log.info("Found {} completed lobbies", completedLobbies.size());
+        
+        for (Lobby lobby : completedLobbies) {
+            List<String> lobbyPlayers = lobby.getParticipantIds();
+            
+            boolean allPlayersMatch = true;
+            for (String playerId : playerIds) {
+                if (!lobbyPlayers.contains(playerId)) {
+                    allPlayersMatch = false;
+                    break;
+                }
+            }
+            
+            if (allPlayersMatch) {
+                log.info("Found matching lobby {} with gameId {}", lobby.getLobbyId().id(), lobby.getGameId());
+                return lobby;
+            }
+        }
+        
+        log.warn("No matching lobby found for players: {}", playerIds);
+        return null;
+    }
 }

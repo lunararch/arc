@@ -99,7 +99,7 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
 
                 {(lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) && (
                     <LobbyCountdown
-                        createdAt={lobby.createdAt}
+                        createdAt={lobby.readyStartTime || lobby.createdAt}
                         durationSeconds={60}
                         onExpire={() => {
                             console.log('Timer expired, checking auto-start...');
@@ -200,9 +200,9 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                         {lobby.endedAt && (
                             <p>Finished at {new Date(lobby.endedAt).toLocaleString()}</p>
                         )}
-                        {lobby.gameId && (
+                        {lobby.externalGameId && (
                             <div className="completed-move-viewer">
-                                <MoveViewer gameId={lobby.gameId} fallbackId={lobby.lobbyId}/>
+                                <MoveViewer gameId={lobby.externalGameId} fallbackId={lobby.lobbyId}/>
                             </div>
                         )}
                     </div>

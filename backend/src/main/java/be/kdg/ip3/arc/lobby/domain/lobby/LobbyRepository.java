@@ -20,4 +20,8 @@ public interface LobbyRepository {
     boolean existsById(String lobbyId);
     
     Optional<Lobby> findByExternalGameId(String externalGameId);
+    
+    List<Lobby> findByStatus(LobbyStatus status);
+    
+    List<Lobby> findByStatusOrderByEndedAtDesc(LobbyStatus status);
 }

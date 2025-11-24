@@ -1,6 +1,6 @@
 import { getKeycloak } from '../keycloak';
 
-const TIC_TAC_TOE_BASE = 'http://localhost:8082/api/tictactoe_game';
+const TIC_TAC_TOE_BASE = '/api/game';
 
 export interface MoveDto {
   moveNumber: number;

@@ -5,7 +5,9 @@ import { lobbyApi } from '../services/lobbyApi';
 export function useLobbies(gameId: string) {
   return useQuery({
     queryKey: ['lobbies', gameId],
-    queryFn: () => lobbyApi.getLobbiesForGame(gameId),
+    queryFn: async () => {
+      return lobbyApi.getLobbiesForGame(gameId);
+    },
     staleTime: 1000,
     refetchInterval: 5000,
   });
