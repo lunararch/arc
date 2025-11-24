@@ -8,6 +8,7 @@ export enum LobbyStatus {
 export interface Lobby {
   lobbyId: string;
   gameId: string;
+  externalGameId?: string;
   name: string;
   hostUserId: string;
   currentPlayers: number;

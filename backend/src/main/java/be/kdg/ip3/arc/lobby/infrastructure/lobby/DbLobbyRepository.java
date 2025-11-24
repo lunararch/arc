@@ -61,4 +61,18 @@ public class DbLobbyRepository implements LobbyRepository {
     public Optional<Lobby> findByExternalGameId(String externalGameId) {
         return jpaLobbyRepository.findByExternalGameId(externalGameId).map(JpaLobbyEntity::toDomain);
     }
+
+    @Override
+    public List<Lobby> findByStatus(LobbyStatus status) {
+        return jpaLobbyRepository.findByStatus(status).stream()
+                .map(JpaLobbyEntity::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Lobby> findByStatusOrderByEndedAtDesc(LobbyStatus status) {
+        return jpaLobbyRepository.findByStatusOrderByEndedAtDesc(status).stream()
+                .map(JpaLobbyEntity::toDomain)
+                .collect(Collectors.toList());
+    }
 }

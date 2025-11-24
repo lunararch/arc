@@ -1,6 +1,6 @@
 import { getKeycloak } from '../keycloak';
 
-const PLATFORM_API_URL = 'http://localhost:8081/api';
+const PLATFORM_API_URL = '/api/platform';
 
 export function getAuthHeaders(): HeadersInit {
     const headers: HeadersInit = {

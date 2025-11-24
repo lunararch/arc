@@ -20,15 +20,83 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [authenticated, setAuthenticated] = useState(false);
     const [user, setUser] = useState<KeycloakProfile | null>(null);
     const [initialized, setInitialized] = useState(false);
-    const [kc] = useState(() => getKeycloak());
+    const kc = getKeycloak();
 
     useEffect(() => {
         let isMounted = true;
         let intervalId: number | undefined;
 
         const ensureInit = async () => {
+            const keycloak = getKeycloak();
             try {
-                const kcAny = kc as KeycloakInstance & { didInitialize?: boolean };
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlToken = urlParams.get('token');
+                
+                if (urlToken) {
+                    console.log('Token found in URL, establishing session with Keycloak');
+                    urlParams.delete('token');
+                    const remainingParams = urlParams.toString();
+                    const newUrl = remainingParams
+                        ? `${window.location.pathname}?${remainingParams}`
+                        : window.location.pathname;
+                    window.history.replaceState({}, document.title, newUrl);
+                    
+                    await initKeycloak({
+                        onLoad: 'check-sso',
+                        checkLoginIframe: false,
+                        pkceMethod: 'S256'
+                    });
+
+                    try {
+                        const tokenPayload = JSON.parse(atob(urlToken.split('.')[1]));
+
+                        const kcInternal = keycloak as KeycloakInstance & {
+                            token?: string;
+                            authenticated?: boolean;
+                            tokenParsed?: Record<string, unknown>;
+                            subject?: string;
+                            realmAccess?: { roles: string[] };
+                            resourceAccess?: Record<string, unknown>;
+                        };
+                        
+                        kcInternal.token = urlToken;
+                        kcInternal.authenticated = true;
+                        kcInternal.tokenParsed = tokenPayload;
+                        kcInternal.subject = tokenPayload.sub || '';
+                        kcInternal.realmAccess = tokenPayload.realm_access || { roles: [] };
+                        kcInternal.resourceAccess = tokenPayload.resource_access || {};
+                        
+                        if (!isMounted) return;
+                        
+                        setAuthenticated(true);
+                        
+                        const profile = await keycloak.loadUserProfile();
+                        console.log('Loaded user profile from token:', profile);
+                        if (isMounted) setUser(profile);
+                        
+                        setInitialized(true);
+                        
+                        intervalId = window.setInterval(() => {
+                            keycloak.updateToken(70).catch(() => {
+                                console.error('Failed to refresh token');
+                            });
+                        }, 60000);
+                    } catch (error) {
+                        console.error('Error setting up token session:', error);
+                        const auth = await initKeycloak({
+                            onLoad: 'login-required',
+                            checkLoginIframe: false,
+                            pkceMethod: 'S256'
+                        });
+                        if (!isMounted) return;
+                        setAuthenticated(Boolean(auth));
+                        setInitialized(true);
+                    }
+                    
+                    return;
+                }
+                
+                const kcAny = keycloak as KeycloakInstance & { didInitialize?: boolean };
                 
                 if (kcAny?.didInitialize) {
                     if (!isMounted) return;
@@ -50,12 +118,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
                 if (!isMounted) return;
 
-                console.log('Keycloak init result in AuthContext', { auth, authenticated: kc.authenticated, token: kc.token });
+                console.log('Keycloak init result in AuthContext', { auth, authenticated: keycloak.authenticated, token: keycloak.token });
                 
                 setAuthenticated(Boolean(auth));
                 
                 if (auth) {
-                    const profile = await kc.loadUserProfile();
+                    const profile = await keycloak.loadUserProfile();
                     console.log('Loaded user profile:', profile);
                     if (isMounted) setUser(profile);
                 }
@@ -63,7 +131,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 setInitialized(true);
 
                 intervalId = window.setInterval(() => {
-                    kc.updateToken(70).catch(() => {
+                    keycloak.updateToken(70).catch(() => {
                         console.error('Failed to refresh token');
                     });
                 }, 60000);
@@ -148,6 +216,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {
