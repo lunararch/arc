@@ -1,93 +1,377 @@
-# Arc
+<div align="center">
 
+# 🎮 Arc - Board Game Platform
 
+**A modern, scalable platform for playing web-based board games**
 
-## Getting started
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen?logo=springboot)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-18.x-blue?logo=react)](https://reactjs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-blue?logo=postgresql)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-blue?logo=docker)](https://www.docker.com/)
+[![Keycloak](https://img.shields.io/badge/Keycloak-SSO-orange?logo=keycloak)](https://www.keycloak.org/)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+*Team BadKikkers - KdG Integration Project 2025-2026*
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+</div>
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 📋 Table of Contents
+
+- [Overview](#-overview)
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+- [Project Structure](#-project-structure)
+- [Wireframes](#-wireframes)
+- [Class Diagrams](#-class-diagrams)
+- [API Documentation](#-api-documentation)
+- [Team](#-team)
+
+---
+
+## 🎯 Overview
+
+**Arc** is a digital platform where players can discover and play various web-based board games. The platform emphasizes user-friendliness and stimulates social interaction between players through features like lobbies, chat, achievements, and friend systems.
+
+### Key Highlights
+
+- 🎲 **Open Architecture** - Easily integrate new games into the platform
+- 🤖 **AI Integration** - AI-powered NPCs and chatbot assistance
+- ☁️ **Cloud Ready** - Scalable, secure, and reliable cloud deployment
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| **🎮 Game Catalog** | Browse and discover available board games |
+| **🚪 Lobby System** | Create or join game lobbies with matchmaking |
+| **💬 Chat** | Real-time chat within games and on the platform |
+| **🏆 Achievements** | Earn achievements and collect points across games |
+| **👤 User Profiles** | Manage personal data, preferences, and statistics |
+| **👥 Social Features** | Add friends, send invites, compare stats |
+| **🔔 Notifications** | Configurable alerts for game events and activities |
+| **🔐 Single Sign-On** | One login for platform and all games via Keycloak |
+
+---
+
+## 🏗 Architecture
+
+Arc follows a **Monolithic Bounded Context** for the platform with **independently deployable game services**.
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/steamv2.git
-git branch -M main
-git push -uf origin main
+┌─────────────────────────────────────────────────────────────┐
+│                     nginx-proxy (Port 80)                   │
+│                  Reverse Proxy for Development              │
+└─────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐      ┌──────────────┐     ┌──────────────┐
+│   Platform   │      │  Tic-Tac-Toe │     │   Showcase   │
+│   Frontend   │      │   Frontend   │     │   Frontend   │
+└──────────────┘      └──────────────┘     └──────────────┘
+        │                     │                     │
+        ▼                     ▼                     ▼
+┌──────────────┐      ┌──────────────┐     ┌──────────────┐
+│   Platform   │      │  Tic-Tac-Toe │     │   Showcase   │
+│   Backend    │      │   Backend    │     │   Backend    │
+└──────────────┘      └──────────────┘     └──────────────┘
 ```
 
-## Integrate with your tools
+### Core Principles
 
-- [ ] [Set up project integrations](https://gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/arc/-/settings/integrations)
+- **Platform**: Monolithic application handling user management, lobby, achievements, chat, notifications
+- **Games**: Independently deployable microservices
+- **Resilience**: Games continue working if platform goes down
+- **Communication**: Hybrid approach - REST (sync) + RabbitMQ (async events)
+- **Authentication**: Centralized SSO via Keycloak
 
-## Collaborate with your team
+---
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## 🛠 Tech Stack
 
-## Test and Deploy
+### Frontend
+| Technology | Purpose |
+|------------|---------|
+| React 18 | UI Framework |
+| TypeScript | Type-safe JavaScript |
+| Vite | Build tool & dev server |
+| Keycloak JS | Authentication |
 
-Use the built-in continuous integration in GitLab.
+### Backend
+| Technology | Purpose |
+|------------|---------|
+| Spring Boot 3 | Backend framework |
+| PostgreSQL 17 | Primary database |
+| Redis 7 | Caching layer |
+| RabbitMQ | Message broker |
+| Keycloak 26 | Identity management |
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Infrastructure
+| Technology | Purpose |
+|------------|---------|
+| Docker | Containerization |
+| Nginx | Reverse proxy |
+| Kubernetes | Production orchestration |
+| GitLab CI/CD | Continuous integration |
 
-***
+---
 
-# Editing this README
+## 🚀 Getting Started
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Prerequisites
 
-## Suggestions for a good README
+- **Docker** & **Docker Compose** installed
+- **Node.js 20+** (for local frontend development)
+- **Java 21+** (for local backend development)
+- **Git**
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Quick Start with Docker
 
-## Name
-Choose a self-explaining name for your project.
+1. **Clone the repository**
+   ```bash
+   git clone https://gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/arc.git
+   cd arc
+   ```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+2. **Configure subdomains** (for local development)
+   
+   Add to your hosts file (`C:\Windows\System32\drivers\etc\hosts` on Windows, `/etc/hosts` on Linux/Mac):
+   ```
+   127.0.0.1 localhost tictactoe.localhost showcase.localhost
+   ```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+3. **Start all services**
+   ```bash
+   docker-compose up -d
+   ```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+4. **Access the applications**
+   
+   | Application | URL |
+   |-------------|-----|
+   | Platform | http://localhost |
+   | Tic-Tac-Toe | http://tictactoe.localhost |
+   | Showcase | http://showcase.localhost |
+   | Keycloak Admin | http://localhost:8080 (admin/admin) |
+   | RabbitMQ | http://localhost:15672 (user/password) |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Local Development
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+For frontend development with hot-reload:
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+For backend development:
+```bash
+cd backend
+./gradlew bootRun
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## 📁 Project Structure
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```
+arc/
+├── backend/                    # Spring Boot Platform Backend
+│   ├── src/main/java/
+│   │   └── be/kdg/platform/
+│   │       ├── achievement/    # Achievement system
+│   │       ├── auth/           # Authentication
+│   │       ├── chat/           # Chat system
+│   │       ├── gamecatalog/    # Game registration
+│   │       ├── lobby/          # Lobby & matchmaking
+│   │       ├── notification/   # Notifications
+│   │       ├── profile/        # User profiles
+│   │       ├── social/         # Friends system
+│   │       └── statistics/     # Stats & analytics
+│   └── build.gradle
+│
+├── frontend/                   # React Platform Frontend
+│   ├── src/
+│   │   ├── components/         # Reusable UI components
+│   │   ├── pages/              # Page components
+│   │   ├── services/           # API clients
+│   │   ├── hooks/              # Custom React hooks
+│   │   └── context/            # React Context providers
+│   ├── wireframes/             # UI mockups & diagrams
+│   └── package.json
+│
+├── docker-compose.yml          # Local development setup
+├── nginx-proxy.conf            # Reverse proxy config
+└── README.md
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+---
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## 🎨 Wireframes
 
-## License
-For open source projects, say how it is licensed.
+Visual mockups of the platform's user interface:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Authentication Flow
+
+<table>
+<tr>
+<td width="50%">
+
+#### Login Screen
+![Login](frontend/wireframes/login1.png)
+
+</td>
+<td width="50%">
+
+#### Login Confirmation
+![Login Confirmation](frontend/wireframes/login2.png)
+
+</td>
+</tr>
+</table>
+
+### Game Catalog
+
+<table>
+<tr>
+<td width="50%">
+
+#### Game Overview
+![Game Catalog](frontend/wireframes/gamecatalog1.png)
+
+</td>
+<td width="50%">
+
+#### Game Details
+![Game Details](frontend/wireframes/gamecatalog2.png)
+
+</td>
+</tr>
+</table>
+
+### Lobby System
+
+<table>
+<tr>
+<td width="33%">
+
+#### Create Lobby
+![Create Lobby](frontend/wireframes/createLobby.png)
+
+</td>
+<td width="33%">
+
+#### Lobby In Progress
+![Lobby In Progress](frontend/wireframes/lobbyInProgress.png)
+
+</td>
+<td width="33%">
+
+#### Lobby Closed
+![Lobby Closed](frontend/wireframes/lobbyClosed.png)
+
+</td>
+</tr>
+</table>
+
+### User Profile & Game Over
+
+<table>
+<tr>
+<td width="50%">
+
+#### User Profile
+![Profile](frontend/wireframes/profile.png)
+
+</td>
+<td width="50%">
+
+#### Game Over View
+![Game Over](frontend/wireframes/completedGameOverView.png)
+
+</td>
+</tr>
+</table>
+
+### Technical Flows
+
+<table>
+<tr>
+<td width="50%">
+
+#### Game Registration Flow
+![Game Registration](frontend/wireframes/gameRegistrationFlow.png)
+
+</td>
+<td width="50%">
+
+#### Technical Flow
+![Technical Flow](frontend/wireframes/technical_flow.png)
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📊 Class Diagrams
+
+### Arc Platform Classes
+
+Overview of the main domain classes in the Arc platform:
+
+![Arc Platform Classes](frontend/wireframes/classes_arc.png)
+
+### Tic-Tac-Toe Game Classes
+
+Class diagram for the Tic-Tac-Toe game service:
+
+![Tic-Tac-Toe Classes](frontend/wireframes/classes_tictactoe.png)
+
+---
+
+## 📚 API Documentation (The swagger documentation is a work in progress)
+
+API documentation is available via Swagger/OpenAPI when running the services:
+
+- **Platform API**: http://localhost:8081/swagger-ui.html
+- **Tic-Tac-Toe API**: http://localhost:8082/swagger-ui.html
+- **Showcase API**: http://localhost:8083/swagger-ui.html
+
+### Key Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/games/register` | POST | Register a new game |
+| `/api/lobby/available` | GET | List available lobbies |
+| `/api/lobby/join` | POST | Join a lobby |
+| `/api/profile/{userId}` | GET | Get user profile |
+| `/api/achievements/{gameId}` | GET | Get game achievements |
+
+---
+
+## 👥 Team
+
+**Team BadKikkers** - KdG Integration Project J3 (2025-2026)
+
+### Team Members
+- **Member 1:** Hofman Tim — IAO
+- **Member 2:** Colman Thibeau — IAO
+- **Member 3:** Kiliç Sara — IAO
+- **Member 4:** Francis Laura — IAO
+
+---
+
+<div align="center">
+
+**Made with ❤️ by Team BadKikkers**
+
+*KdG - Karel de Grote Hogeschool*
+
+</div>
