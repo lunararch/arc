@@ -41,7 +41,17 @@ export async function apiCall<T>(
             }
             throw new Error('Authentication required');
         }
-        throw new Error(`API call failed: ${response.statusText}`);
+        
+        try {
+            const errorBody = await response.json();
+            const errorMessage = errorBody.message || errorBody.error || response.statusText;
+            throw new Error(errorMessage);
+        } catch (parseError) {
+            if (parseError instanceof Error && parseError.message !== response.statusText) {
+                throw parseError;
+            }
+            throw new Error(`API call failed: ${response.statusText}`);
+        }
     }
 
     return response.json();

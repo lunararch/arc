@@ -5,6 +5,7 @@ import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationResponse;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.domain.GameId;
 import be.kdg.ip3.arc.gamecatalog.domain.GameRepository;
+import be.kdg.ip3.arc.gamecatalog.exceptions.GameAlreadyExistsException;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +27,8 @@ public class GameCatalogService {
         log.info("Registering game: {}", request.getName());
 
         if (gameRepository.existsByName(request.getName())) {
-            log.info("Game '{}' already exists, updating registration", request.getName());
-            return updateExistingGame(request);
+            log.warn("Game '{}' already exists, rejecting registration", request.getName());
+            throw new GameAlreadyExistsException(request.getName());
         }
 
         Game game = Game.create(
@@ -56,28 +57,6 @@ public class GameCatalogService {
                 savedGame.getName(),
                 "REGISTERED",
                 "Game successfully registered"
-        );
-    }
-
-    private GameRegistrationResponse updateExistingGame(GameRegistrationRequest request) {
-        Game existingGame = gameRepository.findByName(request.getName())
-                .orElseThrow(() -> new GameNotFoundException("Game not found: " + request.getName()));
-
-        existingGame.updateDetails(
-                request.getDescription(),
-                request.getVersion(),
-                request.getIconUrl(),
-                request.getGameUrl(),
-                request.getAchievements()
-        );
-
-        Game updatedGame = gameRepository.save(existingGame);
-
-        return new GameRegistrationResponse(
-                updatedGame.getGameId().toString(),
-                updatedGame.getName(),
-                "UPDATED",
-                "Game registration updated"
         );
     }
 
