@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity()
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
     @Value("${cors.allowed-origins}")
     private String[] allowedOrigins;
@@ -36,8 +36,13 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints
-                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        // Public endpoints - Health and Monitoring
+                        .requestMatchers(HttpMethod.GET, "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/info").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/metrics/**").hasRole("admin")
+                        .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasRole("admin")
+                        
+                        // Public endpoints - Games
                         .requestMatchers(HttpMethod.GET, "/api/games/available").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/**").permitAll()
 
