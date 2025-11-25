@@ -1,0 +1,71 @@
+### US-017 Health Endpoints Test Requests
+
+### Admin token
+POST http://localhost:8080/realms/boardgame-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+    &client_id=platform-backend
+    &client_secret=q0hxHTuZ3VC8suqReTqaUJvjwRMOkV48
+    &username=admin2
+    &password=admin
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+### Variabelen
+@baseUrl = http://localhost:8081
+@proxyUrl = http://localhost
+
+### 1. GET /actuator/health - Complete health check met alle components
+GET {{baseUrl}}/actuator/health
+Accept: application/json
+
+### 2. GET /actuator/health/liveness - Kubernetes liveness probe
+GET {{baseUrl}}/actuator/health/liveness
+Accept: application/json
+
+### 3. GET /actuator/health/readiness - Kubernetes readiness probe
+GET {{baseUrl}}/actuator/health/readiness
+Accept: application/json
+
+### 4. GET /actuator/health - Via nginx proxy (optioneel)
+GET {{proxyUrl}}/actuator/health
+Accept: application/json
+
+### 5. GET /actuator/info - Application info
+GET {{baseUrl}}/actuator/info
+Accept: application/json
+
+### 6. GET /actuator/metrics - Metrics endpoint (admin only - verwacht 401/403)
+GET {{baseUrl}}/actuator/metrics
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### 7. GET /actuator/prometheus - Prometheus metrics (admin only - verwacht 401/403)
+GET {{baseUrl}}/actuator/prometheus
+Authorization: Bearer {{access_token}}
+Accept: text/plain
+
+### 8. GET /actuator/health/customDatabase - Specifieke component health
+GET {{baseUrl}}/actuator/health/customDatabase
+Accept: application/json
+
+### 9. GET /actuator/health/customRabbitMQ - RabbitMQ component health
+GET {{baseUrl}}/actuator/health/customRabbitMQ
+Accept: application/json
+
+### 10. GET /actuator/health/customRedis - Redis component health
+GET {{baseUrl}}/actuator/health/customRedis
+Accept: application/json
+
+### 11. GET /actuator - Discover all available endpoints
+GET {{baseUrl}}/actuator
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### 12. GET /actuator/metrics/jvm.memory.used - Specifieke metric
+GET {{baseUrl}}/actuator/metrics/jvm.memory.used
+Accept: application/json
+Authorization: Bearer {{access_token}}
