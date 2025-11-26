@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
                 const urlToken = urlParams.get('token');
-                
+
                 if (urlToken) {
                     console.log('Token found in URL, establishing session with Keycloak');
                     urlParams.delete('token');
@@ -40,11 +40,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         ? `${window.location.pathname}?${remainingParams}`
                         : window.location.pathname;
                     window.history.replaceState({}, document.title, newUrl);
-                    
+
                     await initKeycloak({
                         onLoad: 'check-sso',
-                        checkLoginIframe: false,
-                        pkceMethod: 'S256'
+                        checkLoginIframe: false
+                        // pkceMethod is set conditionally in keycloak.ts based on Web Crypto availability
                     });
 
                     try {
@@ -58,24 +58,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                             realmAccess?: { roles: string[] };
                             resourceAccess?: Record<string, unknown>;
                         };
-                        
+
                         kcInternal.token = urlToken;
                         kcInternal.authenticated = true;
                         kcInternal.tokenParsed = tokenPayload;
                         kcInternal.subject = tokenPayload.sub || '';
                         kcInternal.realmAccess = tokenPayload.realm_access || { roles: [] };
                         kcInternal.resourceAccess = tokenPayload.resource_access || {};
-                        
+
                         if (!isMounted) return;
-                        
+
                         setAuthenticated(true);
-                        
+
                         const profile = await keycloak.loadUserProfile();
                         console.log('Loaded user profile from token:', profile);
                         if (isMounted) setUser(profile);
-                        
+
                         setInitialized(true);
-                        
+
                         intervalId = window.setInterval(() => {
                             keycloak.updateToken(70).catch(() => {
                                 console.error('Failed to refresh token');
@@ -85,19 +85,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         console.error('Error setting up token session:', error);
                         const auth = await initKeycloak({
                             onLoad: 'login-required',
-                            checkLoginIframe: false,
-                            pkceMethod: 'S256'
+                            checkLoginIframe: false
+                            // pkceMethod is set conditionally in keycloak.ts based on Web Crypto availability
                         });
                         if (!isMounted) return;
                         setAuthenticated(Boolean(auth));
                         setInitialized(true);
                     }
-                    
+
                     return;
                 }
-                
+
                 const kcAny = keycloak as KeycloakInstance & { didInitialize?: boolean };
-                
+
                 if (kcAny?.didInitialize) {
                     if (!isMounted) return;
                     console.log('Already initialized, authenticated:', kcAny.authenticated);
@@ -112,16 +112,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
                 const auth = await initKeycloak({
                     onLoad: 'check-sso',
-                    checkLoginIframe: false,
-                    pkceMethod: 'S256'
+                    checkLoginIframe: false
+                    // pkceMethod is set conditionally in keycloak.ts based on Web Crypto availability
                 });
 
                 if (!isMounted) return;
 
                 console.log('Keycloak init result in AuthContext', { auth, authenticated: keycloak.authenticated, token: keycloak.token });
-                
+
                 setAuthenticated(Boolean(auth));
-                
+
                 if (auth) {
                     const profile = await keycloak.loadUserProfile();
                     console.log('Loaded user profile:', profile);
