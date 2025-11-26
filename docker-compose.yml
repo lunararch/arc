@@ -76,7 +76,11 @@ services:
       KC_HEALTH_ENABLED: true
     ports:
       - "8080:8080"
-    command: start-dev
+    volumes:
+      - ./realm-export-ja.json:/opt/keycloak/data/import/realm-export-ja.json
+    command: 
+      - start-dev
+      - --import-realm
     depends_on:
       postgres:
         condition: service_healthy
