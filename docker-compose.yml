@@ -78,7 +78,7 @@ services:
       - "8080:8080"
     volumes:
       - ./realm-export-ja.json:/opt/keycloak/data/import/realm-export-ja.json
-    command: 
+    command:
       - start-dev
       - --import-realm
     depends_on:
@@ -119,6 +119,8 @@ services:
       - go-backend
       - blokus-frontend
       - blokus-backend
+      - rolit-frontend
+      - rolit-backend
       - keycloak
     networks:
       - boardgame-network
@@ -435,6 +437,64 @@ services:
       - platform-frontend
     networks:
       - boardgame-network
+
+  rolit-backend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/rolit/backend:latest
+    # Local development: Build from source
+    build:
+      context: ../rolit/backend
+      dockerfile: Dockerfile
+    container_name: rolit_backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rolit
+      SPRING_DATASOURCE_USERNAME: 'user'
+      SPRING_DATASOURCE_PASSWORD: 'password'
+      SPRING_REDIS_HOST: 'redis'
+      SPRING_REDIS_PORT: '6379'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
+      PLATFORM_URL: http://platform-backend:8081
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://localhost:9000}
+      AI_SERVICE_MOVE_ENDPOINT: ${AI_SERVICE_MOVE_ENDPOINT:-/api/move}
+      AI_SERVICE_ENABLED: ${AI_SERVICE_ENABLED:-true}
+      AI_SERVICE_TIMEOUT: ${AI_SERVICE_TIMEOUT:-10000}
+    ports:
+      - "8087:8087"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      platform-backend:
+        condition: service_started
+    networks:
+      - boardgame-network
+
+
+  rolit-frontend:
+      # Production: Pull from registry
+      # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/rolit/frontend:latest
+      # Local development: Build from source
+      build:
+        context: ../rolit/frontend
+        dockerfile: Dockerfile
+        args:
+          - VITE_PLATFORM_URL=http://localhost
+      container_name: rolit_frontend
+      restart: unless-stopped
+      depends_on:
+        - rolit-backend
+        - platform-frontend
+      networks:
+        - boardgame-network
 
 
 volumes:
