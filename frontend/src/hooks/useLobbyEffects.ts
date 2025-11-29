@@ -4,6 +4,7 @@ import {lobbyApi} from '../services/lobbyApi'
 import {api} from '../services/api';
 import {getKeycloak} from '../keycloak';
 import {LobbyStatus} from '../types/lobby';
+import type {ActiveGame} from '../context/ActiveGameContext';
 
 export function useAutoStartCheck(lobbyId: string | null, status: LobbyStatus | undefined) {
     const queryClient = useQueryClient();
@@ -36,18 +37,19 @@ export function useStopPollingOnGameStart(
     }, [status, onStop]);
 }
 
-
 export function useGameRedirect(
     lobbyId: string | null,
     gameId: string | undefined,
     status: LobbyStatus | undefined,
-    participantIds: string[] | undefined
+    participantIds: string[] | undefined,
+    maxPlayers: number | undefined,
+    onStartEmbedded?: (game: ActiveGame) => void
 ) {
     useEffect(() => {
         if (!lobbyId || !gameId) return;
         if (status !== LobbyStatus.IN_PROGRESS) return;
 
-        const redirectToGame = async () => {
+        const startGame = async () => {
             try {
                 const game = await api.getGameById(gameId);
                 const keycloak = getKeycloak();
@@ -59,18 +61,33 @@ export function useGameRedirect(
                     return;
                 }
 
+                if (onStartEmbedded) {
+                    console.log(`[useGameRedirect] Starting ${game.name} in embedded mode`);
+                    onStartEmbedded({
+                        lobbyId,
+                        gameId,
+                        gameName: game.name,
+                        gameUrl: game.gameUrl,
+                        participantIds: participantIds || [],
+                        maxPlayers: maxPlayers || 2,
+                    });
+                    return;
+                }
+
                 const participantsParam = participantIds && participantIds.length > 0
                     ? `&participants=${encodeURIComponent(participantIds.join(','))}`
                     : '';
                 const myIdParam = myId ? `&myId=${encodeURIComponent(myId)}` : '';
+                const maxPlayersParam = maxPlayers ? `&maxPlayers=${maxPlayers}` : '';
 
                 console.log('Redirecting with participants:', participantIds);
                 console.log('Participants param:', participantsParam);
+                console.log('Max players:', maxPlayers);
 
                 const gameUrlWithSlash: string = game.gameUrl.endsWith("/") ? game.gameUrl : game.gameUrl + "/";
 
                 const gameUrlMap: Record<string, string> = {
-                    [game.name]: `${gameUrlWithSlash}game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}`,
+                    [game.name]: `${gameUrlWithSlash}game/${lobbyId}?token=${encodeURIComponent(token)}${participantsParam}${myIdParam}${maxPlayersParam}`,
                 };
 
                 const gameUrl = gameUrlMap[game.name] || gameUrlMap[game.name.toLowerCase()] || gameUrlMap[game.name.toUpperCase()];
@@ -86,6 +103,6 @@ export function useGameRedirect(
             }
         };
 
-        redirectToGame();
-    }, [lobbyId, gameId, status, participantIds]);
+        startGame();
+    }, [lobbyId, gameId, status, participantIds, maxPlayers, onStartEmbedded]);
 }

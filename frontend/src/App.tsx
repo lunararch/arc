@@ -5,12 +5,17 @@ import { GameRegistrationForm } from './components/admin/GameRegistrationForm'
 import { ProfileView } from './components/profile/ProfileView.tsx'
 import LobbyPage from './pages/Lobby'
 import { useProfile } from './hooks'
+import { Overlay, GameHost } from './components/overlay'
+import { useOverlay } from './context/OverlayContext'
+import { useActiveGame } from './context/ActiveGameContext'
 import './App.css'
 
 type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile';
 
 function App() {
   const { authenticated, user, login, logout, isAdmin } = useAuth()
+  const { openOverlay } = useOverlay()
+  const { activeGame, isGameActive, exitGame } = useActiveGame()
   const getInitialView = (): View => {
     const path = window.location.pathname;
     if (path.startsWith('/profile')) return 'profile';
@@ -45,6 +50,20 @@ function App() {
     setCurrentView('games');
   };
 
+  if (isGameActive && activeGame) {
+    return (
+      <GameHost
+        gameUrl={activeGame.gameUrl}
+        lobbyId={activeGame.lobbyId}
+        gameName={activeGame.gameName}
+        gameId={activeGame.gameId}
+        participantIds={activeGame.participantIds}
+        maxPlayers={activeGame.maxPlayers}
+        onExit={exitGame}
+      />
+    );
+  }
+
   if (!authenticated) {
     return (
       <div className="login-container">
@@ -61,6 +80,8 @@ function App() {
 
   return (
     <div className="app-layout">
+      <Overlay />
+      
       <aside className="app-sidebar">
         <div className="app-sidebar__header">
           <h2>≡ My dashboard</h2>
@@ -117,6 +138,14 @@ function App() {
           </div>
           
           <div className="app-header__actions">
+            <button
+              className="overlay-hint-btn"
+              onClick={openOverlay}
+              title="Open Overlay (Shift+Tab)"
+            >
+              ⌨️ Shift+Tab
+            </button>
+            
             <button
               className="user-menu"
               onClick={() => setCurrentView('profile')}

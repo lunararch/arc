@@ -115,6 +115,10 @@ services:
       - tictactoe-backend
       - showcase-frontend
       - showcase-backend
+      - go-frontend
+      - go-backend
+      - blokus-frontend
+      - blokus-backend
       - keycloak
     networks:
       - boardgame-network
@@ -322,6 +326,116 @@ services:
     networks:
       - boardgame-network
 
+  go-backend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/go/backend:latest
+    # Local development: Build from source
+    build:
+      context: ../go/backend
+      dockerfile: Dockerfile
+    container_name: go_backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DB_NAME: go_game
+      DB_USER: 'user'
+      DB_PASSWORD: 'password'
+      REDIS_HOST: 'redis'
+      REDIS_PORT: '6379'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
+      PLATFORM_URL: http://platform-backend:8081
+    ports:
+      - "8085:8085"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      platform-backend:
+        condition: service_started
+    networks:
+      - boardgame-network
+
+  go-frontend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/go/frontend:latest
+    # Local development: Build from source
+    build:
+      context: ../go/frontend
+      dockerfile: Dockerfile
+    container_name: go_frontend
+    restart: unless-stopped
+    depends_on:
+      - go-backend
+      - platform-frontend
+    networks:
+      - boardgame-network
+
+  blokus-backend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/blokus/backend:latest
+    # Local development: Build from source
+    build:
+      context: ../blokus/backend
+      dockerfile: Dockerfile
+    container_name: blokus_backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DB_NAME: blokus
+      DB_USER: 'user'
+      DB_PASSWORD: 'password'
+      REDIS_HOST: 'redis'
+      REDIS_PORT: '6379'
+      RABBITMQ_HOST: 'rabbitmq'
+      RABBITMQ_PORT: '5672'
+      RABBITMQ_USER: 'user'
+      RABBITMQ_PASSWORD: 'password'
+      KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
+      PLATFORM_URL: http://platform-backend:8081
+    ports:
+      - "8086:8086"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      platform-backend:
+        condition: service_started
+    networks:
+      - boardgame-network
+
+  blokus-frontend:
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/blokus/frontend:latest
+    # Local development: Build from source
+    build:
+      context: ../blokus/frontend
+      dockerfile: Dockerfile
+    container_name: blokus_frontend
+    restart: unless-stopped
+    depends_on:
+      - blokus-backend
+      - platform-frontend
+    networks:
+      - boardgame-network
+
 
 volumes:
   postgres_data:
@@ -358,6 +472,8 @@ networks:
 #   Platform:      http://localhost (main boardgame platform)
 #   Tic-Tac-Toe:   http://tictactoe.localhost (or add to /etc/hosts)
 #   Showcase:      http://showcase.localhost (or add to /etc/hosts)
+#   Go:            http://go.localhost (or add to /etc/hosts)
+#   Blokus:        http://blokus.localhost (or add to /etc/hosts)
 #   Keycloak:      http://localhost/auth (admin/admin)
 #   RabbitMQ:      http://localhost:15672 (user/password)
 #
@@ -366,15 +482,17 @@ networks:
 #   RabbitMQ:  http://localhost:15672 (user/password)
 #   Postgres:  localhost:5432 (user/password)
 #
-# For subdomains to work locally (tictactoe.localhost, showcase.localhost):
+# For subdomains to work locally (tictactoe.localhost, showcase.localhost, go.localhost, blokus.localhost):
 #   Windows: Add to C:\Windows\System32\drivers\etc\hosts
 #   Linux/Mac: Add to /etc/hosts
-#   127.0.0.1 localhost tictactoe.localhost showcase.localhost
+#   127.0.0.1 localhost tictactoe.localhost showcase.localhost go.localhost blokus.localhost
 #
 # Database setup:
-#   Single Postgres instance with 5 databases:
+#   Single Postgres instance with 7 databases:
 #   - keycloak (for Keycloak identity management)
 #   - boardgame_platform (platform data)
 #   - tictactoe (game state)
 #   - showcase (game state)
 #   - external_adapter (adapter data, optional)
+#   - go_game (Go game state)
+#   - blokus (Blokus game state)

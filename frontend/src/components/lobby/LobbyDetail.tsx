@@ -7,6 +7,7 @@ import {useLobby} from '../../hooks';
 import {useLeaveLobby, useSetReady, useStartGame} from '../../hooks';
 import {useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect} from '../../hooks';
 import {useIsHost, useIsParticipant, useIsReady} from '../../hooks';
+import {useActiveGame} from '../../context/ActiveGameContext';
 import PlayerName from './PlayerName';
 import formatLobbyTitle from './lobbyUtils';
 import PlayerAvatar from './PlayerAvatar';
@@ -20,6 +21,7 @@ interface LobbyDetailProps {
 export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
     const queryClient = useQueryClient();
     const [autoRefresh, setAutoRefresh] = useState(true);
+    const { startGame } = useActiveGame();
 
     const {data: lobby, isLoading, error} = useLobby(lobbyId, autoRefresh ? 2000 : undefined);
 
@@ -30,7 +32,8 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
     useAutoStartCheck(lobbyId, lobby?.status);
     useStopPollingOnGameStart(lobby?.status, setAutoRefresh);
 
-    useGameRedirect(lobbyId, lobby?.gameId, lobby?.status, lobby?.participantIds);
+    // Use embedded mode with GameHost - pass startGame callback
+    useGameRedirect(lobbyId, lobby?.gameId, lobby?.status, lobby?.participantIds, lobby?.maxPlayers, startGame);
 
     const leaveMutation = useLeaveLobby(onBack);
     const readyMutation = useSetReady(lobbyId);

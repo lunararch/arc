@@ -25,6 +25,10 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_SHOWCASE_MOVE_MADE = "game.showcase.move_made";
     public static final String ROUTING_KEY_SHOWCASE_GAME_ENDED = "game.showcase.game_ended";
     public static final String ROUTING_KEY_SHOWCASE_GAME_STARTED = "game.showcase.game_started";
+    
+    public static final String ROUTING_KEY_BLOKUS_MOVE_MADE = "game.blokus.move_made";
+    public static final String ROUTING_KEY_BLOKUS_GAME_ENDED = "game.blokus.game_ended";
+    public static final String ROUTING_KEY_BLOKUS_GAME_STARTED = "game.blokus.game_started";
 
     //QUEUE NAMES
     public static final String PLATFORM_GAME_EVENTS_QUEUE = "platform.game_events.queue";
@@ -140,6 +144,31 @@ public class RabbitMQTopology {
                 .with(ROUTING_KEY_SHOWCASE_GAME_STARTED);
     }
 
+    //BINDINGS - Blokus Events to Platform
+    @Bean
+    public Binding bindBlokusMoveMadeToPlatform() {
+        return BindingBuilder
+                .bind(platformMoveMadeQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_BLOKUS_MOVE_MADE);
+    }
+
+    @Bean
+    public Binding bindBlokusGameEndedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEndedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_BLOKUS_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindBlokusGameStartedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameStartedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_BLOKUS_GAME_STARTED);
+    }
+
     //BINDINGS - Game Ended Events to Statistics
     @Bean
     public Binding bindTicTacToeGameEndedToStatistics() {
@@ -155,6 +184,14 @@ public class RabbitMQTopology {
                 .bind(platformStatisticsQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_SHOWCASE_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindBlokusGameEndedToStatistics() {
+        return BindingBuilder
+                .bind(platformStatisticsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_BLOKUS_GAME_ENDED);
     }
 
     //BINDINGS - All Events to Analytics (Fanout)
