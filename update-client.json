@@ -8,8 +8,12 @@
     "http://localhost:3002/*",
     "http://localhost:3001/*",
     "http://localhost:8084/*",
+    "http://localhost:8085/*",
+    "http://localhost:8086/*",
     "http://tictactoe.localhost/*",
-    "http://showcase.localhost/*"
+    "http://showcase.localhost/*",
+    "http://blokus.localhost/*",
+    "http://go.localhost/*"
   ],
   "webOrigins": [
     "http://localhost:8084",
@@ -20,7 +24,11 @@
     "http://localhost",
     "http://localhost:3001",
     "http://localhost:3000",
+    "http://localhost:8085",
+    "http://localhost:8086",
     "http://tictactoe.localhost",
-    "http://showcase.localhost"
+    "http://showcase.localhost",
+    "http://blokus.localhost",
+    "http://go.localhost"
   ]
 }

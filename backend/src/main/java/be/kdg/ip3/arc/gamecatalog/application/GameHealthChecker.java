@@ -20,7 +20,7 @@ import java.util.List;
 @EnableScheduling
 public class GameHealthChecker {
     private static final Logger log = LoggerFactory.getLogger(GameHealthChecker.class);
-    
+
     private final GameCatalogService gameCatalogService;
     private final RestTemplate restTemplate;
 
@@ -37,9 +37,9 @@ public class GameHealthChecker {
     @Scheduled(fixedDelay = 120000, initialDelay = 10000)
     public void checkAllGamesHealth() {
         List<Game> games = gameCatalogService.getAllGamesInternal();
-        
+
         log.info("Checking health for {} registered games", games.size());
-        
+
         for (Game game : games) {
             checkGameHealth(game);
         }
@@ -53,7 +53,7 @@ public class GameHealthChecker {
                 log.info("Game '{}' health check failed: Empty game URL", game.getName());
                 return;
             }
-            
+
             // Try to parse as URI - will throw exception if completely malformed
             URI gameUri;
             try {
@@ -62,45 +62,48 @@ public class GameHealthChecker {
                 log.info("Game '{}' health check failed: Malformed URL '{}'", game.getName(), gameUrl);
                 return;
             }
-            
+
             // Extract and validate the host
             String gameHost = gameUri.getHost();
             if (gameHost == null || gameHost.isBlank()) {
                 log.info("Game '{}' health check failed: No host in URL '{}'", game.getName(), gameUrl);
                 return;
             }
-            
+
             // Only allow known game subdomains: tictactoe.localhost, showcase.localhost
             // Or the main platform: localhost
             // This prevents checking arbitrary or malformed URLs
-            boolean isValidHost = gameHost.equals("localhost") 
-                               || gameHost.equals("tictactoe.localhost")
-                               || gameHost.equals("showcase.localhost");
-            
+            //TODO linkjes voor health check
+            boolean isValidHost = gameHost.equals("localhost")
+                    || gameHost.equals("tictactoe.localhost")
+                    || gameHost.equals("showcase.localhost")
+                    || gameHost.equals("go.localhost")
+                    || gameHost.equals("blokus.localhost");
+
             if (!isValidHost) {
-                log.info("Game '{}' health check failed: Unknown host '{}' (expected localhost, tictactoe.localhost, or showcase.localhost)", 
+                log.info("Game '{}' health check failed: Unknown host '{}' (expected localhost, tictactoe.localhost, or showcase.localhost)",
                         game.getName(), gameHost);
                 return;
             }
-            
+
             // Validate scheme
             String scheme = gameUri.getScheme();
             if (scheme == null || (!scheme.equals("http") && !scheme.equals("https"))) {
                 log.info("Game '{}' health check failed: Invalid scheme '{}' in URL", game.getName(), scheme);
                 return;
             }
-            
+
             // For Docker internal network, route through nginx-proxy
             // Use nginx-proxy:80 as the actual target, but set Host header to route correctly
             String healthCheckUrl = "http://nginx-proxy:80/actuator/health";
-            
+
             // Set the Host header to match the game's subdomain for proper routing
             HttpHeaders headers = new HttpHeaders();
             headers.set("Host", gameHost);
-            
+
             HttpEntity<String> entity = new HttpEntity<>(headers);
             var response = restTemplate.exchange(healthCheckUrl, HttpMethod.GET, entity, String.class);
-            
+
             // Verify we got a successful response
             if (response.getStatusCode().is2xxSuccessful()) {
                 gameCatalogService.updateHeartbeat(game.getGameId().toString());
@@ -108,7 +111,7 @@ public class GameHealthChecker {
             } else {
                 log.info("Game '{}' health check failed: HTTP {}", game.getName(), response.getStatusCode());
             }
-            
+
         } catch (Exception e) {
             log.info("Game '{}' health check failed: {}", game.getName(), e.getMessage());
         }
