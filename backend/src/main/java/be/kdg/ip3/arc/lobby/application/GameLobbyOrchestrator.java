@@ -1,5 +1,6 @@
 package be.kdg.ip3.arc.lobby.application;
 
+import be.kdg.ip3.arc.chat.application.ChatService;
 import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
 import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ip3.arc.lobby.infrastructure.redis.GameCatalogMappingService;
@@ -19,15 +20,18 @@ public class GameLobbyOrchestrator {
     private final GameRegistrationResolver registrationResolver;
     private final LobbyCreator lobbyCreator;
     private final GameCatalogMappingService catalogMappingService;
+    private final ChatService chatService;
 
     public GameLobbyOrchestrator(LobbyService lobbyService,
                                  GameRegistrationResolver registrationResolver,
                                  LobbyCreator lobbyCreator,
-                                 GameCatalogMappingService catalogMappingService) {
+                                 GameCatalogMappingService catalogMappingService,
+                                 ChatService chatService) {
         this.lobbyService = lobbyService;
         this.registrationResolver = registrationResolver;
         this.lobbyCreator = lobbyCreator;
         this.catalogMappingService = catalogMappingService;
+        this.chatService = chatService;
     }
 
     public void processGameStarted(GameStartedEvent event) {
@@ -92,8 +96,22 @@ public class GameLobbyOrchestrator {
     public void processGameEnded(GameEndedEvent event) {
         if (event == null || event.getGameId() == null) return;
 
+        try {
+            chatService.cleanupEmptyGameChatRoom(event.getGameId());
+            log.debug("Attempted cleanup of empty chat room for game {}", event.getGameId());
+        } catch (Exception e) {
+            log.warn("Failed to cleanup chat room for game {}: {}", event.getGameId(), e.getMessage());
+        }
+
         Lobby lobby = lobbyService.getLobbyByExternalGameId(event.getGameId());
         if (lobby != null) {
+            try {
+                chatService.cleanupEmptyGameChatRoom(lobby.getLobbyId().id());
+                log.debug("Attempted cleanup of empty chat room for lobby {}", lobby.getLobbyId().id());
+            } catch (Exception e) {
+                log.warn("Failed to cleanup chat room for lobby {}: {}", lobby.getLobbyId().id(), e.getMessage());
+            }
+            
             try {
                 lobbyService.completeLobby(lobby.getLobbyId().id(), event.getWinnerId(), event.getLoserId());
                 log.info("Lobby {} completed with gameId: {} - cached for rematch", lobby.getLobbyId().id(), lobby.getGameId());
@@ -107,6 +125,13 @@ public class GameLobbyOrchestrator {
         if (event.getGameId().startsWith("lobby-")) {
             Lobby byId = lobbyService.getLobbyById(event.getGameId());
             if (byId != null) {
+                try {
+                    chatService.cleanupEmptyGameChatRoom(byId.getLobbyId().id());
+                    log.debug("Attempted cleanup of empty chat room for lobby {}", byId.getLobbyId().id());
+                } catch (Exception e) {
+                    log.warn("Failed to cleanup chat room for lobby {}: {}", byId.getLobbyId().id(), e.getMessage());
+                }
+                
                 try {
                     lobbyService.completeLobby(byId.getLobbyId().id(), event.getWinnerId(), event.getLoserId());
                     log.info("Lobby {} completed with gameId: {} - cached for rematch", byId.getLobbyId().id(), byId.getGameId());

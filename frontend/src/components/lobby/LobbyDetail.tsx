@@ -11,7 +11,7 @@ import {useActiveGame} from '../../context/ActiveGameContext';
 import PlayerName from './PlayerName';
 import formatLobbyTitle from './lobbyUtils';
 import PlayerAvatar from './PlayerAvatar';
-import MoveViewer from './MoveViewer';
+import GameMoveViewer from './GameMoveViewer';
 
 interface LobbyDetailProps {
     lobbyId: string;
@@ -32,7 +32,6 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
     useAutoStartCheck(lobbyId, lobby?.status);
     useStopPollingOnGameStart(lobby?.status, setAutoRefresh);
 
-    // Use embedded mode with GameHost - pass startGame callback
     useGameRedirect(lobbyId, lobby?.gameId, lobby?.status, lobby?.participantIds, lobby?.maxPlayers, startGame);
 
     const leaveMutation = useLeaveLobby(onBack);
@@ -205,7 +204,11 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                         )}
                         {lobby.externalGameId && (
                             <div className="completed-move-viewer">
-                                <MoveViewer gameId={lobby.externalGameId} fallbackId={lobby.lobbyId}/>
+                                <GameMoveViewer 
+                                    gameId={lobby.externalGameId} 
+                                    fallbackId={lobby.lobbyId}
+                                    gameType={lobby.gameId}
+                                />
                             </div>
                         )}
                     </div>
