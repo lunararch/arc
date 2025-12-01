@@ -1,8 +1,8 @@
 package be.kdg.ip3.arc.lobby.application;
 
 import be.kdg.ip3.arc.chat.application.ChatService;
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.lobby.infrastructure.redis.GameCatalogMappingService;
 import be.kdg.ip3.arc.messaging.events.GameEndedEvent;
 import be.kdg.ip3.arc.messaging.events.GameStartedEvent;

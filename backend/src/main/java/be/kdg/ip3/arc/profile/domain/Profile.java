@@ -1,5 +1,6 @@
 package be.kdg.ip3.arc.profile.domain;
 
+import be.kdg.ip3.arc.profile.exceptions.DisplayNameTooLongException;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
@@ -47,19 +48,31 @@ public class Profile {
     }
 
 
-    public void placeDisplayName(String displayName) {
+    public void updateDisplayName(String displayName) {
+        if (displayName == null || displayName.isBlank()) {
+            throw new IllegalArgumentException("Display name cannot be empty");
+        }
+        if (displayName.length() > 50) {
+            throw new DisplayNameTooLongException(displayName);
+        }
         this.displayName = displayName;
+        updatedAt();
     }
 
-    public void placeAvatarUrl(String avatarUrl) {
+    public void updateAvatarUrl(String avatarUrl) {
+        if (avatarUrl == null || avatarUrl.isBlank()) {
+            throw new IllegalArgumentException("Avatar URL cannot be empty");
+        }
         this.avatarUrl = avatarUrl;
+        updatedAt();
     }
 
-    public void placeBio(String bio) {
+    public void updateBio(String bio) {
         this.bio = bio;
+        updatedAt();
     }
 
-    public void updatedAt() {
+    private void updatedAt() {
         this.updatedAt = LocalDateTime.now();
     }
 }

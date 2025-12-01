@@ -1,7 +1,7 @@
 package be.kdg.ip3.arc.lobby.application;
 
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.profile.application.ProfileService;
 import be.kdg.ip3.arc.profile.domain.Profile;
 import org.slf4j.Logger;

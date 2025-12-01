@@ -1,10 +1,10 @@
 package be.kdg.ip3.arc.lobby.application;
 
 import be.kdg.ip3.arc.lobby.api.dto.CreateLobbyRequest;
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyId;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyRepository;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.domain.LobbyId;
+import be.kdg.ip3.arc.lobby.domain.LobbyRepository;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.lobby.exceptions.InvalidLobbyStateException;
 import be.kdg.ip3.arc.lobby.exceptions.LobbyNotFoundException;
 import be.kdg.ip3.arc.lobby.exceptions.UnauthorizedException;
@@ -199,7 +199,7 @@ public class LobbyService {
         Lobby lobby = lobbyRepository.findById(lobbyId.id())
                 .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
         
-        lobby.putExternalGameId(externalGameId);
+        lobby.updateExternalGameId(externalGameId);
         return lobbyRepository.save(lobby);
     }
 

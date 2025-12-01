@@ -1,6 +1,6 @@
 package be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa;
 
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

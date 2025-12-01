@@ -1,4 +1,4 @@
-package be.kdg.ip3.arc.lobby.domain.lobby;
+package be.kdg.ip3.arc.lobby.domain;
 
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -15,6 +15,8 @@ import java.util.Objects;
 @AggregateRoot
 public class Lobby {
     private static final Logger log = LoggerFactory.getLogger(Lobby.class);
+    private static final int AUTO_START_TIMEOUT_SECONDS = 60;
+    private static final int SINGLE_PLAYER_WAIT_SECONDS = 60;
     
     private final LobbyId lobbyId;
     private final String gameId;
@@ -156,7 +158,7 @@ public class Lobby {
         }
         if (participantIds.size() < minPlayers) {
             if (participantIds.size() == 1 && createdAt != null && 
-                LocalDateTime.now().isAfter(createdAt.plusSeconds(60))) {
+                LocalDateTime.now().isAfter(createdAt.plusSeconds(SINGLE_PLAYER_WAIT_SECONDS))) {
                 log.info("Starting single-player AI game for lobby {}", lobbyId.id());
             } else {
                 throw new IllegalStateException("Not enough players to start game. Required: " + minPlayers + ", current: " + participantIds.size());
@@ -245,7 +247,7 @@ public class Lobby {
             return false;
         }
         
-        if (createdAt != null && LocalDateTime.now().isAfter(createdAt.plusSeconds(60))) {
+        if (createdAt != null && LocalDateTime.now().isAfter(createdAt.plusSeconds(AUTO_START_TIMEOUT_SECONDS))) {
             return true;
         }
 
@@ -258,13 +260,13 @@ public class Lobby {
         }
 
         if (readyStartTime != null) {
-            return LocalDateTime.now().isAfter(readyStartTime.plusSeconds(60));
+            return LocalDateTime.now().isAfter(readyStartTime.plusSeconds(AUTO_START_TIMEOUT_SECONDS));
         }
 
         return false;
     }
 
-    public void putExternalGameId(String externalGameId) {
+    public void updateExternalGameId(String externalGameId) {
         this.externalGameId = externalGameId;
     }
 

@@ -1,8 +1,8 @@
 package be.kdg.ip3.arc.lobby.infrastructure.lobby;
 
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyRepository;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.domain.LobbyRepository;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa.JpaLobbyEntity;
 import be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa.JpaLobbyRepository;
 import org.springframework.stereotype.Repository;

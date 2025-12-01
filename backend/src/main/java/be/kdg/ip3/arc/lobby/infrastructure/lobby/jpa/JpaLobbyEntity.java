@@ -1,18 +1,14 @@
 package be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa;
 
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyId;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.domain.LobbyId;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Getter
 @Entity

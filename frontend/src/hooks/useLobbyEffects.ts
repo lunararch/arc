@@ -5,6 +5,7 @@ import {api} from '../services/api';
 import {getKeycloak} from '../keycloak';
 import {LobbyStatus} from '../types/lobby';
 import type {ActiveGame} from '../context/ActiveGameContext';
+import {AUTO_START_CHECK_INTERVAL, DEFAULT_MAX_PLAYERS} from '../constants';
 
 export function useAutoStartCheck(lobbyId: string | null, status: LobbyStatus | undefined) {
     const queryClient = useQueryClient();
@@ -20,7 +21,7 @@ export function useAutoStartCheck(lobbyId: string | null, status: LobbyStatus | 
             } catch (error) {
                 console.error('Error checking auto-start:', error);
             }
-        }, 5000);
+        }, AUTO_START_CHECK_INTERVAL);
 
         return () => clearInterval(interval);
     }, [lobbyId, status, queryClient]);
@@ -69,7 +70,7 @@ export function useGameRedirect(
                         gameName: game.name,
                         gameUrl: game.gameUrl,
                         participantIds: participantIds || [],
-                        maxPlayers: maxPlayers || 2,
+                        maxPlayers: maxPlayers || DEFAULT_MAX_PLAYERS,
                     });
                     return;
                 }

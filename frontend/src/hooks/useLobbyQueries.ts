@@ -1,5 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { lobbyApi } from '../services/lobbyApi';
+import {
+  LOBBY_LIST_STALE_TIME,
+  LOBBY_LIST_REFETCH_INTERVAL,
+  LOBBY_DETAIL_REFETCH_INTERVAL,
+} from '../constants';
 
 
 export function useLobbies(gameId: string) {
@@ -8,12 +13,12 @@ export function useLobbies(gameId: string) {
     queryFn: async () => {
       return lobbyApi.getLobbiesForGame(gameId);
     },
-    staleTime: 1000,
-    refetchInterval: 5000,
+    staleTime: LOBBY_LIST_STALE_TIME,
+    refetchInterval: LOBBY_LIST_REFETCH_INTERVAL,
   });
 }
 
-export function useLobby(lobbyId: string, refetchInterval = 2000) {
+export function useLobby(lobbyId: string, refetchInterval = LOBBY_DETAIL_REFETCH_INTERVAL) {
   return useQuery({
     queryKey: ['lobby', lobbyId],
     queryFn: () => lobbyApi.getLobby(lobbyId),

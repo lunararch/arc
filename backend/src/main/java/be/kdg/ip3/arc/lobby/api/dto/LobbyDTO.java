@@ -1,7 +1,7 @@
 package be.kdg.ip3.arc.lobby.api.dto;
 
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
-import be.kdg.ip3.arc.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;

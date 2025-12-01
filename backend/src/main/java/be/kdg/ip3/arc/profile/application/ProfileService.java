@@ -105,16 +105,14 @@ public class ProfileService {
                 .orElseThrow(() -> new ProfileNotFoundException("Profile not found for user " + username));
         
         if (displayName != null) {
-            profile.placeDisplayName(displayName);
+            profile.updateDisplayName(displayName);
         }
         if (avatarUrl != null) {
-            profile.placeAvatarUrl(avatarUrl);
+            profile.updateAvatarUrl(avatarUrl);
         }
         if (bio != null) {
-            profile.placeBio(bio);
+            profile.updateBio(bio);
         }
-        
-        profile.updatedAt();
         
         return profileRepository.save(profile);
     }

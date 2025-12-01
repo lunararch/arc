@@ -1,7 +1,7 @@
 package be.kdg.ip3.arc.lobby.application;
 
 import be.kdg.ip3.arc.lobby.api.dto.CreateLobbyRequest;
-import be.kdg.ip3.arc.lobby.domain.lobby.Lobby;
+import be.kdg.ip3.arc.lobby.domain.Lobby;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

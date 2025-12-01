@@ -1,4 +1,4 @@
-package be.kdg.ip3.arc.lobby.domain.lobby;
+package be.kdg.ip3.arc.lobby.domain;
 
 import org.jmolecules.ddd.annotation.Repository;
 
