@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,17 +24,23 @@ public class ProfileService {
         this.profileRepository = profileRepository;
     }
 
-    @Transactional(readOnly = true)
     public Profile getProfileById(String id) {
         return profileRepository.findById(id)
             .or(() -> profileRepository.findByKeycloakId(id))
             .orElseThrow(() -> new ProfileNotFoundException("Profile with ID or Keycloak ID " + id + " not found"));
     }
 
-    @Transactional(readOnly = true)
     public Profile getProfileByUsername(String username) {
         return profileRepository.findByUsername(username)
                 .orElseThrow(() -> new ProfileNotFoundException("Profile with username " + username + " not found"));
+    }
+
+    public List<Profile> searchUsers(String query, int limit) {
+        String currentUsername = getCurrentUsername();
+        return profileRepository.searchByUsername(query, limit + 1).stream()
+                .filter(profile -> !profile.getUsername().equals(currentUsername))
+                .limit(limit)
+                .toList();
     }
 
     public Profile getCurrentProfile() {

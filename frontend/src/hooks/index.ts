@@ -25,3 +25,14 @@ export { useGameFilters } from './useGameFilters';
 export type { GameFilters, GameFiltersActions } from './useGameFilters';
 export { useGameCatalog } from './useGameCatalog';
 export type { GameCatalogState, GameCatalogActions } from './useGameCatalog';
+
+export {
+  useChatRooms,
+  useChatRoom,
+  useChatMessages,
+  useCreateDirectChat,
+  useCreateGroupChat,
+  useCreateGameChat,
+  useSendMessage,
+  useAddParticipant,
+} from './useChat';

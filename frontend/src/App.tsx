@@ -4,13 +4,14 @@ import { GameCatalog } from './components/gameCatalog/GameCatalog'
 import { GameRegistrationForm } from './components/admin/GameRegistrationForm'
 import { ProfileView } from './components/profile/ProfileView.tsx'
 import LobbyPage from './pages/Lobby'
+import ChatPage from './pages/ChatPage'
 import { useProfile } from './hooks'
 import { Overlay, GameHost } from './components/overlay'
 import { useOverlay } from './context/OverlayContext'
 import { useActiveGame } from './context/ActiveGameContext'
 import './App.css'
 
-type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile';
+type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile' | 'chat';
 
 function App() {
   const { authenticated, user, login, logout, isAdmin } = useAuth()
@@ -29,7 +30,7 @@ function App() {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail as View | undefined;
       if (!detail) return;
-      const allowed: View[] = ['games', 'register', 'store', 'friends', 'lobby', 'profile'];
+      const allowed: View[] = ['games', 'register', 'store', 'friends', 'lobby', 'profile', 'chat'];
       if (allowed.includes(detail)) {
         setCurrentView(detail);
       }
@@ -119,6 +120,13 @@ function App() {
           </div>
           
           <div 
+            className={`nav-item ${currentView === 'chat' ? 'active' : ''}`}
+            onClick={() => setCurrentView('chat')}
+          >
+            💬 Chat
+          </div>
+          
+          <div 
             className={`nav-item ${currentView === 'profile' ? 'active' : ''}`}
             onClick={() => setCurrentView('profile')}
           >
@@ -191,6 +199,7 @@ function App() {
               <p>Friends list coming soon...</p>
             </div>
           )}
+          {currentView === 'chat' && <ChatPage />}
           {currentView === 'profile' && <ProfileView />}
         </div>
       </main>

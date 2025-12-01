@@ -4,9 +4,12 @@ import be.kdg.ip3.arc.profile.domain.Profile;
 import be.kdg.ip3.arc.profile.domain.ProfileRepository;
 import be.kdg.ip3.arc.profile.infrastructure.jpa.JpaProfileEntity;
 import be.kdg.ip3.arc.profile.infrastructure.jpa.JpaProfileRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Repository
 public class DbProfileRepository implements ProfileRepository {
@@ -36,6 +39,14 @@ public class DbProfileRepository implements ProfileRepository {
     @Override
     public Optional<Profile> findByKeycloakId(String keycloakId) {
         return jpaProfileRepository.findByKeycloakId(keycloakId).map(JpaProfileEntity::toDomain);
+    }
+
+    @Override
+    public List<Profile> searchByUsername(String usernamePattern, int limit) {
+        return jpaProfileRepository.searchByUsernameOrDisplayName(usernamePattern, PageRequest.of(0, limit))
+                .stream()
+                .map(JpaProfileEntity::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Override

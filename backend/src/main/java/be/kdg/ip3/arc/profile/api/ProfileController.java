@@ -6,6 +6,9 @@ import be.kdg.ip3.arc.profile.application.ProfileService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/profile")
 public class ProfileController {
@@ -34,5 +37,16 @@ public class ProfileController {
     @GetMapping("/{id}")
     public ResponseEntity<ProfileDto> getProfileById(@PathVariable String id) {
         return ResponseEntity.ok(ProfileDto.from(profileService.getProfileById(id)));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<ProfileDto>> searchUsers(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "10") int limit) {
+        var profiles = profileService.searchUsers(query, limit);
+        var dtos = profiles.stream()
+                .map(ProfileDto::from)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 }

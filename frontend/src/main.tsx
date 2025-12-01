@@ -4,6 +4,7 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { OverlayProvider } from './context/OverlayContext';
 import { ActiveGameProvider } from './context/ActiveGameContext';
+import { ChatProvider } from './context/ChatContext';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -13,7 +14,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <AuthProvider>
             <OverlayProvider>
                 <ActiveGameProvider>
-                    <App />
+                    <ChatProvider>
+                        <App />
+                    </ChatProvider>
                 </ActiveGameProvider>
             </OverlayProvider>
         </AuthProvider>
