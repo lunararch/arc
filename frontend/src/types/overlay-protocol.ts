@@ -14,7 +14,8 @@ export type GameToArcMessageType =
     | 'CHAT_MESSAGE_SEND'
     | 'PLAYER_STATUS_UPDATE'
     | 'GAME_ENDED'
-    | 'EXIT_GAME';
+    | 'EXIT_GAME'
+    | 'FRIEND_REQUEST_SEND';
 
 export interface OverlayReadyPayload {
     readonly gameId: string;
@@ -65,6 +66,10 @@ export interface ExitGamePayload {
     readonly reason?: string;
 }
 
+export interface FriendRequestSendPayload {
+    readonly username: string;
+}
+
 export type GameToArcMessage =
     | OverlayMessage<'OVERLAY_READY', OverlayReadyPayload>
     | OverlayMessage<'OVERLAY_OPEN', OverlayOpenPayload>
@@ -74,13 +79,15 @@ export type GameToArcMessage =
     | OverlayMessage<'CHAT_MESSAGE_SEND', ChatMessageSendPayload>
     | OverlayMessage<'PLAYER_STATUS_UPDATE', PlayerStatusUpdatePayload>
     | OverlayMessage<'GAME_ENDED', GameEndedPayload>
-    | OverlayMessage<'EXIT_GAME', ExitGamePayload>;
+    | OverlayMessage<'EXIT_GAME', ExitGamePayload>
+    | OverlayMessage<'FRIEND_REQUEST_SEND', FriendRequestSendPayload>;
 
 export type ArcToGameMessageType =
     | 'OVERLAY_INITIALIZED'
     | 'OVERLAY_VISIBILITY_CHANGED'
     | 'CHAT_MESSAGE_RECEIVED'
     | 'FRIEND_INVITE_RECEIVED'
+    | 'FRIEND_REQUEST_RESULT'
     | 'ACHIEVEMENT_NOTIFICATION'
     | 'PLATFORM_COMMAND';
 
@@ -115,6 +122,12 @@ export interface FriendInviteReceivedPayload {
     readonly gameId: string;
 }
 
+export interface FriendRequestResultPayload {
+    readonly success: boolean;
+    readonly username: string;
+    readonly error?: string;
+}
+
 export interface AchievementNotificationPayload {
     readonly achievementId: string;
     readonly achievementName: string;
@@ -133,6 +146,7 @@ export type ArcToGameMessage =
     | OverlayMessage<'OVERLAY_VISIBILITY_CHANGED', OverlayVisibilityChangedPayload>
     | OverlayMessage<'CHAT_MESSAGE_RECEIVED', ChatMessageReceivedPayload>
     | OverlayMessage<'FRIEND_INVITE_RECEIVED', FriendInviteReceivedPayload>
+    | OverlayMessage<'FRIEND_REQUEST_RESULT', FriendRequestResultPayload>
     | OverlayMessage<'ACHIEVEMENT_NOTIFICATION', AchievementNotificationPayload>
     | OverlayMessage<'PLATFORM_COMMAND', PlatformCommandPayload>;
 
@@ -150,6 +164,7 @@ export function isGameToArcMessage(msg: unknown): msg is GameToArcMessage {
         'PLAYER_STATUS_UPDATE',
         'GAME_ENDED',
         'EXIT_GAME',
+        'FRIEND_REQUEST_SEND',
     ];
 
     return (
@@ -168,6 +183,7 @@ export function isArcToGameMessage(msg: unknown): msg is ArcToGameMessage {
         'OVERLAY_VISIBILITY_CHANGED',
         'CHAT_MESSAGE_RECEIVED',
         'FRIEND_INVITE_RECEIVED',
+        'FRIEND_REQUEST_RESULT',
         'ACHIEVEMENT_NOTIFICATION',
         'PLATFORM_COMMAND',
     ];

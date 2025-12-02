@@ -1,4 +1,4 @@
-import { getKeycloak } from '../keycloak';
+import {getKeycloak} from '../keycloak';
 
 const PLATFORM_API_URL = '/api/platform';
 
@@ -54,7 +54,19 @@ export async function apiCall<T>(
         }
     }
 
-    return response.json();
+    const contentLength = response.headers.get('content-length');
+    const contentType = response.headers.get('content-type');
+
+    if (response.status === 204 || contentLength === '0' || !contentType?.includes('application/json')) {
+        return undefined as T;
+    }
+
+    const text = await response.text();
+    if (!text || text.trim() === '') {
+        return undefined as T;
+    }
+
+    return JSON.parse(text);
 }
 
 interface UserProfile {
@@ -180,6 +192,9 @@ export const api = {
     addFriend: (username: string) => apiCall<void>(`/friends/${username}`, {
         method: 'POST'
     }),
+
+    searchUsers: (query: string, limit: number = 10) =>
+        apiCall<UserProfile[]>(`/profile/search?query=${encodeURIComponent(query)}&limit=${limit}`),
 
     getAchievements: () => apiCall<Achievement[]>('/achievements'),
 

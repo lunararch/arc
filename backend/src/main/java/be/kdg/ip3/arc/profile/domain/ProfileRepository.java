@@ -14,10 +14,8 @@ public interface ProfileRepository {
     Optional<Profile> findByUsername(String username);
     
     Optional<Profile> findByKeycloakId(String keycloakId);
-    
-    List<Profile> searchByUsername(String usernamePattern, int limit);
+
+    List<Profile> searchByUsernameExcludingUser(String usernamePattern, String excludeUsername, int limit);
     
     void delete(Profile profile);
-    
-    boolean existsById(String profileId);
 }

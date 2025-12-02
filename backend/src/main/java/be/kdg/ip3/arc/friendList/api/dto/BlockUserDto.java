@@ -1,0 +1,6 @@
+package be.kdg.ip3.arc.friendList.api.dto;
+
+public record BlockUserDto(
+        String userId
+) {
+}

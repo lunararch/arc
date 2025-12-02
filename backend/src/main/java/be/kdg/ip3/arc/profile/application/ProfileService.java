@@ -37,10 +37,7 @@ public class ProfileService {
 
     public List<Profile> searchUsers(String query, int limit) {
         String currentUsername = getCurrentUsername();
-        return profileRepository.searchByUsername(query, limit + 1).stream()
-                .filter(profile -> !profile.getUsername().equals(currentUsername))
-                .limit(limit)
-                .toList();
+        return profileRepository.searchByUsernameExcludingUser(query, currentUsername, limit);
     }
 
     public Profile getCurrentProfile() {
@@ -85,11 +82,10 @@ public class ProfileService {
 
     private String getCurrentUsername() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt)) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
             throw new RuntimeException("No authenticated user found");
         }
-        
-        Jwt jwt = (Jwt) authentication.getPrincipal();
+
         String username = jwt.getClaimAsString("preferred_username");
         
         if (username == null || username.isEmpty()) {

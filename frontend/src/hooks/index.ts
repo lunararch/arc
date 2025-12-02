@@ -36,3 +36,19 @@ export {
   useSendMessage,
   useAddParticipant,
 } from './useChat';
+
+export {
+    useFriends,
+    usePendingRequests,
+    useSentRequests,
+    useSendFriendRequest,
+    useSendFriendRequestByUsername,
+    useAcceptFriendRequest,
+    useDeclineFriendRequest,
+    useCancelFriendRequest,
+    useRemoveFriend,
+    useBlockUser,
+    useUnblockUser,
+    useFriendshipStatus,
+    useAreFriends,
+} from './useFriends';

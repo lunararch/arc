@@ -1,5 +1,11 @@
-import { type GameToArcMessage, type ArcToGameMessage, isGameToArcMessage, createOverlayMessage, OVERLAY_PROTOCOL } from '../../types/overlay-protocol';
-import { useEffect, useRef, useCallback, useState } from 'react';
+import {
+    type ArcToGameMessage,
+    createOverlayMessage,
+    type GameToArcMessage,
+    isGameToArcMessage,
+    OVERLAY_PROTOCOL
+} from '../../types/overlay-protocol';
+import {useCallback, useEffect, useRef, useState} from 'react';
 
 export interface OverlayBridgeConfig {
   gameIframe: HTMLIFrameElement | null;
@@ -124,6 +130,16 @@ export class OverlayBridge {
     );
   }
 
+    notifyFriendRequestResult(success: boolean, username: string, error?: string): void {
+        this.sendToGame(
+            createOverlayMessage('FRIEND_REQUEST_RESULT', {
+                success,
+                username,
+                error,
+            })
+        );
+    }
+
   getConnection(): GameConnection | null {
     return this.connection;
   }
@@ -221,6 +237,7 @@ export interface UseOverlayBridgeOptions {
   onGameStateChanged?: (state: string) => void;
   onGameEnded?: (winnerId?: string, isDraw?: boolean) => void;
   onExitGame?: () => void;
+    onFriendRequestSend?: (username: string) => void;
 }
 
 export interface UseOverlayBridgeResult {
@@ -229,6 +246,7 @@ export interface UseOverlayBridgeResult {
   notifyOverlayVisibility: (isVisible: boolean) => void;
   notifyAchievement: (id: string, name: string, desc: string, points: number) => void;
   notifyChatMessage: (messageId: string, senderId: string, senderName: string, message: string) => void;
+    notifyFriendRequestResult: (success: boolean, username: string, error?: string) => void;
 }
 
 export function useOverlayBridge(
@@ -275,6 +293,9 @@ export function useOverlayBridge(
           case 'EXIT_GAME':
             callbacksRef.current.onExitGame?.();
             break;
+            case 'FRIEND_REQUEST_SEND':
+                callbacksRef.current.onFriendRequestSend?.(message.payload.username);
+                break;
         }
       },
       onGameReady: (gameId: string, gameName: string) => {
@@ -316,11 +337,19 @@ export function useOverlayBridge(
     []
   );
 
+    const notifyFriendRequestResult = useCallback(
+        (success: boolean, username: string, error?: string) => {
+            bridgeRef.current?.notifyFriendRequestResult(success, username, error);
+        },
+        []
+    );
+
   return {
     isConnected,
     gameInfo,
     notifyOverlayVisibility,
     notifyAchievement,
     notifyChatMessage,
+      notifyFriendRequestResult,
   };
 }
