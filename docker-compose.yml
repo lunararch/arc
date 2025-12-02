@@ -77,7 +77,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./realm-export-ja.json:/opt/keycloak/data/import/realm-export-ja.json
+      - ./realm-export-arc.json:/opt/keycloak/data/import/realm-export-arc.json
     command:
       - start-dev
       - --import-realm
