@@ -30,6 +30,11 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_BLOKUS_GAME_ENDED = "game.blokus.game_ended";
     public static final String ROUTING_KEY_BLOKUS_GAME_STARTED = "game.blokus.game_started";
 
+    public static final String ROUTING_KEY_GO_MOVE_MADE = "game.go.move_made";
+    public static final String ROUTING_KEY_GO_GAME_ENDED = "game.go.game_ended";
+    public static final String ROUTING_KEY_GO_GAME_STARTED = "game.go.game_started";
+    public static final String ROUTING_KEY_GO_PASS_MADE = "game.go.pass_made";
+
     //QUEUE NAMES
     public static final String PLATFORM_GAME_EVENTS_QUEUE = "platform.game_events.queue";
     public static final String PLATFORM_MOVE_MADE_QUEUE = "platform.move_made.queue";
@@ -192,6 +197,38 @@ public class RabbitMQTopology {
                 .bind(platformStatisticsQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_BLOKUS_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindGoMoveMadeToPlatform() {
+        return BindingBuilder
+                .bind(platformMoveMadeQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_GO_MOVE_MADE);
+    }
+
+    @Bean
+    public Binding bindGoGameEndedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEndedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_GO_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindGoGameStartedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameStartedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_GO_GAME_STARTED);
+    }
+
+    @Bean
+    public Binding bindGoGameEndedToStatistics() {
+        return BindingBuilder
+                .bind(platformStatisticsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_GO_GAME_ENDED);
     }
 
     //BINDINGS - All Events to Analytics (Fanout)
