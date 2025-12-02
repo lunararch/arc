@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 
 
 export interface OverlayMessage<T extends string = string, P = unknown> {
@@ -24,6 +24,7 @@ export interface ArcOverlaySDKConfig {
     onPlatformCommand?: (command: 'pause' | 'resume' | 'exit' | 'screenshot') => void;
     onInitialized?: (userId: string, username: string) => void;
     onAchievementNotification?: (achievementId: string, name: string, description: string) => void;
+    onFriendRequestResult?: (success: boolean, username: string, error?: string) => void;
 }
 
 export class ArcOverlaySDK {
@@ -167,6 +168,10 @@ export class ArcOverlaySDK {
         this.sendToParent('EXIT_GAME', { reason });
     }
 
+    sendFriendRequest(username: string): void {
+        this.sendToParent('FRIEND_REQUEST_SEND', {username});
+    }
+
     private sendToParent(type: string, payload: unknown): void {
         if (!this.isEmbedded) {
             console.log(`[ArcOverlaySDK] Would send ${type}:`, payload);
@@ -221,6 +226,13 @@ export class ArcOverlaySDK {
                     data.payload.achievementId,
                     data.payload.achievementName,
                     data.payload.description
+                );
+                break;
+            case 'FRIEND_REQUEST_RESULT':
+                this.config.onFriendRequestResult?.(
+                    data.payload.success,
+                    data.payload.username,
+                    data.payload.error
                 );
                 break;
         }
@@ -280,6 +292,7 @@ export interface UseArcOverlayResult {
         }
     ) => void;
     sendChatMessage: (message: string, recipientId?: string) => void;
+    sendFriendRequest: (username: string) => void;
     endGame: (options?: {
         winnerId?: string;
         loserId?: string;
@@ -352,6 +365,10 @@ export function useArcOverlay(config: UseArcOverlayConfig): UseArcOverlayResult 
         sdkRef.current?.sendChatMessage(message, recipientId);
     }, []);
 
+    const sendFriendRequest = useCallback((username: string) => {
+        sdkRef.current?.sendFriendRequest(username);
+    }, []);
+
     const endGame = useCallback(
         (options?: {
             winnerId?: string;
@@ -378,6 +395,7 @@ export function useArcOverlay(config: UseArcOverlayConfig): UseArcOverlayResult 
         unlockAchievement,
         updateGameState,
         sendChatMessage,
+        sendFriendRequest,
         endGame,
         exitGame,
     };

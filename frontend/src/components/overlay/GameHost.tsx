@@ -1,8 +1,9 @@
-import { useRef, useEffect, useState, useCallback } from 'react';
-import { useOverlay } from '../../context/OverlayContext';
-import { Overlay } from './Overlay';
-import { useOverlayBridge } from './OverlayBridge';
-import { getKeycloak } from '../../keycloak';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {useOverlay} from '../../context/OverlayContext';
+import {Overlay} from './Overlay';
+import {useOverlayBridge} from './OverlayBridge';
+import {getKeycloak} from '../../keycloak';
+import {friendsApi} from '../../services/friendsApi';
 import './GameHost.css';
 
 export interface GameHostProps {
@@ -79,6 +80,7 @@ export function GameHost({
     isConnected: isGameConnected,
     gameInfo,
     notifyOverlayVisibility,
+      notifyFriendRequestResult,
   } = useOverlayBridge({
     iframeRef,
     allowedOrigins: computedAllowedOrigins,
@@ -101,6 +103,16 @@ export function GameHost({
       console.log(`[GameHost] Game requested exit`);
       handleExit();
     },
+      onFriendRequestSend: async (username) => {
+          console.log(`[GameHost] Friend request send to: ${username}`);
+          try {
+              await friendsApi.sendFriendRequestByUsername(username);
+              notifyFriendRequestResult(true, username);
+          } catch (error) {
+              const errorMessage = error instanceof Error ? error.message : 'Failed to send friend request';
+              notifyFriendRequestResult(false, username, errorMessage);
+          }
+      },
   });
 
   useEffect(() => {

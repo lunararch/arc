@@ -19,3 +19,6 @@ export const DEFAULT_SEARCH_LIMIT = 10;
 export const DEFAULT_MESSAGE_LIMIT = 50;
 
 export const DEFAULT_MAX_PLAYERS = 2;
+
+export const FRIENDS_STALE_TIME = 30000;
+export const FRIEND_REQUESTS_STALE_TIME = 15000;

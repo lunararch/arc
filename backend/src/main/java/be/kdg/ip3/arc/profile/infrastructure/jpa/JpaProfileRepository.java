@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface JpaProfileRepository extends JpaRepository<JpaProfileEntity, String> {
     Optional<JpaProfileEntity> findByUsername(String username);
     Optional<JpaProfileEntity> findByKeycloakId(String keycloakId);
-    
-    @Query("SELECT p FROM JpaProfileEntity p WHERE LOWER(p.username) LIKE LOWER(CONCAT('%', :pattern, '%')) OR LOWER(p.displayName) LIKE LOWER(CONCAT('%', :pattern, '%'))")
-    List<JpaProfileEntity> searchByUsernameOrDisplayName(@Param("pattern") String pattern, Pageable pageable);
+
+    @Query("SELECT p FROM JpaProfileEntity p WHERE (LOWER(p.username) LIKE LOWER(CONCAT('%', :pattern, '%')) OR LOWER(p.displayName) LIKE LOWER(CONCAT('%', :pattern, '%'))) AND p.username <> :excludeUsername")
+    List<JpaProfileEntity> searchByUsernameOrDisplayNameExcludingUser(@Param("pattern") String pattern, @Param("excludeUsername") String excludeUsername, Pageable pageable);
 }

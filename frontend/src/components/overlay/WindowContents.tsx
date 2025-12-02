@@ -1,11 +1,21 @@
-import { useState } from 'react';
-import { useChat } from '../../context/ChatContext';
-import { useChatRooms } from '../../hooks';
-import { ChatRoomList, ChatRoomView } from '../chat';
-import { useAuth } from '../../context/AuthContext';
-import type { ChatRoom } from '../../types/chat';
-import { ChatRoomType } from '../../types/chat';
+import {useState} from 'react';
+import {useChat} from '../../context/ChatContext';
+import {
+    useAcceptFriendRequest,
+    useChatRooms,
+    useDeclineFriendRequest,
+    useFriends,
+    usePendingRequests,
+    useRemoveFriend,
+    useSendFriendRequestByUsername
+} from '../../hooks';
+import {ChatRoomList, ChatRoomView} from '../chat';
+import {useAuth} from '../../context/AuthContext';
+import type {ChatRoom} from '../../types/chat';
+import {ChatRoomType} from '../../types/chat';
 import {useLeaveChatRoom, useUserProfile} from "../../hooks/useChat.ts";
+import type {FriendRequest, FriendWithProfile} from '../../types/friends';
+import '../../styles/friends.css';
 
 export function ChatWindowContent() {
   const { activeChatRoom, setActiveChatRoom, gameChatRoom, isLoadingGameChat, unreadCounts } = useChat();
@@ -121,14 +131,198 @@ export function ChatWindowContent() {
 }
 
 export function FriendsWindowContent() {
-  return (
-    <div className="overlay-window__placeholder">
-      <div className="overlay-window__placeholder-icon">👥</div>
-      <div className="overlay-window__placeholder-text">Friends</div>
-      <div className="overlay-window__placeholder-subtext">
-        Friends list will be implemented later.
-        <br />
-        Connect with other players and see who's online!
+    const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'add'>('friends');
+    const [username, setUsername] = useState('');
+    const [error, setError] = useState<string | null>(null);
+
+    const {data: friends = [], isLoading: loadingFriends} = useFriends();
+    const {data: pendingRequests = [], isLoading: loadingPending} = usePendingRequests();
+
+    const sendRequest = useSendFriendRequestByUsername();
+    const acceptRequest = useAcceptFriendRequest();
+    const declineRequest = useDeclineFriendRequest();
+    const removeFriend = useRemoveFriend();
+
+    const handleSendRequest = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!username.trim()) return;
+
+        setError(null);
+        try {
+            await sendRequest.mutateAsync(username.trim());
+            setUsername('');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to send request');
+        }
+    };
+
+    const handleAccept = async (friendshipId: string) => {
+        try {
+            await acceptRequest.mutateAsync(friendshipId);
+        } catch (err) {
+            console.error('Failed to accept:', err);
+        }
+    };
+
+    const handleDecline = async (friendshipId: string) => {
+        try {
+            await declineRequest.mutateAsync(friendshipId);
+        } catch (err) {
+            console.error('Failed to decline:', err);
+        }
+    };
+
+    const handleRemove = async (friendshipId: string) => {
+        try {
+            await removeFriend.mutateAsync(friendshipId);
+        } catch (err) {
+            console.error('Failed to remove:', err);
+        }
+    };
+
+    const renderAvatar = (avatarUrl: string | null, name: string) => {
+        if (avatarUrl) {
+            return <img className="overlay-friend-avatar-img" src={avatarUrl} alt={name}/>;
+        }
+        return (
+            <div className="overlay-friend-avatar">
+                {name.charAt(0).toUpperCase()}
+            </div>
+        );
+    };
+
+    const renderFriendsList = () => {
+        if (loadingFriends) {
+            return <div className="overlay-friends-loading">Loading...</div>;
+        }
+
+        if (friends.length === 0) {
+            return (
+                <div className="overlay-friends-empty">
+                    <span>No friends yet</span>
+                </div>
+            );
+        }
+
+        return (
+            <div className="overlay-friends-list">
+                {friends.map((friend: FriendWithProfile) => (
+                    <div key={friend.friendshipId} className="overlay-friend-item">
+                        {renderAvatar(friend.friend.avatarUrl, friend.friend.displayName || friend.friend.username)}
+                        <div className="overlay-friend-info">
+                            <span
+                                className="overlay-friend-name">{friend.friend.displayName || friend.friend.username}</span>
+                            <span className="overlay-friend-username">@{friend.friend.username}</span>
+                        </div>
+                        <button
+                            className="overlay-friend-action-btn remove"
+                            onClick={() => handleRemove(friend.friendshipId)}
+                            title="Remove friend"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    const renderRequests = () => {
+        if (loadingPending) {
+            return <div className="overlay-friends-loading">Loading...</div>;
+        }
+
+        if (pendingRequests.length === 0) {
+            return (
+                <div className="overlay-friends-empty">
+                    <span>No pending requests</span>
+                </div>
+            );
+        }
+
+        return (
+            <div className="overlay-friends-list">
+                {pendingRequests.map((request: FriendRequest) => (
+                    <div key={request.friendshipId} className="overlay-friend-item">
+                        {renderAvatar(request.requester.avatarUrl, request.requester.displayName || request.requester.username)}
+                        <div className="overlay-friend-info">
+                            <span
+                                className="overlay-friend-name">{request.requester.displayName || request.requester.username}</span>
+                            <span className="overlay-friend-username">@{request.requester.username}</span>
+                        </div>
+                        <div className="overlay-friend-actions">
+                            <button
+                                className="overlay-friend-action-btn accept"
+                                onClick={() => handleAccept(request.friendshipId)}
+                                title="Accept"
+                            >
+                                ✓
+                            </button>
+                            <button
+                                className="overlay-friend-action-btn decline"
+                                onClick={() => handleDecline(request.friendshipId)}
+                                title="Decline"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    const renderAddFriend = () => {
+        return (
+            <div className="overlay-add-friend">
+                <form onSubmit={handleSendRequest} className="overlay-add-friend-form">
+                    <input
+                        type="text"
+                        className="overlay-add-friend-input"
+                        placeholder="Enter username..."
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                    />
+                    <button
+                        type="submit"
+                        className="overlay-add-friend-btn"
+                        disabled={sendRequest.isPending || !username.trim()}
+                    >
+                        {sendRequest.isPending ? '...' : 'Add'}
+                    </button>
+                </form>
+                {error && <div className="overlay-add-friend-error">{error}</div>}
+            </div>
+        );
+    };
+
+    return (
+        <div className="overlay-friends">
+            <div className="overlay-friends-tabs">
+                <button
+                    className={`overlay-friends-tab ${activeTab === 'friends' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('friends')}
+                >
+                    Friends {friends.length > 0 && <span className="overlay-friends-badge">{friends.length}</span>}
+                </button>
+                <button
+                    className={`overlay-friends-tab ${activeTab === 'requests' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('requests')}
+                >
+                    Requests {pendingRequests.length > 0 &&
+                    <span className="overlay-friends-badge alert">{pendingRequests.length}</span>}
+                </button>
+                <button
+                    className={`overlay-friends-tab ${activeTab === 'add' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('add')}
+                >
+                    + Add
+                </button>
+            </div>
+            <div className="overlay-friends-content">
+                {activeTab === 'friends' && renderFriendsList()}
+                {activeTab === 'requests' && renderRequests()}
+                {activeTab === 'add' && renderAddFriend()}
       </div>
     </div>
   );

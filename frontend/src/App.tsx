@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react'
-import { useAuth } from './context/AuthContext'
-import { GameCatalog } from './components/gameCatalog/GameCatalog'
-import { GameRegistrationForm } from './components/admin/GameRegistrationForm'
-import { ProfileView } from './components/profile/ProfileView.tsx'
+import {useEffect, useState} from 'react'
+import {useAuth} from './context/AuthContext'
+import {GameCatalog} from './components/gameCatalog/GameCatalog'
+import {GameRegistrationForm} from './components/admin/GameRegistrationForm'
+import {ProfileView} from './components/profile/ProfileView.tsx'
+import {FriendsPage} from './components/friends'
 import LobbyPage from './pages/Lobby'
 import ChatPage from './pages/ChatPage'
-import { useProfile } from './hooks'
-import { Overlay, GameHost } from './components/overlay'
-import { useOverlay } from './context/OverlayContext'
-import { useActiveGame } from './context/ActiveGameContext'
+import {useProfile} from './hooks'
+import {GameHost, Overlay} from './components/overlay'
+import {useOverlay} from './context/OverlayContext'
+import {useActiveGame} from './context/ActiveGameContext'
 import './App.css'
 
 type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile' | 'chat';
@@ -193,12 +194,7 @@ function App() {
               <p>Store coming soon...</p>
             </div>
           )}
-          {currentView === 'friends' && (
-            <div className="card">
-              <h2>Friends</h2>
-              <p>Friends list coming soon...</p>
-            </div>
-          )}
+            {currentView === 'friends' && <FriendsPage/>}
           {currentView === 'chat' && <ChatPage />}
           {currentView === 'profile' && <ProfileView />}
         </div>

@@ -42,8 +42,8 @@ public class DbProfileRepository implements ProfileRepository {
     }
 
     @Override
-    public List<Profile> searchByUsername(String usernamePattern, int limit) {
-        return jpaProfileRepository.searchByUsernameOrDisplayName(usernamePattern, PageRequest.of(0, limit))
+    public List<Profile> searchByUsernameExcludingUser(String usernamePattern, String excludeUsername, int limit) {
+        return jpaProfileRepository.searchByUsernameOrDisplayNameExcludingUser(usernamePattern, excludeUsername, PageRequest.of(0, limit))
                 .stream()
                 .map(JpaProfileEntity::toDomain)
                 .collect(Collectors.toList());
@@ -53,10 +53,5 @@ public class DbProfileRepository implements ProfileRepository {
     public void delete(Profile profile) {
         JpaProfileEntity jpaProfileEntity = JpaProfileEntity.fromDomain(profile);
         jpaProfileRepository.delete(jpaProfileEntity);
-    }
-
-    @Override
-    public boolean existsById(String profileId) {
-        return jpaProfileRepository.existsById(profileId);
     }
 }
