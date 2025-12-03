@@ -23,7 +23,6 @@ public class GameCatalogRegistrationResolver implements GameRegistrationResolver
     private String mapGameTypeToName(String gameType) {
         return switch (gameType.toLowerCase()) {
             case "tictactoe" -> "Tic-Tac-Toe";
-            case "showcase" -> "Showcase Game";
             default -> gameType;
         };
     }

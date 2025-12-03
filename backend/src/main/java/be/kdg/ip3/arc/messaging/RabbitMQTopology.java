@@ -22,9 +22,10 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_TICTACTOE_GAME_STARTED = "game.tictactoe.game_started";
     public static final String ROUTING_KEY_TICTACTOE_PLAYER_JOINED = "game.tictactoe.player_joined";
     
-    public static final String ROUTING_KEY_SHOWCASE_MOVE_MADE = "game.showcase.move_made";
-    public static final String ROUTING_KEY_SHOWCASE_GAME_ENDED = "game.showcase.game_ended";
-    public static final String ROUTING_KEY_SHOWCASE_GAME_STARTED = "game.showcase.game_started";
+    public static final String ROUTING_KEY_CONNECTFOUR_MOVE_MADE = "game.connectfour.move_made";
+    public static final String ROUTING_KEY_CONNECTFOUR_GAME_ENDED = "game.connectfour.game_ended";
+    public static final String ROUTING_KEY_CONNECTFOUR_GAME_STARTED = "game.connectfour.game_started";
+    public static final String ROUTING_KEY_CONNECTFOUR_PLAYER_JOINED = "game.connectfour.player_joined";
     
     public static final String ROUTING_KEY_BLOKUS_MOVE_MADE = "game.blokus.move_made";
     public static final String ROUTING_KEY_BLOKUS_GAME_ENDED = "game.blokus.game_ended";
@@ -124,29 +125,37 @@ public class RabbitMQTopology {
                 .with(ROUTING_KEY_TICTACTOE_PLAYER_JOINED);
     }
 
-    //BINDINGS - Showcase Events to Platform
+    //BINDINGS - Connect Four Events to Platform
     @Bean
-    public Binding bindShowcaseMoveMadeToPlatform() {
+    public Binding bindConnectFourMoveMadeToPlatform() {
         return BindingBuilder
                 .bind(platformMoveMadeQueue())
                 .to(gameEventsExchange())
-                .with(ROUTING_KEY_SHOWCASE_MOVE_MADE);
+                .with(ROUTING_KEY_CONNECTFOUR_MOVE_MADE);
     }
 
     @Bean
-    public Binding bindShowcaseGameEndedToPlatform() {
+    public Binding bindConnectFourGameEndedToPlatform() {
         return BindingBuilder
                 .bind(platformGameEndedQueue())
                 .to(gameEventsExchange())
-                .with(ROUTING_KEY_SHOWCASE_GAME_ENDED);
+                .with(ROUTING_KEY_CONNECTFOUR_GAME_ENDED);
     }
 
     @Bean
-    public Binding bindShowcaseGameStartedToPlatform() {
+    public Binding bindConnectFourGameStartedToPlatform() {
         return BindingBuilder
                 .bind(platformGameStartedQueue())
                 .to(gameEventsExchange())
-                .with(ROUTING_KEY_SHOWCASE_GAME_STARTED);
+                .with(ROUTING_KEY_CONNECTFOUR_GAME_STARTED);
+    }
+
+    @Bean
+    public Binding bindConnectFourPlayerJoinedToPlatform() {
+        return BindingBuilder
+                .bind(platformPlayerJoinedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CONNECTFOUR_PLAYER_JOINED);
     }
 
     //BINDINGS - Blokus Events to Platform
@@ -184,11 +193,11 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    public Binding bindShowcaseGameEndedToStatistics() {
+    public Binding bindConnectFourGameEndedToStatistics() {
         return BindingBuilder
                 .bind(platformStatisticsQueue())
                 .to(gameEventsExchange())
-                .with(ROUTING_KEY_SHOWCASE_GAME_ENDED);
+                .with(ROUTING_KEY_CONNECTFOUR_GAME_ENDED);
     }
 
     @Bean
