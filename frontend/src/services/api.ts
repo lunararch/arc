@@ -1,6 +1,6 @@
 import {getKeycloak} from '../keycloak';
 
-const PLATFORM_API_URL = '/api/platform';
+const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api/platform';
 
 export function getAuthHeaders(): HeadersInit {
     const headers: HeadersInit = {

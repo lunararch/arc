@@ -2,7 +2,7 @@ import { apiCall } from './api';
 import type { CreateLobbyRequest, Lobby } from '../types/lobby';
 import { LobbyStatus } from '../types/lobby';
 
-const LOBBY_BASE = '/lobby';
+const LOBBY_BASE = import.meta.env.VITE_API_URL || '/lobby';
 
 export const lobbyApi = {
   createLobby: (request: CreateLobbyRequest) =>

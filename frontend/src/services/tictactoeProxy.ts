@@ -1,6 +1,6 @@
 import { getKeycloak } from '../keycloak';
 
-const TIC_TAC_TOE_BASE = '/api/game';
+const TIC_TAC_TOE_BASE = import.meta.env.VITE_API_URL || '/api/game';
 
 export interface MoveDto {
   moveNumber: number;

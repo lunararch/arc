@@ -1,6 +1,6 @@
 import { getKeycloak } from '../keycloak';
 
-const BLOKUS_BASE = '/api/blokus';
+const BLOKUS_BASE = import.meta.env.VITE_API_URL || '/api/blokus';
 
 export interface BlokusMoveDto {
   moveNumber: number;

@@ -10,7 +10,7 @@ import type {
   UserProfile
 } from '../types/chat';
 
-const CHAT_BASE = '/chat';
+const CHAT_BASE = import.meta.env.VITE_API_URL || '/chat';
 
 export const chatApi = {
 
