@@ -17,6 +17,7 @@ const supportsWebCrypto = typeof window !== 'undefined' &&
 
 const defaultInitOptions: KeycloakInitOptions = {
     onLoad: 'check-sso',
+    silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
     checkLoginIframe: false,
     // Only use PKCE if Web Crypto is available
     ...(supportsWebCrypto ? { pkceMethod: 'S256' } : {})
