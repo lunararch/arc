@@ -16,6 +16,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,9 @@ import java.util.stream.Collectors;
 public class SecurityConfig {
     @Value("${cors.allowed-origins}")
     private String[] allowedOrigins;
+
+    @Value("${cors.allowed-origin-patterns:}")
+    private String[] allowedOriginPatterns;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -104,6 +108,23 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
+
+        if (allowedOriginPatterns != null && allowedOriginPatterns.length > 0 &&
+                !allowedOriginPatterns[0].isEmpty()) {
+            List<String> patterns = Arrays.stream(allowedOriginPatterns)
+                    .filter(pattern -> pattern != null && !pattern.isBlank())
+                    .toList();
+            if (!patterns.isEmpty()) {
+                configuration.setAllowedOriginPatterns(patterns);
+            }
+        } else {
+            List<String> origins = Arrays.stream(allowedOrigins)
+                    .filter(origin -> origin != null && !origin.isBlank() && !"*".equals(origin))
+                    .toList();
+            if (!origins.isEmpty()) {
+                configuration.setAllowedOrigins(origins);
+            }
+        }
         configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));

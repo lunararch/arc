@@ -51,6 +51,7 @@ keycloak:
 # Note: Not strictly needed with reverse proxy, but kept for SecurityConfig compatibility
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+  allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:}
 
 management:
   endpoints:
