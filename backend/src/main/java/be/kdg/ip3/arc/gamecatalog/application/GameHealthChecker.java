@@ -106,7 +106,7 @@ public class GameHealthChecker {
 
             // Verify we got a successful response
             if (response.getStatusCode().is2xxSuccessful()) {
-                gameCatalogService.updateHeartbeat(game.getGameId().toString());
+                gameCatalogService.updateHeartbeat(game.getGameId());
                 log.info("Game '{}' is healthy (via {})", game.getName(), gameHost);
             } else {
                 log.info("Game '{}' health check failed: HTTP {}", game.getName(), response.getStatusCode());

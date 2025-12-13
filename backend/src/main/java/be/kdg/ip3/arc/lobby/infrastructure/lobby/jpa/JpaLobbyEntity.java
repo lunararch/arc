@@ -1,8 +1,11 @@
 package be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
-import be.kdg.ip3.arc.lobby.domain.LobbyId;
 import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -69,7 +72,8 @@ public class JpaLobbyEntity {
     @Column(name = "loser_id")
     private String loserId;
 
-    protected JpaLobbyEntity() {} // for JPA
+    protected JpaLobbyEntity() {
+    } // for JPA
 
     public JpaLobbyEntity(String id, String gameId, String externalGameId, String hostUserId, String name, LobbyStatus status,
                           int minPlayers, int maxPlayers, List<String> participantIds,
@@ -97,42 +101,42 @@ public class JpaLobbyEntity {
     public static JpaLobbyEntity fromDomain(Lobby lobby) {
         return new JpaLobbyEntity(
                 lobby.getLobbyId().id(),
-                lobby.getGameId(),
-                lobby.getExternalGameId(),
-                lobby.getHostUserId(),
+                lobby.getGameId().id(),
+                lobby.getExternalGameId().id(),
+                lobby.getHostUserId().id(),
                 lobby.getName(),
                 lobby.getStatus(),
                 lobby.getMinPlayers(),
                 lobby.getMaxPlayers(),
-                new ArrayList<>(lobby.getParticipantIds()),
-                new ArrayList<>(lobby.getReadyParticipantIds()),
-                lobby.getCreatedAt(),
-                lobby.getStartedAt(),
-                lobby.getEndedAt(),
-                lobby.getReadyStartTime(),
-                lobby.getWinnerId(),
-                lobby.getLoserId()
+                new ArrayList<>(lobby.getParticipantIds().stream().map(String::valueOf).toList()),
+                new ArrayList<>(lobby.getReadyParticipantIds().stream().map(String::valueOf).toList()),
+                lobby.getCreatedAt().dateTime(),
+                lobby.getStartedAt() != null ? lobby.getStartedAt().dateTime() : null,
+                lobby.getEndedAt() != null ? lobby.getEndedAt().dateTime() : null,
+                lobby.getReadyStartTime() != null ? lobby.getReadyStartTime().dateTime() : null,
+                lobby.getWinnerId() != null ? lobby.getWinnerId().id() : null,
+                lobby.getLoserId() != null ? lobby.getLoserId().id() : null
         );
     }
 
     public Lobby toDomain() {
         return Lobby.reconstruct(
-                new LobbyId(this.id),
-                this.gameId,
-                this.externalGameId,
-                this.hostUserId,
+                LobbyId.of(this.id),
+                GameId.of(this.gameId),
+                GameId.of(this.externalGameId),
+                ProfileId.of(this.hostUserId),
                 this.name,
                 this.status,
                 this.minPlayers,
                 this.maxPlayers,
-                new ArrayList<>(this.participantIds),
-                new ArrayList<>(this.readyParticipantIds),
-                this.createdAt,
-                this.startedAt,
-                this.endedAt,
-                this.readyStartTime,
-                this.winnerId,
-                this.loserId
+                new ArrayList<>(this.participantIds.stream().map(ProfileId::of).toList()),
+                new ArrayList<>(this.readyParticipantIds.stream().map(ProfileId::of).toList()),
+                ArcDateTime.of(this.createdAt),
+                this.startedAt != null ? ArcDateTime.of(this.startedAt) : null,
+                this.endedAt != null ? ArcDateTime.of(this.endedAt) : null,
+                this.readyStartTime != null ? ArcDateTime.of(this.readyStartTime) : null,
+                this.winnerId != null ? ProfileId.of(this.winnerId) : null,
+                this.loserId != null ? ProfileId.of(this.loserId) : null
         );
     }
 

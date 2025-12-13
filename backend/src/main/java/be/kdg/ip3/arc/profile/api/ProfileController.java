@@ -3,6 +3,7 @@ package be.kdg.ip3.arc.profile.api;
 import be.kdg.ip3.arc.profile.api.dto.ProfileDto;
 import be.kdg.ip3.arc.profile.api.dto.UpdateProfileRequest;
 import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,7 +37,7 @@ public class ProfileController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProfileDto> getProfileById(@PathVariable String id) {
-        return ResponseEntity.ok(ProfileDto.from(profileService.getProfileById(id)));
+        return ResponseEntity.ok(ProfileDto.from(profileService.getProfileById(ProfileId.of(id))));
     }
 
     @GetMapping("/search")

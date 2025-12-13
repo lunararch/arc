@@ -1,5 +1,6 @@
-import type { Lobby } from '../../types/lobby';
-import { LobbyStatus } from '../../types/lobby';
+import {Box, Button, Card, CardActions, CardContent, Chip, Stack, Typography} from '@mui/material';
+import type {Lobby} from '../../types/lobby';
+import {LobbyStatus} from '../../types/lobby';
 import PlayerName from './PlayerName';
 import formatLobbyTitle from './lobbyUtils';
 
@@ -18,106 +19,108 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
   const canJoin = lobby.status === LobbyStatus.WAITING && !isParticipant && participants.length < lobby.maxPlayers;
   
   const statusColors = {
-    [LobbyStatus.WAITING]: 'status-waiting',
-    [LobbyStatus.FULL]: 'status-full',
-    [LobbyStatus.IN_PROGRESS]: 'status-in-progress',
-    [LobbyStatus.COMPLETED]: 'status-completed',
-  };
-
-  
+      [LobbyStatus.WAITING]: 'warning',
+      [LobbyStatus.FULL]: 'info',
+      [LobbyStatus.IN_PROGRESS]: 'primary',
+      [LobbyStatus.COMPLETED]: 'success',
+  } as const;
 
   return (
-    <div className="lobby-card">
-      <div className="lobby-header">
-        <h3>{formatLobbyTitle(lobby)}</h3>
-        <span className={`status-badge ${statusColors[lobby.status]}`}>
-          {lobby.status}
-        </span>
-      </div>
+      <Card>
+          <CardContent>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+                  <Typography variant="h6">{formatLobbyTitle(lobby)}</Typography>
+                  <Chip
+                      label={lobby.status}
+                      color={statusColors[lobby.status]}
+                      size="small"
+                  />
+              </Stack>
 
-      <div className="lobby-info">
-        {lobby.status === LobbyStatus.COMPLETED && participants.length > 0 && (
-          <div className="info-row">
-            <span className="label">Players:</span>
-            <div className="participants-compact">
-              {Array.from({ length: lobby.maxPlayers }).map((_, idx) => {
-                const participantId = participants[idx];
-                return (
-                  <div key={idx} className="participant-compact" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center' }}>
-                    </div>
-                    {participantId ? (
-                      <>
-                        {participantId === lobby.winnerId && '👑 '}
-                        <PlayerName id={participantId} name={participantId === lobby.winnerId ? lobby.winnerName : undefined} />
-                        {participantId === lobby.winnerId && ' (Winner)'}
-                      </>
-                    ) : (
-                      <span style={{ color: 'var(--color-text-secondary)' }}>Open slot</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+              <Stack spacing={1}>
+                  {lobby.status === LobbyStatus.COMPLETED && participants.length > 0 && (
+                      <Box>
+                          <Typography variant="caption" color="text.secondary">Players:</Typography>
+                          <Stack spacing={0.5} mt={0.5}>
+                              {Array.from({length: lobby.maxPlayers}).map((_, idx) => {
+                                  const participantId = participants[idx];
+                                  return (
+                                      <Box key={idx} display="flex" alignItems="center" gap={1}>
+                                          {participantId ? (
+                                              <>
+                                                  {participantId === lobby.winnerId && '👑 '}
+                                                  <PlayerName id={participantId}
+                                                              name={participantId === lobby.winnerId ? lobby.winnerName : undefined}/>
+                                                  {participantId === lobby.winnerId && <Typography variant="caption"
+                                                                                                   color="success.main">(Winner)</Typography>}
+                                              </>
+                                          ) : (
+                                              <Typography variant="body2" color="text.secondary">Open slot</Typography>
+                                          )}
+                                      </Box>
+                                  );
+                              })}
+                          </Stack>
+                      </Box>
+                  )}
 
-        {lobby.status !== LobbyStatus.COMPLETED && (
-          <div className="info-row">
-            <span className="label">Players:</span>
-            <span className="value">
-              {participants.length} / {lobby.maxPlayers}
-              {lobby.minPlayers > 1 && ` (min: ${lobby.minPlayers})`}
-            </span>
-          </div>
-        )}
+                  {lobby.status !== LobbyStatus.COMPLETED && (
+                      <Box>
+                          <Typography variant="caption" color="text.secondary">Players: </Typography>
+                          <Typography variant="body2" component="span">
+                              {participants.length} / {lobby.maxPlayers}
+                              {lobby.minPlayers > 1 && ` (min: ${lobby.minPlayers})`}
+                          </Typography>
+                      </Box>
+                  )}
 
-        {readyParticipants.length > 0 && lobby.status !== LobbyStatus.COMPLETED && (
-          <div className="info-row">
-            <span className="label">Ready:</span>
-            <span className="value">
-              {readyParticipants.length} / {participants.length}
-            </span>
-          </div>
-        )}
+                  {readyParticipants.length > 0 && lobby.status !== LobbyStatus.COMPLETED && (
+                      <Box>
+                          <Typography variant="caption" color="text.secondary">Ready: </Typography>
+                          <Typography variant="body2" component="span">
+                              {readyParticipants.length} / {participants.length}
+                          </Typography>
+                      </Box>
+                  )}
 
-        {lobby.allPlayersReady && lobby.status !== LobbyStatus.COMPLETED && (
-          <div className="info-row ready-indicator">
-            ✅ All players ready!
-          </div>
-        )}
+                  {lobby.allPlayersReady && lobby.status !== LobbyStatus.COMPLETED && (
+                      <Chip label="✅ All players ready!" color="success" size="small"/>
+                  )}
 
-        {isHost && lobby.status !== LobbyStatus.COMPLETED && (
-          <div className="info-row">
-            <span className="host-badge">👑 Host</span>
-          </div>
-        )}
+                  {isHost && lobby.status !== LobbyStatus.COMPLETED && (
+                      <Chip label="👑 Host" size="small" variant="outlined"/>
+                  )}
 
-        {lobby.status === LobbyStatus.COMPLETED && lobby.endedAt && (
-          <div className="info-row">
-            <span className="label">Finished:</span>
-            <span className="value">{new Date(lobby.endedAt).toLocaleString()}</span>
-          </div>
-        )}
-      </div>
+                  {lobby.status === LobbyStatus.COMPLETED && lobby.endedAt && (
+                      <Box>
+                          <Typography variant="caption" color="text.secondary">Finished: </Typography>
+                          <Typography variant="body2" component="span">
+                              {new Date(lobby.endedAt).toLocaleString()}
+                          </Typography>
+                      </Box>
+                  )}
+              </Stack>
+          </CardContent>
 
-      <div className="lobby-actions">
-        {canJoin && (
-          <button onClick={() => onJoin(lobby.lobbyId)} className="btn-primary">
-            Join Lobby
-          </button>
-        )}
-        {isParticipant && lobby.status !== LobbyStatus.COMPLETED && (
-          <button onClick={() => onView(lobby.lobbyId)} className="btn-secondary">
-            View Lobby
-          </button>
-        )}
-        {(!canJoin && !isParticipant) || lobby.status === LobbyStatus.COMPLETED ? (
-          <button onClick={() => onView(lobby.lobbyId)} className="btn-secondary">
-            View Details
-          </button>
-        ) : null}
-      </div>
-    </div>
+          <CardActions>
+              <Stack direction="row" spacing={1} width="100%">
+                  {canJoin && (
+                      <Button onClick={() => onJoin(lobby.lobbyId)} variant="contained" fullWidth>
+                          Join Lobby
+                      </Button>
+                  )}
+                  {isParticipant && lobby.status !== LobbyStatus.COMPLETED && (
+                      <Button onClick={() => onView(lobby.lobbyId)} variant="outlined" fullWidth>
+                          View Lobby
+                      </Button>
+                  )}
+                  {(!canJoin && !isParticipant) || lobby.status === LobbyStatus.COMPLETED ? (
+                      <Button onClick={() => onView(lobby.lobbyId)} variant="outlined" fullWidth>
+                          View Details
+                      </Button>
+                  ) : null}
+              </Stack>
+          </CardActions>
+      </Card>
   );
 }

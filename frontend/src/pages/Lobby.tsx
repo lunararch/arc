@@ -1,15 +1,31 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+import {useState} from 'react';
+import {
+    Alert,
+    Backdrop,
+    Box,
+    Button,
+    CircularProgress,
+    Grid,
+    Paper,
+    Tab,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Tabs,
+    Typography
+} from '@mui/material';
+import {Add, ArrowBack} from '@mui/icons-material';
 import CreateLobbyModal from '../components/lobby/CreateLobbyModal';
 import LobbyCard from '../components/lobby/LobbyCard';
 import LobbyDetail from '../components/lobby/LobbyDetail';
 import PlayerName from '../components/lobby/PlayerName';
-import { useLobbies } from '../hooks';
-import { useCreateLobby, useJoinLobby } from '../hooks';
-import { useCurrentUserId } from '../hooks';
-import type { CreateLobbyRequest } from '../types/lobby';
-import { LobbyStatus } from '../types/lobby';
-import '../styles/lobby.css';
+import {useCreateLobby, useCurrentUserId, useJoinLobby, useLobbies} from '../hooks';
+import type {CreateLobbyRequest} from '../types/lobby';
+import {LobbyStatus} from '../types/lobby';
 import formatLobbyTitle from '../components/lobby/lobbyUtils';
 
 const queryClient = new QueryClient({
@@ -83,129 +99,149 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
     );
   }
 
+    const tabCounts = {
+        available: lobbies.filter(l => l.status === LobbyStatus.WAITING || l.status === LobbyStatus.FULL).length,
+        inProgress: lobbies.filter(l => l.status === LobbyStatus.IN_PROGRESS).length,
+        completed: lobbies.filter(l => l.status === LobbyStatus.COMPLETED).length
+    };
+
   return (
-    <div className="lobby-page">
-      <div className="lobby-page-header">
-        <div className="lobby-page-header__title">
+      <Box sx={{p: 3}}>
+          <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3}}>
+              <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
           {onBack && (
-            <button onClick={onBack} className="btn-back">
-              ← Back to Games
-            </button>
+              <Button
+                  onClick={onBack}
+                  startIcon={<ArrowBack/>}
+                  variant="outlined"
+              >
+                  Back to Games
+              </Button>
           )}
-          <h2>Game Lobbies</h2>
-        </div>
-        <button onClick={() => setShowCreateModal(true)} className="btn-primary">
-          + Create Lobby
-        </button>
-      </div>
+                  <Typography variant="h4">Game Lobbies</Typography>
+              </Box>
+              <Button
+                  onClick={() => setShowCreateModal(true)}
+                  startIcon={<Add/>}
+                  variant="contained"
+              >
+                  Create Lobby
+              </Button>
+          </Box>
 
-      <div className="lobby-tabs">
-        <button
-          className={`lobby-tab ${activeTab === 'available' ? 'active' : ''}`}
-          onClick={() => setActiveTab('available')}
-        >
-          Looking for Players ({lobbies.filter(l => l.status === LobbyStatus.WAITING || l.status === LobbyStatus.FULL).length})
-        </button>
-        <button
-          className={`lobby-tab ${activeTab === 'in-progress' ? 'active' : ''}`}
-          onClick={() => setActiveTab('in-progress')}
-        >
-          In Progress ({lobbies.filter(l => l.status === LobbyStatus.IN_PROGRESS).length})
-        </button>
-        <button
-          className={`lobby-tab ${activeTab === 'completed' ? 'active' : ''}`}
-          onClick={() => setActiveTab('completed')}
-        >
-          Completed ({lobbies.filter(l => l.status === LobbyStatus.COMPLETED).length})
-        </button>
-      </div>
+          <Tabs
+              value={activeTab}
+              onChange={(_, newValue) => setActiveTab(newValue)}
+              sx={{mb: 3, borderBottom: 1, borderColor: 'divider'}}
+          >
+              <Tab
+                  label={`Looking for Players (${tabCounts.available})`}
+                  value="available"
+              />
+              <Tab
+                  label={`In Progress (${tabCounts.inProgress})`}
+                  value="in-progress"
+              />
+              <Tab
+                  label={`Completed (${tabCounts.completed})`}
+                  value="completed"
+              />
+          </Tabs>
 
-      {isLoading && <div className="loading">Loading lobbies...</div>}
-      {error && <div className="error">Error loading lobbies: {error.message}</div>}
+          {isLoading && (
+              <Box sx={{display: 'flex', justifyContent: 'center', py: 8}}>
+                  <CircularProgress/>
+              </Box>
+          )}
+
+          {error && (
+              <Alert severity="error">Error loading lobbies: {error.message}</Alert>
+          )}
 
       {!isLoading && !error && filteredLobbies.length === 0 && (
-        <div className="lobby-page__empty">
-          <p className="text-lg text-muted">
+          <Box sx={{textAlign: 'center', py: 8}}>
+              <Typography variant="h6" color="text.secondary" gutterBottom>
             {activeTab === 'available' && '🎮 No lobbies looking for players'}
             {activeTab === 'in-progress' && '⏳ No games in progress'}
             {activeTab === 'completed' && '✅ No completed games'}
-          </p>
-          <p className="text-sm text-secondary">
+              </Typography>
+              <Typography color="text.disabled">
             {activeTab === 'available' && 'Create a lobby to start playing!'}
             {activeTab === 'in-progress' && 'Games will appear here when they start'}
             {activeTab === 'completed' && 'Completed games will be listed here'}
-          </p>
-        </div>
+              </Typography>
+          </Box>
       )}
 
       {!isLoading && !error && filteredLobbies.length > 0 && (
         <>
           {activeTab === 'completed' ? (
-            <div className="completed-games-table-container">
-              <table className="completed-games-table">
-                <thead>
-                  <tr>
-                    <th>Game Name</th>
-                    <th>Started</th>
-                    <th>Ended</th>
-                    <th>Winner</th>
-                    <th>Loser</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <TableContainer component={Paper}>
+                  <Table>
+                      <TableHead>
+                          <TableRow>
+                              <TableCell>Game Name</TableCell>
+                              <TableCell>Started</TableCell>
+                              <TableCell>Ended</TableCell>
+                              <TableCell>Winner</TableCell>
+                              <TableCell>Loser</TableCell>
+                              <TableCell>Actions</TableCell>
+                          </TableRow>
+                      </TableHead>
+                      <TableBody>
                   {filteredLobbies.map((lobby) => (
-                    <tr key={lobby.lobbyId}>
-                      <td>{formatLobbyTitle(lobby)}</td>
-                      <td>
+                      <TableRow key={lobby.lobbyId} hover>
+                          <TableCell>{formatLobbyTitle(lobby)}</TableCell>
+                          <TableCell>
                         {lobby.startedAt 
                           ? new Date(lobby.startedAt).toLocaleString() 
                           : 'N/A'}
-                      </td>
-                      <td>
+                          </TableCell>
+                          <TableCell>
                         {lobby.endedAt 
                           ? new Date(lobby.endedAt).toLocaleString() 
                           : 'N/A'}
-                      </td>
-                      <td>
+                          </TableCell>
+                          <TableCell>
                         {lobby.winnerId ? (
-                          <span className="winner-cell">
+                            <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5}}>
                             👑 <PlayerName id={lobby.winnerId} name={lobby.winnerName} />
-                          </span>
+                            </Box>
                         ) : (
-                          <span className="draw-cell">Draw</span>
+                            <Typography color="text.secondary">Draw</Typography>
                         )}
-                      </td>
-                      <td>
+                          </TableCell>
+                          <TableCell>
                         {lobby.loserId ? (
                           <PlayerName id={lobby.loserId} name={lobby.loserName} />
                         ) : (lobby.winnerId ? '-' : 'Draw')}
-                      </td>
-                      <td>
-                        <button 
-                          onClick={() => handleViewLobby(lobby.lobbyId)} 
-                          className="btn-table-action"
+                          </TableCell>
+                          <TableCell>
+                              <Button
+                                  onClick={() => handleViewLobby(lobby.lobbyId)}
+                                  size="small"
                         >
                           View Details
-                        </button>
-                      </td>
-                    </tr>
+                              </Button>
+                          </TableCell>
+                      </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                      </TableBody>
+                  </Table>
+              </TableContainer>
           ) : (
-            <div className="lobbies-grid">
+              <Grid container spacing={3}>
               {filteredLobbies.map((lobby) => (
-                <LobbyCard
-                  key={lobby.lobbyId}
-                  lobby={lobby}
-                  currentUserId={currentUserId}
-                  onJoin={handleJoinLobby}
-                  onView={handleViewLobby}
-                />
+                  <Grid size={{xs: 12, sm: 6, md: 4}} key={lobby.lobbyId}>
+                      <LobbyCard
+                          lobby={lobby}
+                          currentUserId={currentUserId}
+                          onJoin={handleJoinLobby}
+                          onView={handleViewLobby}
+                      />
+                  </Grid>
               ))}
-            </div>
+              </Grid>
           )}
         </>
       )}
@@ -219,9 +255,15 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
         />
       )}
 
-      {createMutation.isPending && <div className="loading-overlay">Creating lobby...</div>}
-      {joinMutation.isPending && <div className="loading-overlay">Joining lobby...</div>}
-    </div>
+          <Backdrop open={createMutation.isPending || joinMutation.isPending} sx={{zIndex: 1300}}>
+              <Box sx={{textAlign: 'center'}}>
+                  <CircularProgress/>
+                  <Typography sx={{mt: 2}}>
+                      {createMutation.isPending ? 'Creating lobby...' : 'Joining lobby...'}
+                  </Typography>
+              </Box>
+          </Backdrop>
+      </Box>
   );
 }
 

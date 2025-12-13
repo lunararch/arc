@@ -1,10 +1,9 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useOverlay} from '../../context/OverlayContext';
 import {Overlay} from './Overlay';
 import {useOverlayBridge} from './OverlayBridge';
 import {getKeycloak} from '../../keycloak';
 import {friendsApi} from '../../services/friendsApi';
-import './GameHost.css';
 
 export interface GameHostProps {
   gameUrl: string;
@@ -31,7 +30,12 @@ export function GameHost({
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   
-  const { isOverlayVisible, toggleOverlay, closeOverlay } = useOverlay();
+  const { isOverlayVisible, toggleOverlay, closeOverlay, showAchievementNotification, setCurrentGameId } = useOverlay();
+  
+  useEffect(() => {
+    setCurrentGameId(_gameId);
+    return () => setCurrentGameId(null);
+  }, [_gameId, setCurrentGameId]);
 
   const computedAllowedOrigins = allowedOrigins ?? (() => {
     try {
@@ -42,20 +46,13 @@ export function GameHost({
     }
   })();
 
-  const buildGameUrl = useCallback(() => {
+    const buildGameUrl = () => {
     const keycloak = getKeycloak();
-    const token = keycloak.token;
     const myId = keycloak.tokenParsed?.sub || keycloak.subject || null;
-
-    if (!token) {
-      console.error('No authentication token available');
-      return null;
-    }
 
     const baseUrl = gameUrl.endsWith('/') ? gameUrl : `${gameUrl}/`;
     const url = new URL(`game/${lobbyId}`, baseUrl);
     
-    url.searchParams.set('token', token);
     url.searchParams.set('embedded', 'true');
 
     if (participantIds.length > 0) {
@@ -69,12 +66,12 @@ export function GameHost({
     }
 
     return url.toString();
-  }, [gameUrl, lobbyId, participantIds, maxPlayers]);
+    };
 
-  const handleExit = useCallback(() => {
+    const handleExit = () => {
     closeOverlay();
     onExit?.();
-  }, [closeOverlay, onExit]);
+    };
 
   const {
     isConnected: isGameConnected,
@@ -86,7 +83,12 @@ export function GameHost({
     allowedOrigins: computedAllowedOrigins,
     onAchievementUnlocked: (achievementId, name) => {
       console.log(`[GameHost] Achievement unlocked: ${name} (${achievementId})`);
-      // TODO: Show achievement notification via overlay
+      showAchievementNotification({
+        achievementId,
+        achievementName: name,
+        description: undefined,
+        points: undefined,
+      });
     },
     onChatMessageSend: (message, recipientId) => {
       console.log(`[GameHost] Chat message: ${message} to ${recipientId ?? 'all'}`);
@@ -119,17 +121,45 @@ export function GameHost({
     notifyOverlayVisibility(isOverlayVisible);
   }, [isOverlayVisible, notifyOverlayVisibility]);
 
-  const handleIframeLoad = useCallback(() => {
+    useEffect(() => {
+        const iframe = iframeRef.current;
+        if (!iframe || !iframe.contentWindow) return;
+
+        const handleGameReady = (event: MessageEvent) => {
+            if (!computedAllowedOrigins.includes(event.origin)) {
+                console.warn(`[GameHost] Ignoring message from unauthorized origin: ${event.origin}`);
+                return;
+            }
+
+            if (event.data.type === 'GAME_READY') {
+                const keycloak = getKeycloak();
+                const token = keycloak.token;
+
+                if (token && iframe.contentWindow) {
+                    console.log('[GameHost] Game ready, sending token via postMessage');
+                    iframe.contentWindow.postMessage(
+                        {type: 'AUTH_TOKEN', token},
+                        event.origin
+                    );
+                }
+            }
+        };
+
+        window.addEventListener('message', handleGameReady);
+        return () => window.removeEventListener('message', handleGameReady);
+    }, [computedAllowedOrigins]);
+
+    const handleIframeLoad = () => {
     setIsLoading(false);
     setLoadError(null);
     console.log(`[GameHost] Game iframe loaded: ${gameName}`);
-  }, [gameName]);
+    };
 
-  const handleIframeError = useCallback(() => {
+    const handleIframeError = () => {
     setIsLoading(false);
     setLoadError('Failed to load game. Please try again.');
     console.error(`[GameHost] Failed to load game: ${gameName}`);
-  }, [gameName]);
+    };
 
   const fullGameUrl = buildGameUrl();
 
@@ -137,8 +167,8 @@ export function GameHost({
     return (
       <div className="game-host game-host--error">
         <div className="game-host__error-content">
-          <h2>Authentication Error</h2>
-          <p>Unable to authenticate with the game server.</p>
+            <h2>Error Loading Game</h2>
+            <p>Unable to initialize game session.</p>
           <button onClick={handleExit} className="btn-primary">
             Return to Platform
           </button>

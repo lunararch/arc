@@ -1,5 +1,6 @@
 package be.kdg.ip3.arc.gamecatalog.api;
 
+import be.kdg.ip3.arc.gamecatalog.api.dto.AchievementDefinitionDto;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameDTO;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationRequest;
 import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationResponse;
@@ -7,6 +8,8 @@ import be.kdg.ip3.arc.gamecatalog.application.GameCatalogService;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameAlreadyExistsException;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameNotFoundException;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,9 +25,11 @@ import java.util.stream.Collectors;
 public class GameCatalogController {
     private static final Logger log = LoggerFactory.getLogger(GameCatalogController.class);
     private final GameCatalogService gameCatalogService;
+    private final LobbyFacade lobbyFacade;
 
-    public GameCatalogController(GameCatalogService gameCatalogService) {
+    public GameCatalogController(GameCatalogService gameCatalogService, LobbyFacade lobbyFacade) {
         this.gameCatalogService = gameCatalogService;
+        this.lobbyFacade = lobbyFacade;
     }
 
     @PostMapping("/register")
@@ -32,7 +37,28 @@ public class GameCatalogController {
             @Valid @RequestBody GameRegistrationRequest request) {
         try {
             log.info("Received game registration request for: {}", request.getName());
-            GameRegistrationResponse response = gameCatalogService.registerGame(request);
+
+            var achievementDefinitions = request.getAchievements() != null
+                    ? request.getAchievements().stream()
+                            .map(AchievementDefinitionDto::toDomain)
+                            .toList()
+                    : null;
+
+            Game game = gameCatalogService.registerGame(
+                    request.getName(),
+                    request.getDescription(),
+                    request.getVersion(),
+                    request.getIconUrl(),
+                    request.getGameUrl(),
+                    achievementDefinitions
+            );
+
+            GameRegistrationResponse response = new GameRegistrationResponse(
+                    game.getGameId().toString(),
+                    game.getName(),
+                    "REGISTERED",
+                    "Game successfully registered"
+            );
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (GameAlreadyExistsException e) {
             log.warn("Game registration failed: {}", e.getMessage());
@@ -73,7 +99,7 @@ public class GameCatalogController {
     @GetMapping("/{gameId}")
     public ResponseEntity<GameDTO> getGameById(@PathVariable String gameId) {
         try {
-            Game game = gameCatalogService.getGameById(gameId);
+            Game game = gameCatalogService.getGameById(GameId.of(gameId));
             return ResponseEntity.ok(toDTO(game));
         } catch (GameNotFoundException e) {
             log.warn("Game not found: {}", gameId);
@@ -84,7 +110,7 @@ public class GameCatalogController {
     @PostMapping("/{gameId}/heartbeat")
     public ResponseEntity<Void> updateHeartbeat(@PathVariable String gameId) {
         try {
-            gameCatalogService.updateHeartbeat(gameId);
+            gameCatalogService.updateHeartbeat(GameId.of(gameId));
             return ResponseEntity.ok().build();
         } catch (GameNotFoundException e) {
             log.warn("Game not found for heartbeat: {}", gameId);
@@ -95,7 +121,7 @@ public class GameCatalogController {
     @PostMapping("/{gameId}/deactivate")
     public ResponseEntity<Void> deactivateGame(@PathVariable String gameId) {
         try {
-            gameCatalogService.deactivateGame(gameId);
+            gameCatalogService.deactivateGame(GameId.of(gameId));
             return ResponseEntity.ok().build();
         } catch (GameNotFoundException e) {
             log.warn("Game not found for deactivation: {}", gameId);
@@ -104,6 +130,15 @@ public class GameCatalogController {
     }
 
     private GameDTO toDTO(Game game) {
+        var achievementDtos = game.getAchievementDefinitions().stream()
+                .map(AchievementDefinitionDto::from)
+                .toList();
+        
+        int currentPlayersCount = 0;
+        if (game.isOnline()) {
+            currentPlayersCount = lobbyFacade.countPlayersInGame(game.getGameId());
+        }
+        
         return new GameDTO(
                 game.getGameId().toString(),
                 game.getName(),
@@ -112,10 +147,11 @@ public class GameCatalogController {
                 game.getIconUrl(),
                 game.getGameUrl(),
                 game.getStatus().name(),
-                game.getRegisteredAt(),
-                game.getLastHeartbeat(),
+                game.getRegisteredAt().dateTime(),
+                game.getLastHeartbeat().dateTime(),
                 game.isOnline(),
-                game.getAchievements()
+                achievementDtos,
+                currentPlayersCount
         );
     }
 

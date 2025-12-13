@@ -8,21 +8,19 @@ public record OverlayGameInfoDTO(
         String gameIconUrl,
         String lobbyId,
         String lobbyName,
-        String sessionDuration,
         int currentPlayerCount,
         int maxPlayerCount,
         boolean hasActiveGame
 ) {
     public static OverlayGameInfoDTO from(OverlayGameInfo gameInfo) {
         return new OverlayGameInfoDTO(
-                gameInfo.getGameId(),
-                gameInfo.getGameName(),
-                gameInfo.getGameIconUrl(),
-                gameInfo.getLobbyId(),
-                gameInfo.getLobbyName(),
-                gameInfo.getFormattedSessionDuration(),
-                gameInfo.getCurrentPlayerCount(),
-                gameInfo.getMaxPlayerCount(),
+                gameInfo.gameId().id(),
+                gameInfo.gameName(),
+                gameInfo.gameIconUrl(),
+                gameInfo.lobbyId().id(),
+                gameInfo.lobbyName(),
+                gameInfo.currentPlayerCount(),
+                gameInfo.maxPlayerCount(),
                 gameInfo.hasActiveGame()
         );
     }

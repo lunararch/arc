@@ -1,12 +1,33 @@
 import {useState} from 'react';
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Chip,
+    CircularProgress,
+    Divider,
+    Grid,
+    Stack,
+    Typography,
+} from '@mui/material';
 import {useQueryClient} from '@tanstack/react-query';
 import {lobbyApi} from '../../services/lobbyApi';
 import {LobbyStatus} from '../../types/lobby';
 import LobbyCountdown from './LobbyCountdown';
-import {useLobby} from '../../hooks';
-import {useLeaveLobby, useSetReady, useStartGame} from '../../hooks';
-import {useAutoStartCheck, useStopPollingOnGameStart, useGameRedirect} from '../../hooks';
-import {useIsHost, useIsParticipant, useIsReady} from '../../hooks';
+import {
+    useAutoStartCheck,
+    useGameRedirect,
+    useIsHost,
+    useIsParticipant,
+    useIsReady,
+    useLeaveLobby,
+    useLobby,
+    useSetReady,
+    useStartGame,
+    useStopPollingOnGameStart
+} from '../../hooks';
 import {useActiveGame} from '../../context/ActiveGameContext';
 import PlayerName from './PlayerName';
 import formatLobbyTitle from './lobbyUtils';
@@ -38,66 +59,92 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
     const readyMutation = useSetReady(lobbyId);
     const startMutation = useStartGame(lobbyId);
 
+    if (isLoading) {
+        return (
+            <Box display="flex" justifyContent="center" alignItems="center" py={4}>
+                <CircularProgress/>
+                <Typography ml={2}>Loading lobby...</Typography>
+            </Box>
+        );
+    }
 
-    if (isLoading) return <div className="loading">Loading lobby...</div>;
-    if (error) return <div className="error">Error loading lobby: {error.message}</div>;
-    if (!lobby) return <div className="error">Lobby not found</div>;
+    if (error) {
+        return (
+            <Alert severity="error">
+                Error loading lobby: {error.message}
+            </Alert>
+        );
+    }
+
+    if (!lobby) {
+        return <Alert severity="error">Lobby not found</Alert>;
+    }
 
     const participants = lobby.participantIds || [];
     const readyParticipants = lobby.readyParticipantIds || [];
     const canStart = isHost && participants.length >= lobby.minPlayers &&
         (lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL);
 
-    const getStatusColor = (status: LobbyStatus) => {
-        switch (status) {
-            case LobbyStatus.WAITING:
-                return 'status-waiting';
-            case LobbyStatus.FULL:
-                return 'status-full';
-            case LobbyStatus.IN_PROGRESS:
-                return 'status-in-progress';
-            case LobbyStatus.COMPLETED:
-                return 'status-completed';
-        }
-    };
+    const statusColors = {
+        [LobbyStatus.WAITING]: 'warning',
+        [LobbyStatus.FULL]: 'info',
+        [LobbyStatus.IN_PROGRESS]: 'primary',
+        [LobbyStatus.COMPLETED]: 'success',
+    } as const;
 
     return (
-        <div className="lobby-detail">
-            <div className="lobby-detail-header">
-                <button onClick={onBack} className="btn-back">← Back</button>
-                <h2>{formatLobbyTitle(lobby)}</h2>
-                <span className={`status-badge ${getStatusColor(lobby.status)}`}>
-          {lobby.status}
-        </span>
-            </div>
+        <Box>
+            <Stack direction="row" spacing={2} alignItems="center" mb={3}>
+                <Button onClick={onBack} variant="outlined">
+                    ← Back
+                </Button>
+                <Typography variant="h4" flexGrow={1}>
+                    {formatLobbyTitle(lobby)}
+                </Typography>
+                <Chip label={lobby.status} color={statusColors[lobby.status]}/>
+            </Stack>
 
-            <div className="lobby-detail-content">
-                <div className="lobby-info-section">
-                    <h3>Lobby Information</h3>
-                    <div className="info-grid">
-                        <div className="info-item">
-                            <span className="label">Game:</span>
-                            <span className="value">{lobby.gameId}</span>
-                        </div>
-                        <div className="info-item">
-                            <span className="label">Players:</span>
-                            <span className="value">
-                {participants.length} / {lobby.maxPlayers}
-                                {lobby.minPlayers > 1 && ` (min: ${lobby.minPlayers})`}
-              </span>
-                        </div>
-                        <div className="info-item">
-                            <span className="label">Status:</span>
-                            <span className="value">{lobby.status}</span>
-                        </div>
-                        {lobby.startedAt && (
-                            <div className="info-item">
-                                <span className="label">Started:</span>
-                                <span className="value">{new Date(lobby.startedAt).toLocaleString()}</span>
-                            </div>
-                        )}
-                    </div>
-                </div>
+            <Stack spacing={3}>
+                <Card>
+                    <CardContent>
+                        <Typography variant="h6" gutterBottom>
+                            Lobby Information
+                        </Typography>
+                        <Grid container spacing={2}>
+                            <Grid size={{xs: 12, sm: 6}}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Game:
+                                </Typography>
+                                <Typography variant="body1">{lobby.gameId}</Typography>
+                            </Grid>
+                            <Grid size={{xs: 12, sm: 6}}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Players:
+                                </Typography>
+                                <Typography variant="body1">
+                                    {participants.length} / {lobby.maxPlayers}
+                                    {lobby.minPlayers > 1 && ` (min: ${lobby.minPlayers})`}
+                                </Typography>
+                            </Grid>
+                            <Grid size={{xs: 12, sm: 6}}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Status:
+                                </Typography>
+                                <Typography variant="body1">{lobby.status}</Typography>
+                            </Grid>
+                            {lobby.startedAt && (
+                                <Grid size={{xs: 12, sm: 6}}>
+                                    <Typography variant="caption" color="text.secondary">
+                                        Started:
+                                    </Typography>
+                                    <Typography variant="body1">
+                                        {new Date(lobby.startedAt).toLocaleString()}
+                                    </Typography>
+                                </Grid>
+                            )}
+                        </Grid>
+                    </CardContent>
+                </Card>
 
                 {(lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) && (
                     <LobbyCountdown
@@ -112,108 +159,129 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                     />
                 )}
 
-                <div className="participants-section">
-                    <h3>Participants ({participants.length})</h3>
-                    <div className="participants-list">
+                <Card>
+                    <CardContent>
+                        <Typography variant="h6" gutterBottom>
+                            Participants ({participants.length})
+                        </Typography>
+                        <Stack spacing={2} divider={<Divider/>}>
                             {Array.from({ length: lobby.maxPlayers }).map((_, idx) => {
                                 const participantId = participants[idx];
                                 return (
-                                    <div key={idx} className="participant-item">
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                    <Stack
+                                        key={idx}
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <Stack direction="row" alignItems="center" spacing={1.5}>
                                             <PlayerAvatar id={participantId} size={44} />
-                                            <span className="participant-name">
-                                              {participantId === lobby.hostUserId && '👑 '}
-                                                <PlayerName id={participantId} name={
-                                                    participantId === lobby.winnerId ? lobby.winnerName : undefined
-                                                }/>
-                                            </span>
-                                        </div>
+                                            <Typography>
+                                                {participantId === lobby.hostUserId && '👑 '}
+                                                <PlayerName
+                                                    id={participantId}
+                                                    name={participantId === lobby.winnerId ? lobby.winnerName : undefined}
+                                                />
+                                            </Typography>
+                                        </Stack>
                                         {participantId && readyParticipants.includes(participantId) && (
-                                            <span className="ready-badge">✓ Ready</span>
+                                            <Chip label="✓ Ready" color="success" size="small"/>
                                         )}
-                                    </div>
+                                    </Stack>
                                 );
                             })}
-                        </div>
-                </div>
+                        </Stack>
+                    </CardContent>
+                </Card>
 
                 {lobby.allPlayersReady && (lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) && (
-                    <div className="all-ready-banner">
+                    <Alert severity="success">
                         🎮 All players are ready! {isHost ? 'Start the game!' : 'Waiting for host to start...'}
-                    </div>
+                    </Alert>
                 )}
 
                 {lobby.readyStartTime && !lobby.allPlayersReady && (
-                    <div className="timer-banner">
+                    <Alert severity="info">
                         ⏱️ Auto-start timer active (started at {new Date(lobby.readyStartTime).toLocaleTimeString()})
-                    </div>
+                    </Alert>
                 )}
 
                 {isParticipant && (lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) && (
-                    <div className="lobby-actions">
-                        <button
+                    <Stack direction="row" spacing={2}>
+                        <Button
                             onClick={() => readyMutation.mutate(!isReady)}
                             disabled={readyMutation.isPending}
-                            className={isReady ? 'btn-secondary' : 'btn-primary'}
+                            variant={isReady ? 'outlined' : 'contained'}
+                            fullWidth
                         >
                             {readyMutation.isPending ? 'Updating...' : isReady ? 'Unready' : 'Ready Up'}
-                        </button>
+                        </Button>
 
                         {isHost && canStart && (
-                            <button
+                            <Button
                                 onClick={() => startMutation.mutate()}
                                 disabled={startMutation.isPending}
-                                className="btn-start"
+                                variant="contained"
+                                color="success"
+                                fullWidth
                             >
                                 {startMutation.isPending ? 'Starting...' : 'Start Game'}
-                            </button>
+                            </Button>
                         )}
 
-                        <button
+                        <Button
                             onClick={() => leaveMutation.mutate(lobbyId)}
                             disabled={leaveMutation.isPending}
-                            className="btn-danger"
+                            variant="contained"
+                            color="error"
+                            fullWidth
                         >
                             {leaveMutation.isPending ? 'Leaving...' : 'Leave Lobby'}
-                        </button>
-
-
-                    </div>
+                        </Button>
+                    </Stack>
                 )}
 
                 {lobby.status === LobbyStatus.IN_PROGRESS && (
-                    <div className="game-in-progress">
-                        <h3>🎮 Game in Progress</h3>
-                        <p>The game is currently being played.</p>
-                    </div>
+                    <Alert severity="info">
+                        <Typography variant="h6" gutterBottom>
+                            🎮 Game in Progress
+                        </Typography>
+                        <Typography>The game is currently being played.</Typography>
+                    </Alert>
                 )}
 
                 {lobby.status === LobbyStatus.COMPLETED && (
-                    <div className="game-completed">
-                        <h3>✅ Game Completed</h3>
-                        {lobby.winnerId && (
-                            <div className="winner-announcement">
-                                <p>🏆 Winner: <PlayerName id={lobby.winnerId} name={lobby.winnerName}/></p>
-                            </div>
-                        )}
-                        {!lobby.winnerId && lobby.loserId === null && (
-                            <p>🤝 Game ended in a draw</p>
-                        )}
-                        {lobby.endedAt && (
-                            <p>Finished at {new Date(lobby.endedAt).toLocaleString()}</p>
-                        )}
-                        {lobby.externalGameId && (
-                            <div className="completed-move-viewer">
-                                <GameMoveViewer 
-                                    gameId={lobby.externalGameId} 
-                                    fallbackId={lobby.lobbyId}
-                                    gameType={lobby.gameId}
-                                />
-                            </div>
-                        )}
-                    </div>
+                    <Card>
+                        <CardContent>
+                            <Typography variant="h6" gutterBottom>
+                                ✅ Game Completed
+                            </Typography>
+                            {lobby.winnerId && (
+                                <Alert severity="success" sx={{mb: 2}}>
+                                    🏆 Winner: <PlayerName id={lobby.winnerId} name={lobby.winnerName}/>
+                                </Alert>
+                            )}
+                            {!lobby.winnerId && lobby.loserId === null && (
+                                <Typography>🤝 Game ended in a draw</Typography>
+                            )}
+                            {lobby.endedAt && (
+                                <Typography color="text.secondary">
+                                    Finished at {new Date(lobby.endedAt).toLocaleString()}
+                                </Typography>
+                            )}
+                            {lobby.externalGameId && (
+                                <Box mt={2}>
+                                    <GameMoveViewer
+                                        gameId={lobby.externalGameId}
+                                        fallbackId={lobby.lobbyId}
+                                        gameType={lobby.gameId}
+                                    />
+                                </Box>
+                            )}
+                        </CardContent>
+                    </Card>
                 )}
-            </div>
-        </div>
+            </Stack>
+        </Box>
     );
 }

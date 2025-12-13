@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../../services/api';
+import {useQuery} from '@tanstack/react-query';
+import {api} from '../../services/api';
 
 interface PlayerAvatarProps {
   id?: string | null;
@@ -34,7 +34,11 @@ export default function PlayerAvatar({ id, size = 40, className = '' }: PlayerAv
   if (avatarUrl) {
     return (
       <div className={`avatar ${className}`} style={sizeStyle} title={displayName}>
-        <img src={avatarUrl} alt={displayName} />
+          <img
+              src={avatarUrl}
+              alt={displayName}
+              style={{width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px'}}
+          />
       </div>
     );
   }

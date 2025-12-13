@@ -10,9 +10,9 @@ public record OverlayClockDTO(
 ) {
     public static OverlayClockDTO from(OverlayClock clock) {
         return new OverlayClockDTO(
-                clock.getFormattedTime24Hour(),
-                clock.getFormattedTime12Hour(),
-                clock.getFormattedDate(),
+                clock.getFormattedTime24Hour().toString(),
+                clock.getFormattedTime12Hour().toString(),
+                clock.getFormattedDate().toString(),
                 clock.getTimezone().getId()
         );
     }

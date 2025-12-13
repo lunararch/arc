@@ -1,8 +1,10 @@
 package be.kdg.ip3.arc.friendList.infrastructure.jpa;
 
 import be.kdg.ip3.arc.friendList.domain.Friendship;
-import be.kdg.ip3.arc.friendList.domain.FriendshipId;
 import be.kdg.ip3.arc.friendList.domain.FriendshipStatus;
+import be.kdg.ip3.arc.friendList.shared.FriendshipId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -55,22 +57,22 @@ public class JpaFriendshipEntity {
     public static JpaFriendshipEntity fromDomain(Friendship friendship) {
         return new JpaFriendshipEntity(
                 friendship.getId().id(),
-                friendship.getRequesterId(),
-                friendship.getAddresseeId(),
+                friendship.getRequesterId().id(),
+                friendship.getAddresseeId().id(),
                 friendship.getStatus(),
-                friendship.getCreatedAt(),
-                friendship.getUpdatedAt()
+                friendship.getCreatedAt().dateTime(),
+                friendship.getUpdatedAt().dateTime()
         );
     }
 
     public Friendship toDomain() {
         return Friendship.reconstruct(
                 new FriendshipId(this.id),
-                this.requesterId,
-                this.addresseeId,
+                ProfileId.of(this.requesterId),
+                ProfileId.of(this.addresseeId),
                 this.status,
-                this.createdAt,
-                this.updatedAt
+                ArcDateTime.of(this.createdAt),
+                ArcDateTime.of(this.updatedAt)
         );
     }
 }

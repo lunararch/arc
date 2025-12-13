@@ -1,8 +1,10 @@
 package be.kdg.ip3.arc.chat.domain;
 
+import be.kdg.ip3.arc.chat.shared.ChatMessageId;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import org.jmolecules.ddd.annotation.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,8 +18,8 @@ public interface ChatMessageRepository {
     List<ChatMessage> findByChatRoomId(ChatRoomId chatRoomId);
     
     List<ChatMessage> findByChatRoomIdWithPagination(ChatRoomId chatRoomId, int limit, int offset);
-    
-    List<ChatMessage> findByChatRoomIdAfter(ChatRoomId chatRoomId, LocalDateTime after);
+
+    List<ChatMessage> findByChatRoomIdAfter(ChatRoomId chatRoomId, ArcDateTime after);
     
     void delete(ChatMessage message);
     

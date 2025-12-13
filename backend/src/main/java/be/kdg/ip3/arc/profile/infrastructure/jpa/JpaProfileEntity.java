@@ -1,8 +1,12 @@
 package be.kdg.ip3.arc.profile.infrastructure.jpa;
 
 import be.kdg.ip3.arc.profile.domain.Profile;
-import be.kdg.ip3.arc.profile.domain.ProfileId;
-import jakarta.persistence.*;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -13,7 +17,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "profiles")
 public class JpaProfileEntity {
-    
+
     @Id
     @Column(name = "id", length = 50)
     private String id;
@@ -80,8 +84,8 @@ public class JpaProfileEntity {
                 profile.getLastName(),
                 profile.getAvatarUrl(),
                 profile.getBio(),
-                profile.getCreatedAt(),
-                profile.getUpdatedAt()
+                profile.getCreatedAt().dateTime(),
+                profile.getUpdatedAt().dateTime()
         );
     }
 
@@ -96,8 +100,8 @@ public class JpaProfileEntity {
                 this.lastName,
                 this.avatarUrl,
                 this.bio,
-                this.createdAt,
-                this.updatedAt
+                ArcDateTime.of(this.createdAt),
+                ArcDateTime.of(this.updatedAt)
         );
     }
 }

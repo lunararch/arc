@@ -1,9 +1,13 @@
 package be.kdg.ip3.arc.lobby.application;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
 import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
-import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.profile.domain.Profile;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -16,20 +20,20 @@ import java.util.Map;
 public class LobbyQueryService {
     
     private static final Logger log = LoggerFactory.getLogger(LobbyQueryService.class);
-    private final LobbyService lobbyService;
-    private final ProfileService profileService;
+    private final LobbyFacade lobbyFacade;
+    private final ProfileFacade profileFacade;
 
-    public LobbyQueryService(LobbyService lobbyService, ProfileService profileService) {
-        this.lobbyService = lobbyService;
-        this.profileService = profileService;
+    public LobbyQueryService(LobbyFacade lobbyFacade, ProfileFacade profileFacade) {
+        this.lobbyFacade = lobbyFacade;
+        this.profileFacade = profileFacade;
     }
 
-    public List<Lobby> getLobbiesForGame(String gameId, LobbyStatus status) {
-        return lobbyService.getLobbiesForGame(gameId, status);
+    public List<Lobby> getLobbiesForGame(GameId gameId, LobbyStatus status) {
+        return lobbyFacade.getLobbiesForGame(gameId, status);
     }
 
-    public Lobby getLobby(String lobbyId) {
-        return lobbyService.getLobby(lobbyId);
+    public Lobby getLobby(LobbyId lobbyId) {
+        return lobbyFacade.getLobby(lobbyId);
     }
 
     public Map<String, String> getPlayerNames(Lobby lobby) {
@@ -52,13 +56,13 @@ public class LobbyQueryService {
         return playerNames;
     }
 
-    private String resolvePlayerName(String playerId, String role) {
+    private String resolvePlayerName(ProfileId playerId, String role) {
         if (playerId == null) {
             return null;
         }
         
         try {
-            Profile profile = profileService.getProfileById(playerId);
+            Profile profile = profileFacade.getProfileById(playerId);
             return profile.getDisplayName() != null 
                 ? profile.getDisplayName() 
                 : profile.getUsername();

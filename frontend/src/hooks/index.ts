@@ -52,3 +52,12 @@ export {
     useFriendshipStatus,
     useAreFriends,
 } from './useFriends';
+
+export {
+    useMyStatistics,
+    useProfileStatistics,
+    useMyAchievementsByGame,
+    useProfileAchievementsByGame,
+    useAllMyAchievements,
+    useAllProfileAchievements,
+} from './useStatistics';

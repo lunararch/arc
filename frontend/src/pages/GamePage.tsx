@@ -1,7 +1,9 @@
-import { useEffect, useState, useCallback } from 'react';
-import { GameHost } from '../components/overlay';
-import { OverlayProvider } from '../context/OverlayContext';
-import { api } from '../services/api';
+import {useEffect, useState} from 'react';
+import {Alert, Box, Button, CircularProgress, Typography} from '@mui/material';
+import {ArrowBack} from '@mui/icons-material';
+import {GameHost} from '../components/overlay';
+import {OverlayProvider} from '../context/OverlayContext';
+import {api} from '../services/api';
 
 interface GamePageProps {
   lobbyId: string;
@@ -46,28 +48,49 @@ export function GamePage({
     fetchGameInfo();
   }, [gameId]);
 
-  const handleExit = useCallback(() => {
+    const handleExit = () => {
     onBack();
-  }, [onBack]);
+    };
 
   if (loading) {
     return (
-      <div className="game-page-loading">
-        <div className="loading-spinner" />
-        <p>Loading game...</p>
-      </div>
+        <Box sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            gap: 2
+        }}>
+            <CircularProgress size={60}/>
+            <Typography>Loading game...</Typography>
+        </Box>
     );
   }
 
   if (error || !gameInfo) {
     return (
-      <div className="game-page-error">
-        <h2>Error</h2>
-        <p>{error || 'Unable to load game'}</p>
-        <button onClick={onBack} className="btn-primary">
+        <Box sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            gap: 2,
+            p: 3
+        }}>
+            <Alert severity="error" sx={{mb: 2}}>
+                <Typography variant="h6">Error</Typography>
+                <Typography>{error || 'Unable to load game'}</Typography>
+            </Alert>
+            <Button
+                onClick={onBack}
+                variant="contained"
+                startIcon={<ArrowBack/>}
+            >
           Back to Lobby
-        </button>
-      </div>
+            </Button>
+        </Box>
     );
   }
 

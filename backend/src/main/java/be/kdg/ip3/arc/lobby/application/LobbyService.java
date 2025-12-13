@@ -1,13 +1,13 @@
 package be.kdg.ip3.arc.lobby.application;
 
-import be.kdg.ip3.arc.lobby.api.dto.CreateLobbyRequest;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
-import be.kdg.ip3.arc.lobby.domain.LobbyId;
 import be.kdg.ip3.arc.lobby.domain.LobbyRepository;
 import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
-import be.kdg.ip3.arc.lobby.exceptions.InvalidLobbyStateException;
 import be.kdg.ip3.arc.lobby.exceptions.LobbyNotFoundException;
-import be.kdg.ip3.arc.lobby.exceptions.UnauthorizedException;
+import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,7 @@ import java.util.List;
 
 @Service
 @Transactional
-public class LobbyService {
+public class LobbyService implements LobbyFacade {
 
     private final LobbyRepository lobbyRepository;
     private static final Logger log = LoggerFactory.getLogger(LobbyService.class);
@@ -26,101 +26,88 @@ public class LobbyService {
         this.lobbyRepository = lobbyRepository;
     }
 
-
-    public Lobby createLobby(String hostUserId, CreateLobbyRequest request) {
-        log.info("Creating lobby for game {} by user {}", request.gameId(), hostUserId);
-        final Lobby lobby = convertToLobby(hostUserId, request);
+    @Override
+    public Lobby createLobby(ProfileId hostUserId, GameId gameId, String name, int minPlayers, int maxPlayers) {
+        log.info("Creating lobby for game {} by user {}", gameId, hostUserId);
+        final Lobby lobby = new Lobby(gameId, hostUserId, name, minPlayers, maxPlayers);
         return lobbyRepository.save(lobby);
-
-    }
-
-    private Lobby convertToLobby(String hostUserId, CreateLobbyRequest request) {
-        return new Lobby(
-                request.gameId(), hostUserId, request.name(),
-                request.minPlayers(), request.maxPlayers()
-        );
     }
 
 
-    public Lobby joinLobby(String lobbyIdValue, String userId) {
-        log.info("User {} attempting to join lobby {}", userId, lobbyIdValue);
+    public Lobby joinLobby(LobbyId lobbyId, ProfileId userId) {
+        log.info("User {} attempting to join lobby {}", userId, lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
         lobby.addParticipant(userId);
         Lobby updatedLobby = lobbyRepository.save(lobby);
-        log.info("User {} joined lobby {} successfully", userId, lobbyIdValue);
+        log.info("User {} joined lobby {} successfully", userId, lobbyId);
         return updatedLobby;
 
     }
 
 
-    public Lobby leaveLobby(String lobbyIdValue, String userId) {
-        log.info("User {} attempting to leave lobby {}", userId, lobbyIdValue);
+    public Lobby leaveLobby(LobbyId lobbyId, ProfileId userId) {
+        log.info("User {} attempting to leave lobby {}", userId, lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
         boolean shouldDelete = lobby.removeParticipant(userId);
 
         if (shouldDelete) {
             lobbyRepository.delete(lobby);
-            log.info("Lobby {} deleted as it became empty", lobbyIdValue);
+            log.info("Lobby {} deleted as it became empty", lobbyId);
             return null;
         }
 
         Lobby updatedLobby = lobbyRepository.save(lobby);
-        log.info("User {} left lobby {} successfully", userId, lobbyIdValue);
+        log.info("User {} left lobby {} successfully", userId, lobbyId);
         return updatedLobby;
     }
 
-    public Lobby startGame(String lobbyIdValue, String userId) {
-        log.info("User {} attempting to start game in lobby {}", userId, lobbyIdValue);
+    public Lobby startGame(LobbyId lobbyId, ProfileId userId) {
+        log.info("User {} attempting to start game in lobby {}", userId, lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
-        if (!lobby.isHost(userId)) {
-            throw new UnauthorizedException("Only the host can start the game");
-        }
-        lobby.start();
+        lobby.startByHost(userId);
         Lobby updatedLobby = lobbyRepository.save(lobby);
-        log.info("Game started in lobby {}", lobbyIdValue);
+        log.info("Game started in lobby {}", lobbyId);
         return updatedLobby;
 
     }
 
-    public Lobby completeLobby(String lobbyIdValue) {
-        log.info("Completing lobby {}", lobbyIdValue);
+    @Override
+    public Lobby completeLobby(LobbyId lobbyId) {
+        log.info("Completing lobby {}", lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
         lobby.complete();
         Lobby updatedLobby = lobbyRepository.save(lobby);
-        log.info("Lobby {} completed", lobbyIdValue);
+        log.info("Lobby {} completed", lobbyId);
         return updatedLobby;
     }
 
-    public Lobby completeLobby(String lobbyIdValue, String winnerId, String loserId) {
-        log.info("Completing lobby {} with winner={}, loser={}", lobbyIdValue, winnerId, loserId);
+    @Override
+    public Lobby completeLobby(LobbyId lobbyId, ProfileId winnerId, ProfileId loserId) {
+        log.info("Completing lobby {} with winner={}, loser={}", lobbyId, winnerId, loserId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
         lobby.complete(winnerId, loserId);
         Lobby updatedLobby = lobbyRepository.save(lobby);
-        log.info("Lobby {} completed with results", lobbyIdValue);
+        log.info("Lobby {} completed with results", lobbyId);
         return updatedLobby;
     }
 
-    public List<Lobby> getLobbiesForGame(String gameId, LobbyStatus status) {
+    @Override
+    public List<Lobby> getLobbiesForGame(GameId gameId, LobbyStatus status) {
         log.debug("Fetching lobbies for game {} with status {}", gameId, status);
 
         if (status != null) {
@@ -129,63 +116,54 @@ public class LobbyService {
         return lobbyRepository.findByGameId(gameId);
     }
 
-    public Lobby getLobbyById(String lobbyIdValue) {
-        log.debug("Fetching lobby by ID: {}", lobbyIdValue);
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        return lobbyRepository.findById(lobbyId.id())
+    @Override
+    public Lobby getLobbyById(LobbyId lobbyId) {
+        log.debug("Fetching lobby by ID: {}", lobbyId);
+        return lobbyRepository.findById(lobbyId)
                 .orElse(null);
     }
 
 
-    public Lobby getLobby(String lobbyIdValue) {
-        log.debug("Fetching lobby {}", lobbyIdValue);
+    @Override
+    public Lobby getLobby(LobbyId lobbyId) {
+        log.debug("Fetching lobby {}", lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        return lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        return lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
     }
 
 
-    public void deleteLobby(String lobbyIdValue, String userId) {
-        log.info("User {} attempting to delete lobby {}", userId, lobbyIdValue);
+    public void deleteLobby(LobbyId lobbyId, ProfileId userId) {
+        log.info("User {} attempting to delete lobby {}", userId, lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
-        if (!lobby.isHost(userId)) {
-            throw new UnauthorizedException("Only the host can delete the lobby");
-        }
-
-        if (lobby.getStatus() == LobbyStatus.IN_PROGRESS) {
-            throw new InvalidLobbyStateException("Cannot delete a lobby that is in progress");
-        }
+        lobby.validateCanBeDeleted(userId);
 
         lobbyRepository.delete(lobby);
-        log.info("Lobby {} deleted", lobbyIdValue);
+        log.info("Lobby {} deleted", lobbyId);
     }
 
-    public Lobby markPlayerReady(String lobbyIdValue, String userId, boolean ready) {
-        log.info("User {} setting ready={} in lobby {}", userId, ready, lobbyIdValue);
+    public Lobby markPlayerReady(LobbyId lobbyId, ProfileId userId, boolean ready) {
+        log.info("User {} setting ready={} in lobby {}", userId, ready, lobbyId);
 
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
         lobby.markPlayerReady(userId, ready);
         Lobby updatedLobby = lobbyRepository.save(lobby);
-        log.info("User {} ready status updated in lobby {}", userId, lobbyIdValue);
+        log.info("User {} ready status updated in lobby {}", userId, lobbyId);
         return updatedLobby;
 
     }
 
-    public Lobby checkAutoStart(String lobbyIdValue) {
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+    public Lobby checkAutoStart(LobbyId lobbyId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
 
         if (lobby.shouldAutoStart()) {
-            log.info("Auto-starting lobby {}", lobbyIdValue);
+            log.info("Auto-starting lobby {}", lobbyId);
             lobby.start();
             return lobbyRepository.save(lobby);
         }
@@ -193,23 +171,25 @@ public class LobbyService {
         return null;
     }
 
-    public Lobby setExternalGameId(String lobbyIdValue, String externalGameId) {
-        log.debug("Setting external game ID {} for lobby {}", externalGameId, lobbyIdValue);
-        LobbyId lobbyId = LobbyId.of(lobbyIdValue);
-        Lobby lobby = lobbyRepository.findById(lobbyId.id())
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyIdValue + " not found"));
+    @Override
+    public Lobby updateExternalGameId(LobbyId lobbyId, GameId externalGameId) {
+        log.debug("Setting external game ID {} for lobby {}", externalGameId, lobbyId);
+        Lobby lobby = lobbyRepository.findById(lobbyId)
+                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
         
         lobby.updateExternalGameId(externalGameId);
         return lobbyRepository.save(lobby);
     }
 
-    public Lobby getLobbyByExternalGameId(String externalGameId) {
+    @Override
+    public Lobby getLobbyByExternalGameId(GameId externalGameId) {
         log.debug("Fetching lobby by external game ID: {}", externalGameId);
         return lobbyRepository.findByExternalGameId(externalGameId)
                 .orElse(null);
     }
 
-    public Lobby findRecentCompletedLobbyByPlayers(List<String> playerIds) {
+    @Override
+    public Lobby findRecentCompletedLobbyByPlayers(List<ProfileId> playerIds) {
         if (playerIds == null || playerIds.isEmpty()) {
             log.debug("No player IDs provided for lobby search");
             return null;
@@ -221,10 +201,10 @@ public class LobbyService {
         log.info("Found {} completed lobbies", completedLobbies.size());
         
         for (Lobby lobby : completedLobbies) {
-            List<String> lobbyPlayers = lobby.getParticipantIds();
+            List<ProfileId> lobbyPlayers = lobby.getParticipantIds();
             
             boolean allPlayersMatch = true;
-            for (String playerId : playerIds) {
+            for (ProfileId playerId : playerIds) {
                 if (!lobbyPlayers.contains(playerId)) {
                     allPlayersMatch = false;
                     break;
@@ -239,5 +219,10 @@ public class LobbyService {
         
         log.warn("No matching lobby found for players: {}", playerIds);
         return null;
+    }
+
+    @Override
+    public int countPlayersInGame(GameId gameId) {
+        return lobbyRepository.countPlayersInGameByGameId(gameId);
     }
 }

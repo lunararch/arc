@@ -50,6 +50,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/games/available").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/**").permitAll()
 
+                        // Public endpoints - Game Instances (for external adapter)
+                        .requestMatchers(HttpMethod.POST, "/api/game-instances").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/game-instances/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/game-instances/**").permitAll()
+
+                        // Public endpoints - Achievements (for external adapter)
+                        .requestMatchers(HttpMethod.POST, "/api/achievements/unlock").permitAll()
+
                         // Player endpoints - require 'player' role
                         .requestMatchers(HttpMethod.GET, "/api/profile/**").hasRole("player")
                         .requestMatchers(HttpMethod.PUT, "/api/profile/**").hasRole("player")
@@ -70,7 +78,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/admin/**").hasRole("admin")
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/**").hasRole("admin")
                         .requestMatchers(HttpMethod.GET, "/api/analytics/**").hasRole("admin")
-                        .requestMatchers(HttpMethod.POST, "/api/games/register").hasRole("admin")
+                        .requestMatchers(HttpMethod.POST, "/api/games/register").permitAll()
 
                         // All other requests require authentication
                         .anyRequest().authenticated()

@@ -16,6 +16,7 @@ public record GameDTO(
     LocalDateTime registeredAt,
     LocalDateTime lastHeartbeat,
     @JsonProperty("isOnline") boolean isOnline,
-    List<String> achievements
+    List<AchievementDefinitionDto> achievements,
+    int currentPlayersCount
 ) {
 }

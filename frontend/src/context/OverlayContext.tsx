@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {createContext, type ReactNode, useContext, useEffect, useRef, useState} from 'react';
 
 export interface WindowPosition {
   x: number;
@@ -26,6 +26,14 @@ export interface OverlayConfig {
   toggleModifier?: 'shift' | 'ctrl' | 'alt';
 }
 
+export interface AchievementNotification {
+  id: string;
+  achievementId: string;
+  achievementName: string;
+  description?: string;
+  points?: number;
+}
+
 interface OverlayContextType {
   isOverlayVisible: boolean;
   toggleOverlay: () => void;
@@ -41,6 +49,11 @@ interface OverlayContextType {
   bringToFront: (windowId: string) => void;
   windowOrder: string[];
   config: OverlayConfig;
+  achievementNotifications: AchievementNotification[];
+  showAchievementNotification: (notification: Omit<AchievementNotification, 'id'>) => void;
+  removeAchievementNotification: (id: string) => void;
+  currentGameId: string | null;
+  setCurrentGameId: (gameId: string | null) => void;
 }
 
 interface OverlayProviderProps {
@@ -100,6 +113,8 @@ export function OverlayProvider({ children, config = defaultConfig }: OverlayPro
   const [currentTime, setCurrentTime] = useState(new Date());
   const [windows, setWindows] = useState(defaultWindows);
   const [windowOrder, setWindowOrder] = useState(Object.keys(defaultWindows));
+  const [achievementNotifications, setAchievementNotifications] = useState<AchievementNotification[]>([]);
+  const [currentGameId, setCurrentGameId] = useState<string | null>(null);
   const overlayRef = useRef(false);
 
   const toggleKey = config.toggleKey ?? 'Tab';
@@ -137,44 +152,41 @@ export function OverlayProvider({ children, config = defaultConfig }: OverlayPro
     overlayRef.current = isOverlayVisible;
   }, [isOverlayVisible]);
 
-  const toggleOverlay = useCallback(() => {
+    const toggleOverlay = () => {
     setIsOverlayVisible((prev) => !prev);
-  }, []);
+    };
 
-  const openOverlay = useCallback(() => {
+    const openOverlay = () => {
     setIsOverlayVisible(true);
-  }, []);
+    };
 
-  const closeOverlay = useCallback(() => {
+    const closeOverlay = () => {
     setIsOverlayVisible(false);
-  }, []);
+    };
 
-  const bringToFront = useCallback((windowId: string) => {
+    const bringToFront = (windowId: string) => {
     setWindowOrder((prev) => {
       const filtered = prev.filter((id) => id !== windowId);
       return [...filtered, windowId];
     });
-  }, []);
+    };
 
-  const openWindow = useCallback(
-    (windowId: string) => {
-      setWindows((prev) => ({
-        ...prev,
-        [windowId]: { ...prev[windowId], isOpen: true },
-      }));
-      bringToFront(windowId);
-    },
-    [bringToFront]
-  );
+    const openWindow = (windowId: string) => {
+        setWindows((prev) => ({
+            ...prev,
+            [windowId]: {...prev[windowId], isOpen: true},
+        }));
+        bringToFront(windowId);
+    };
 
-  const closeWindow = useCallback((windowId: string) => {
+    const closeWindow = (windowId: string) => {
     setWindows((prev) => ({
       ...prev,
       [windowId]: { ...prev[windowId], isOpen: false },
     }));
-  }, []);
+    };
 
-  const toggleWindow = useCallback((windowId: string) => {
+    const toggleWindow = (windowId: string) => {
     setWindows((prev) => {
       const isCurrentlyOpen = prev[windowId]?.isOpen;
       return {
@@ -186,16 +198,16 @@ export function OverlayProvider({ children, config = defaultConfig }: OverlayPro
       const filtered = prev.filter((id) => id !== windowId);
       return [...filtered, windowId];
     });
-  }, []);
+    };
 
-  const updateWindowPosition = useCallback((windowId: string, position: WindowPosition) => {
+    const updateWindowPosition = (windowId: string, position: WindowPosition) => {
     setWindows((prev) => ({
       ...prev,
       [windowId]: { ...prev[windowId], position },
     }));
-  }, []);
+    };
 
-  const updateWindowSize = useCallback((windowId: string, size: WindowSize) => {
+    const updateWindowSize = (windowId: string, size: WindowSize) => {
     setWindows((prev) => {
       const window = prev[windowId];
       const constrainedSize = {
@@ -207,7 +219,19 @@ export function OverlayProvider({ children, config = defaultConfig }: OverlayPro
         [windowId]: { ...prev[windowId], size: constrainedSize },
       };
     });
-  }, []);
+    };
+
+  const showAchievementNotification = (notification: Omit<AchievementNotification, 'id'>) => {
+    const newNotification: AchievementNotification = {
+      ...notification,
+      id: `achievement-${Date.now()}-${Math.random()}`,
+    };
+    setAchievementNotifications((prev) => [...prev, newNotification]);
+  };
+
+  const removeAchievementNotification = (id: string) => {
+    setAchievementNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
 
   return (
     <OverlayContext.Provider
@@ -226,6 +250,11 @@ export function OverlayProvider({ children, config = defaultConfig }: OverlayPro
         bringToFront,
         windowOrder,
         config,
+        achievementNotifications,
+        showAchievementNotification,
+        removeAchievementNotification,
+        currentGameId,
+        setCurrentGameId,
       }}
     >
       {children}
@@ -239,4 +268,4 @@ export function useOverlay(): OverlayContextType {
     throw new Error('useOverlay must be used within OverlayProvider');
   }
   return context;
-};
+}

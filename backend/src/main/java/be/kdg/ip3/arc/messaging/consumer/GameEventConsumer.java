@@ -1,11 +1,13 @@
 package be.kdg.ip3.arc.messaging.consumer;
 
+import be.kdg.ip3.arc.achievement.application.AchievementService;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.application.GameLobbyOrchestrator;
 import be.kdg.ip3.arc.messaging.RabbitMQTopology;
-import be.kdg.ip3.arc.messaging.events.GameEndedEvent;
-import be.kdg.ip3.arc.messaging.events.GameMoveMadeEvent;
-import be.kdg.ip3.arc.messaging.events.GameStartedEvent;
-import be.kdg.ip3.arc.messaging.events.PlayerJoinedEvent;
+import be.kdg.ip3.arc.messaging.events.*;
+import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.profile.domain.Profile;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -16,9 +18,16 @@ public class GameEventConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(GameEventConsumer.class);
     private final GameLobbyOrchestrator orchestrator;
+    private final GameEventTranslator eventTranslator;
+    private final AchievementService achievementService;
+    private final ProfileService profileService;
 
-    public GameEventConsumer(GameLobbyOrchestrator orchestrator) {
+    public GameEventConsumer(GameLobbyOrchestrator orchestrator, GameEventTranslator eventTranslator,
+                             AchievementService achievementService, ProfileService profileService) {
         this.orchestrator = orchestrator;
+        this.eventTranslator = eventTranslator;
+        this.achievementService = achievementService;
+        this.profileService = profileService;
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_MOVE_MADE_QUEUE)
@@ -31,7 +40,7 @@ public class GameEventConsumer {
     public void handleGameEnded(GameEndedEvent event) {
         log.debug("game_ended received for gameId={}", event.getGameId());
         try {
-            orchestrator.processGameEnded(event);
+            eventTranslator.translateAndPublish(event);
         } catch (Exception ex) {
             log.error("Failed processing game ended for {}: {}", event.getGameId(), ex.getMessage());
         }
@@ -50,5 +59,24 @@ public class GameEventConsumer {
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_PLAYER_JOINED_QUEUE)
     public void handlePlayerJoined(PlayerJoinedEvent event) {
         log.debug("player_joined received for gameId={}, userId={}", event.getGameId(), event.getUserId());
+    }
+
+    @RabbitListener(queues = RabbitMQTopology.PLATFORM_ACHIEVEMENT_QUEUE)
+    public void handleAchievementAcquired(AchievementAcquiredEvent event) {
+        log.info("achievement_acquired received for player={}, achievement={}, game={}",
+                event.getPlayerId(), event.getAchievementId(), event.getGameId());
+        try {
+            Profile profile = profileService.getProfileById(ProfileId.of(event.getPlayerId()));
+            
+            achievementService.unlockAchievement(
+                    profile.getId(),
+                    GameId.of(event.getGameId()),
+                    event.getAchievementId(),
+                    null
+            );
+        } catch (Exception ex) {
+            log.error("Failed processing achievement for player {}: {}",
+                    event.getPlayerId(), ex.getMessage(), ex);
+        }
     }
 }

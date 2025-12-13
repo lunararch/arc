@@ -1,16 +1,16 @@
 package be.kdg.ip3.arc.chat.infrastructure;
 
 import be.kdg.ip3.arc.chat.domain.ChatMessage;
-import be.kdg.ip3.arc.chat.domain.ChatMessageId;
 import be.kdg.ip3.arc.chat.domain.ChatMessageRepository;
-import be.kdg.ip3.arc.chat.domain.ChatRoomId;
 import be.kdg.ip3.arc.chat.infrastructure.jpa.JpaChatMessageEntity;
 import be.kdg.ip3.arc.chat.infrastructure.jpa.JpaChatMessageRepository;
+import be.kdg.ip3.arc.chat.shared.ChatMessageId;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -57,8 +57,8 @@ public class DbChatMessageRepository implements ChatMessageRepository {
     }
 
     @Override
-    public List<ChatMessage> findByChatRoomIdAfter(ChatRoomId chatRoomId, LocalDateTime after) {
-        return jpaChatMessageRepository.findByChatRoomIdAndSentAtAfter(chatRoomId.id(), after)
+    public List<ChatMessage> findByChatRoomIdAfter(ChatRoomId chatRoomId, ArcDateTime after) {
+        return jpaChatMessageRepository.findByChatRoomIdAndSentAtAfter(chatRoomId.id(), after.dateTime())
                 .stream()
                 .map(JpaChatMessageEntity::toDomain)
                 .collect(Collectors.toList());

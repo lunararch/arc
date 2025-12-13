@@ -1,36 +1,66 @@
 package be.kdg.ip3.arc.chat.application;
 
-import be.kdg.ip3.arc.chat.domain.*;
+import be.kdg.ip3.arc.chat.domain.ChatMessage;
+import be.kdg.ip3.arc.chat.domain.ChatMessageRepository;
+import be.kdg.ip3.arc.chat.domain.ChatRoom;
+import be.kdg.ip3.arc.chat.domain.ChatRoomRepository;
 import be.kdg.ip3.arc.chat.exceptions.ChatAccessDeniedException;
 import be.kdg.ip3.arc.chat.exceptions.ChatRoomNotFoundException;
-import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.profile.domain.Profile;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
 @Service
 @Transactional
-public class ChatService {
+public class ChatService implements ChatFacade {
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
     
     private final ChatRoomRepository chatRoomRepository;
     private final ChatMessageRepository chatMessageRepository;
-    private final ProfileService profileService;
+    private final ProfileFacade profileFacade;
 
-    public ChatService(ChatRoomRepository chatRoomRepository, ChatMessageRepository chatMessageRepository, ProfileService profileService) {
+    public ChatService(ChatRoomRepository chatRoomRepository, ChatMessageRepository chatMessageRepository, ProfileFacade profileFacade) {
         this.chatRoomRepository = chatRoomRepository;
         this.chatMessageRepository = chatMessageRepository;
-        this.profileService = profileService;
+        this.profileFacade = profileFacade;
     }
 
-    public ChatRoom createGameChatRoom(String gameSessionId, String gameName, Set<String> playerIds) {
-        return chatRoomRepository.findByGameSessionId(gameSessionId)
+    @Override
+    public ChatRoom createGameChatRoom(LobbyId gameSessionId, String gameName, Set<ProfileId> playerIds) {
+        return createGameChatRoomInternal(gameSessionId, gameName, playerIds);
+    }
+
+    @Override
+    public void cleanupEmptyGameChatRoom(LobbyId gameSessionId) {
+        var optionalRoom = chatRoomRepository.findByLobbyId(gameSessionId);
+
+        if (optionalRoom.isEmpty() && !gameSessionId.id().startsWith("lobby-")) {
+            optionalRoom = chatRoomRepository.findByLobbyId(LobbyId.of("lobby-" + gameSessionId.id()));
+        }
+
+        optionalRoom.ifPresent(chatRoom -> {
+            if (chatRoom.isGameChat()) {
+                long messageCount = chatMessageRepository.countByChatRoomId(chatRoom.getId());
+                if (messageCount == 0) {
+                    chatRoomRepository.delete(chatRoom);
+                    log.info("Deleted empty game chat room for session: {}", gameSessionId);
+                }
+            }
+        });
+    }
+
+    public ChatRoom createGameChatRoomInternal(LobbyId gameSessionId, String gameName, Set<ProfileId> playerIds) {
+        return chatRoomRepository.findByLobbyId(gameSessionId)
                 .orElseGet(() -> {
                     ChatRoom chatRoom = ChatRoom.forGame(gameSessionId, gameName, playerIds);
                     if (chatRoom == null) {
@@ -39,9 +69,9 @@ public class ChatService {
                     return chatRoomRepository.save(chatRoom);
                 });
     }
-    
-    public ChatRoom getOrCreateDirectChatRoom(String otherUserId) {
-        String currentUserId = getCurrentUserId();
+
+    public ChatRoom getOrCreateDirectChatRoom(ProfileId otherUserId) {
+        ProfileId currentUserId = getCurrentProfileId();
         
         return chatRoomRepository.findDirectChatBetween(currentUserId, otherUserId)
                 .orElseGet(() -> {
@@ -52,13 +82,13 @@ public class ChatService {
     }
 
     public ChatRoom getOrCreateDirectChatRoomByUsername(String otherUsername) {
-        Profile otherProfile = profileService.getProfileByUsername(otherUsername);
-        String otherUserId = otherProfile.getKeycloakId();
+        Profile otherProfile = profileFacade.getProfileByUsername(otherUsername);
+        ProfileId otherUserId = ProfileId.of(otherProfile.getKeycloakId());
         return getOrCreateDirectChatRoom(otherUserId);
     }
 
-    public ChatRoom createGroupChatRoom(String name, Set<String> participantIds) {
-        String currentUserId = getCurrentUserId();
+    public ChatRoom createGroupChatRoom(String name, Set<ProfileId> participantIds) {
+        ProfileId currentUserId = getCurrentProfileId();
         
         participantIds.add(currentUserId);
         
@@ -66,10 +96,10 @@ public class ChatService {
         return chatRoomRepository.save(chatRoom);
     }
 
-    public ChatRoom getChatRoom(String chatRoomId) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public ChatRoom getChatRoom(ChatRoomId chatRoomId) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -79,28 +109,28 @@ public class ChatService {
         return chatRoom;
     }
 
-    public ChatRoom getChatRoomByGameSession(String gameSessionId) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findByGameSessionId(gameSessionId)
+    public ChatRoom getChatRoomByGameSession(LobbyId gameSessionId) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findByLobbyId(gameSessionId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forGameSession(gameSessionId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
-            throw ChatAccessDeniedException.notParticipant(currentUserId, chatRoom.getId().id());
+            throw ChatAccessDeniedException.notParticipant(currentUserId, chatRoom.getId());
         }
         
         return chatRoom;
     }
 
     public List<ChatRoom> getCurrentUserChatRooms() {
-        String currentUserId = getCurrentUserId();
+        ProfileId currentUserId = getCurrentProfileId();
         return chatRoomRepository.findByParticipantId(currentUserId);
     }
 
-    public ChatRoom addParticipant(String chatRoomId, String userId) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public ChatRoom addParticipant(ChatRoomId chatRoomId, ProfileId userId) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -111,10 +141,10 @@ public class ChatService {
         return chatRoomRepository.save(chatRoom);
     }
 
-    public ChatRoom removeParticipant(String chatRoomId, String userId) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public ChatRoom removeParticipant(ChatRoomId chatRoomId, ProfileId userId) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -125,10 +155,10 @@ public class ChatService {
         return chatRoomRepository.save(chatRoom);
     }
 
-    public void leaveChatRoom(String chatRoomId) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public void leaveChatRoom(ChatRoomId chatRoomId) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -157,18 +187,18 @@ public class ChatService {
         }
     }
 
-    public ChatMessage sendMessage(String chatRoomId, String content) {
-        String currentUserId = getCurrentUserId();
-        String currentUsername = getCurrentUsername();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public ChatMessage sendMessage(ChatRoomId chatRoomId, String content) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = ProfileId.of(currentProfile.getKeycloakId());
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
             throw ChatAccessDeniedException.notParticipant(currentUserId, chatRoomId);
         }
         
-        ChatMessage message = new ChatMessage(chatRoom.getId(), currentUserId, currentUsername, content);
+        ChatMessage message = new ChatMessage(chatRoom.getId(), currentUserId, currentProfile.getUsername(), content);
         ChatMessage savedMessage = chatMessageRepository.save(message);
         
         chatRoom.updateLastActivity();
@@ -177,10 +207,10 @@ public class ChatService {
         return savedMessage;
     }
 
-    public List<ChatMessage> getMessages(String chatRoomId, int limit, int offset) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public List<ChatMessage> getMessages(ChatRoomId chatRoomId, int limit, int offset) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -190,10 +220,10 @@ public class ChatService {
         return chatMessageRepository.findByChatRoomIdWithPagination(chatRoom.getId(), limit, offset);
     }
 
-    public List<ChatMessage> getMessagesSince(String chatRoomId, LocalDateTime since) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public List<ChatMessage> getMessagesSince(ChatRoomId chatRoomId, ArcDateTime since) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -203,10 +233,10 @@ public class ChatService {
         return chatMessageRepository.findByChatRoomIdAfter(chatRoom.getId(), since);
     }
 
-    public long getMessageCount(String chatRoomId) {
-        String currentUserId = getCurrentUserId();
-        
-        ChatRoom chatRoom = chatRoomRepository.findById(ChatRoomId.of(chatRoomId))
+    public long getMessageCount(ChatRoomId chatRoomId) {
+        ProfileId currentUserId = getCurrentProfileId();
+
+        ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> ChatRoomNotFoundException.forId(chatRoomId));
         
         if (!chatRoom.hasParticipant(currentUserId)) {
@@ -216,46 +246,8 @@ public class ChatService {
         return chatMessageRepository.countByChatRoomId(chatRoom.getId());
     }
 
-    public void cleanupEmptyGameChatRoom(String gameSessionId) {
-        var optionalRoom = chatRoomRepository.findByGameSessionId(gameSessionId);
-        
-        if (optionalRoom.isEmpty() && !gameSessionId.startsWith("lobby-")) {
-            optionalRoom = chatRoomRepository.findByGameSessionId("lobby-" + gameSessionId);
-        }
-        
-        optionalRoom.ifPresent(chatRoom -> {
-            if (chatRoom.isGameChat()) {
-                long messageCount = chatMessageRepository.countByChatRoomId(chatRoom.getId());
-                if (messageCount == 0) {
-                    chatRoomRepository.delete(chatRoom);
-                    org.slf4j.LoggerFactory.getLogger(ChatService.class)
-                        .info("Deleted empty game chat room for session: {}", gameSessionId);
-                }
-            }
-        });
-    }
-
-    private String getCurrentUserId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            throw new RuntimeException("No authenticated user found");
-        }
-
-        return jwt.getSubject();
-    }
-
-    private String getCurrentUsername() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            throw new RuntimeException("No authenticated user found");
-        }
-
-        String username = jwt.getClaimAsString("preferred_username");
-        
-        if (username == null || username.isEmpty()) {
-            throw new RuntimeException("Username not found in token");
-        }
-        
-        return username;
+    private ProfileId getCurrentProfileId() {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        return ProfileId.of(currentProfile.getKeycloakId());
     }
 }

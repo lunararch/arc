@@ -1,10 +1,32 @@
-import { useState, useEffect, useRef } from 'react';
-import { useChatRooms, useCreateDirectChat, useCreateGroupChat } from '../hooks';
-import { useChat } from '../context/ChatContext';
-import { useAuth } from '../context/AuthContext';
-import { ChatRoomType } from '../types/chat';
-import type { ChatRoom, UserProfile } from '../types/chat';
-import './ChatPage.css';
+import {useEffect, useRef, useState} from 'react';
+import {
+    Avatar,
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    InputAdornment,
+    List,
+    ListItemAvatar,
+    ListItemButton,
+    ListItemText,
+    Paper,
+    Stack,
+    Tab,
+    Tabs,
+    TextField,
+    Typography
+} from '@mui/material';
+import {Add, ChatBubbleOutline, Close, Search, Send} from '@mui/icons-material';
+import {useChatRooms, useCreateDirectChat, useCreateGroupChat} from '../hooks';
+import {useChat} from '../context/ChatContext';
+import {useAuth} from '../context/AuthContext';
+import type {ChatRoom, UserProfile} from '../types/chat';
+import {ChatRoomType} from '../types/chat';
 import {useLeaveChatRoom, useSearchUsers, useUserProfile} from "../hooks/useChat.ts";
 
 export function ChatPage() {
@@ -116,11 +138,15 @@ export function ChatPage() {
     if (!show) return <></>;
     return (
       <>
-        {senderProfile?.avatarUrl ? (
-          <img src={senderProfile.avatarUrl} alt={username} />
-        ) : (
-          getAvatarInitial(username)
-        )}
+          {senderProfile?.avatarUrl ? (
+              <img
+                  src={senderProfile.avatarUrl}
+                  alt={username}
+                  style={{width: 32, height: 32, objectFit: 'cover', borderRadius: 8}}
+              />
+          ) : (
+              getAvatarInitial(username)
+          )}
       </>
     );
   }
@@ -130,104 +156,153 @@ export function ChatPage() {
   );
 
   return (
-    <div className="modern-chat">
-      <div className="modern-chat__sidebar">
-        <div className="modern-chat__sidebar-header">
-          <h1>Messages</h1>
-          <button 
-            className="modern-chat__compose-btn"
+      <Box sx={{display: 'flex', height: 'calc(100vh - 64px)'}}>
+          {/* Sidebar */}
+          <Paper
+              sx={{
+                  width: 320,
+                  borderRight: 1,
+                  borderColor: 'divider',
+                  display: 'flex',
+                  flexDirection: 'column'
+              }}
+          >
+              <Box sx={{
+                  p: 2,
+                  borderBottom: 1,
+                  borderColor: 'divider',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+              }}>
+                  <Typography variant="h5">Messages</Typography>
+                  <IconButton
             onClick={() => setShowNewChatModal(true)}
+            color="primary"
             title="New message"
           >
-              <span className="modern-chat__icon" aria-hidden>+</span>
-          </button>
-        </div>
+                      <Add/>
+                  </IconButton>
+              </Box>
 
-        <div className="modern-chat__search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="M21 21l-4.35-4.35"/>
-          </svg>
-          <input
-            type="text"
+              <Box sx={{p: 2, borderBottom: 1, borderColor: 'divider'}}>
+                  <TextField
+                      fullWidth
+                      size="small"
             placeholder="Search conversations..."
-            className="modern-chat__search-input"
+                      InputProps={{
+                          startAdornment: (
+                              <InputAdornment position="start">
+                                  <Search fontSize="small"/>
+                              </InputAdornment>
+                          ),
+                      }}
           />
-        </div>
+              </Box>
 
-        <div className="modern-chat__room-list">
+              <Box sx={{flexGrow: 1, overflow: 'auto'}}>
           {isLoading ? (
-            <div className="modern-chat__loading">Loading conversations...</div>
+              <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
+                  <CircularProgress/>
+              </Box>
           ) : sortedRooms.length === 0 ? (
-            <div className="modern-chat__empty">
-              <div className="modern-chat__empty-icon">💬</div>
-              <p>No conversations yet</p>
-              <button 
-                className="modern-chat__start-btn"
+              <Box sx={{textAlign: 'center', py: 6, px: 2}}>
+                  <ChatBubbleOutline sx={{fontSize: 48, color: 'text.disabled', mb: 2}}/>
+                  <Typography color="text.secondary" gutterBottom>No conversations yet</Typography>
+                  <Button
+                      variant="contained"
                 onClick={() => setShowNewChatModal(true)}
+                      sx={{mt: 2}}
               >
                 Start a chat
-              </button>
-            </div>
+                  </Button>
+              </Box>
           ) : (
-            sortedRooms.map((room) => (
-              <div
-                key={room.id}
-                className={`modern-chat__room-item ${activeChatRoom?.id === room.id ? 'active' : ''}`}
-                onClick={() => handleSelectRoom(room)}
-              >
-                <div className="modern-chat__room-avatar">
-                  {getAvatarInitial(getRoomDisplayName(room))}
-                </div>
-                <div className="modern-chat__room-content">
-                  <div className="modern-chat__room-header">
-                    <span className="modern-chat__room-name">{getRoomDisplayName(room)}</span>
-                    <span className="modern-chat__room-time">{formatLastActivity(room.lastActivityAt)}</span>
-                  </div>
-                  <div className="modern-chat__room-preview">
-                    {room.type === ChatRoomType.GAME && <span className="modern-chat__room-tag game">🎮 Game</span>}
-                    {room.type === ChatRoomType.GROUP && <span className="modern-chat__room-tag group">👥 Group</span>}
-                    <span>{room.participantIds.length} participant{room.participantIds.length !== 1 ? 's' : ''}</span>
-                  </div>
-                </div>
-                <button
-                  className="modern-chat__room-delete"
-                  onClick={(e) => handleDeleteRoom(e, room)}
-                  title="Remove chat"
-                  aria-label="Remove chat"
-                >
-                  ✕
-                </button>
-              </div>
-            ))
+              <List sx={{p: 0}}>
+                  {sortedRooms.map((room) => (
+                      <ListItemButton
+                          key={room.id}
+                          selected={activeChatRoom?.id === room.id}
+                          onClick={() => handleSelectRoom(room)}
+                          sx={{
+                              borderBottom: 1,
+                              borderColor: 'divider',
+                              '&:hover .delete-btn': {
+                                  opacity: 1
+                              }
+                          }}
+                      >
+                          <ListItemAvatar>
+                              <Avatar>{getAvatarInitial(getRoomDisplayName(room))}</Avatar>
+                          </ListItemAvatar>
+                          <ListItemText
+                              primary={
+                                  <Box sx={{display: 'flex', justifyContent: 'space-between', mb: 0.5}}>
+                                      <Typography variant="subtitle2">{getRoomDisplayName(room)}</Typography>
+                                      <Typography variant="caption" color="text.secondary">
+                                          {formatLastActivity(room.lastActivityAt)}
+                                      </Typography>
+                                  </Box>
+                              }
+                              secondary={
+                                  <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
+                                      {room.type === ChatRoomType.GAME && <Chip label="🎮 Game" size="small"/>}
+                                      {room.type === ChatRoomType.GROUP && <Chip label="👥 Group" size="small"/>}
+                                      <Typography variant="caption">
+                                          {room.participantIds.length} participant{room.participantIds.length !== 1 ? 's' : ''}
+                                      </Typography>
+                                  </Box>
+                              }
+                          />
+                          <IconButton
+                              size="small"
+                              onClick={(e) => handleDeleteRoom(e, room)}
+                              sx={{
+                                  opacity: 0,
+                                  transition: 'opacity 0.2s',
+                                  '.MuiListItemButton-root:hover &': {
+                                      opacity: 1
+                                  }
+                              }}
+                          >
+                              <Close fontSize="small"/>
+                          </IconButton>
+                      </ListItemButton>
+                  ))}
+              </List>
           )}
-        </div>
-      </div>
+              </Box>
+          </Paper>
 
-      <div className="modern-chat__main">
+          {/* Main Chat Area */}
+          <Box sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
         {activeChatRoom ? (
           <>
-            <div className="modern-chat__header">
-              <div className="modern-chat__header-avatar">
-                {getAvatarInitial(getRoomDisplayName(activeChatRoom))}
-              </div>
-              <div className="modern-chat__header-info">
-                <h2>{getRoomDisplayName(activeChatRoom)}</h2>
-                <span className="modern-chat__header-status">
-                  {activeChatRoom.participantIds.length} participant{activeChatRoom.participantIds.length !== 1 ? 's' : ''}
-                </span>
-              </div>
-            </div>
+              <Paper sx={{p: 2, borderBottom: 1, borderColor: 'divider'}}>
+                  <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
+                      <Avatar>{getAvatarInitial(getRoomDisplayName(activeChatRoom))}</Avatar>
+                      <Box>
+                          <Typography variant="h6">{getRoomDisplayName(activeChatRoom)}</Typography>
+                          <Typography variant="caption" color="text.secondary">
+                              {activeChatRoom.participantIds.length} participant{activeChatRoom.participantIds.length !== 1 ? 's' : ''}
+                          </Typography>
+                      </Box>
+                  </Box>
+              </Paper>
 
-            <div className="modern-chat__messages">
+              <Box sx={{flexGrow: 1, overflow: 'auto', p: 2, bgcolor: 'background.default'}}>
               {isLoadingMessages ? (
-                <div className="modern-chat__messages-loading">Loading messages...</div>
+                  <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
+                      <CircularProgress/>
+                  </Box>
               ) : messages.length === 0 ? (
-                <div className="modern-chat__messages-empty">
-                  <div className="modern-chat__messages-empty-icon">👋</div>
-                  <p>No messages yet</p>
-                  <span>Send a message to start the conversation!</span>
-                </div>
+                  <Box sx={{textAlign: 'center', py: 8}}>
+                      <Typography variant="h4" gutterBottom>👋</Typography>
+                      <Typography color="text.secondary" gutterBottom>No messages yet</Typography>
+                      <Typography variant="caption" color="text.disabled">
+                          Send a message to start the conversation!
+                      </Typography>
+                  </Box>
               ) : (
                 <>
                   {(() => {
@@ -250,179 +325,196 @@ export function ChatPage() {
                       }
 
                       return (
-                        <div
+                          <Box
                           key={message.id}
-                          className={`modern-chat__message ${isOwn ? 'own' : ''}`}
+                          sx={{
+                              display: 'flex',
+                              justifyContent: isOwn ? 'flex-end' : 'flex-start',
+                              mb: 1,
+                              gap: 1
+                          }}
                         >
                           {!isOwn && (
-                            <div className={`modern-chat__message-avatar ${!isLastOfGroup ? 'hidden' : ''}`}>
+                              <Avatar sx={{visibility: isLastOfGroup ? 'visible' : 'hidden', width: 32, height: 32}}>
                               {isLastOfGroup && (
                                 <SenderAvatar userId={message.senderId} username={message.senderUsername} show={isLastOfGroup} />
                               )}
-                            </div>
+                              </Avatar>
                           )}
-                          <div className="modern-chat__message-wrapper">
-                            <div className="modern-chat__message-bubble">
-                              <p>{message.content}</p>
-                            </div>
-                            {isLastOfGroup ? (
-                              <div className="modern-chat__message-meta">
-                                <span className="modern-chat__message-sender">{message.senderUsername}</span>
-                                <span className="modern-chat__message-time">{formatTime(message.sentAt)}</span>
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
+                              <Box sx={{maxWidth: '60%'}}>
+                                  <Paper
+                                      sx={{
+                                          p: 1.5,
+                                          bgcolor: isOwn ? 'primary.main' : 'background.paper',
+                                          color: isOwn ? 'primary.contrastText' : 'text.primary',
+                                          borderRadius: 2
+                                      }}
+                                  >
+                                      <Typography variant="body2">{message.content}</Typography>
+                                  </Paper>
+                                  {isLastOfGroup && (
+                                      <Typography variant="caption" color="text.disabled"
+                                                  sx={{display: 'block', mt: 0.5, px: 1}}>
+                                          {message.senderUsername} • {formatTime(message.sentAt)}
+                                      </Typography>
+                                  )}
+                              </Box>
+                          </Box>
                       );
                     });
                   })()}
                   <div ref={messagesEndRef} />
                 </>
               )}
-            </div>
+              </Box>
 
-            <form className="modern-chat__input-area" onSubmit={handleSendMessage}>
-              <input
-                type="text"
+              <Paper
+                  component="form"
+                  onSubmit={handleSendMessage}
+                  sx={{p: 2, borderTop: 1, borderColor: 'divider'}}
+              >
+                  <TextField
+                      fullWidth
                 value={messageInput}
                 onChange={(e) => setMessageInput(e.target.value)}
                 placeholder="Type your message here..."
-                className="modern-chat__input"
-              />
-              <button
-                type="submit"
-                className="modern-chat__send-btn"
-                disabled={!messageInput.trim()}
-                aria-label="Send message"
-              >
-                <span className="modern-chat__icon modern-chat__icon--large" aria-hidden>➤</span>
-              </button>
-            </form>
+                      InputProps={{
+                          endAdornment: (
+                              <InputAdornment position="end">
+                                  <IconButton
+                                      type="submit"
+                                      disabled={!messageInput.trim()}
+                                      color="primary"
+                                  >
+                                      <Send/>
+                                  </IconButton>
+                              </InputAdornment>
+                          ),
+                      }}
+                  />
+              </Paper>
           </>
         ) : (
-          <div className="modern-chat__no-selection">
-            <div className="modern-chat__no-selection-icon">💬</div>
-            <h2>Welcome to Messages</h2>
-            <p>Select a conversation or start a new chat</p>
-            <button 
-              className="modern-chat__cta-btn"
+            <Box sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '100%'
+            }}>
+                <ChatBubbleOutline sx={{fontSize: 64, color: 'text.disabled', mb: 2}}/>
+                <Typography variant="h5" gutterBottom>Welcome to Messages</Typography>
+                <Typography color="text.secondary" gutterBottom>
+                    Select a conversation or start a new chat
+                </Typography>
+                <Button
+                    variant="contained"
               onClick={() => setShowNewChatModal(true)}
+                    sx={{mt: 2}}
             >
               Start a new conversation
-            </button>
-          </div>
+                </Button>
+            </Box>
         )}
-      </div>
+          </Box>
 
-      {showNewChatModal && (
-        <div className="modern-chat__modal-overlay" onClick={() => setShowNewChatModal(false)}>
-          <div className="modern-chat__modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modern-chat__modal-header">
-              <h2>New Conversation</h2>
-              <button
-                className="modern-chat__modal-close"
-                onClick={() => setShowNewChatModal(false)}
-                aria-label="Close dialog"
+          <Dialog
+              open={showNewChatModal}
+              onClose={() => setShowNewChatModal(false)}
+              maxWidth="sm"
+              fullWidth
+          >
+              <DialogTitle sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                  New Conversation
+                  <IconButton onClick={() => setShowNewChatModal(false)}>
+                      <Close/>
+                  </IconButton>
+              </DialogTitle>
+
+              <Tabs
+                  value={newChatType}
+                  onChange={(_, value) => setNewChatType(value)}
+                  sx={{borderBottom: 1, borderColor: 'divider', px: 3}}
               >
-                <span className="modern-chat__icon" aria-hidden>✕</span>
-              </button>
-            </div>
+                  <Tab label="Direct Message" value="direct"/>
+                  <Tab label="Group Chat" value="group"/>
+              </Tabs>
 
-            <div className="modern-chat__modal-tabs">
-              <button
-                className={`modern-chat__modal-tab ${newChatType === 'direct' ? 'active' : ''}`}
-                onClick={() => setNewChatType('direct')}
-              >
-                Direct Message
-              </button>
-              <button
-                className={`modern-chat__modal-tab ${newChatType === 'group' ? 'active' : ''}`}
-                onClick={() => setNewChatType('group')}
-              >
-                Group Chat
-              </button>
-            </div>
+              <DialogContent>
+                  {newChatType === 'direct' ? (
+                      <Stack spacing={2}>
+                          <TextField
+                              fullWidth
+                              placeholder="Search by username..."
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              autoFocus
+                              InputProps={{
+                                  startAdornment: (
+                                      <InputAdornment position="start">
+                                          <Search/>
+                                      </InputAdornment>
+                                  ),
+                              }}
+                          />
 
-            <div className="modern-chat__modal-content">
-              {newChatType === 'direct' ? (
-                <div className="modern-chat__user-search">
-                  <div className="modern-chat__search">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8"/>
-                      <path d="M21 21l-4.35-4.35"/>
-                    </svg>
-                    <input
-                      type="text"
-                      placeholder="Search by username..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="modern-chat__search-input"
-                      autoFocus
-                    />
-                  </div>
-
-                  <div className="modern-chat__user-list">
-                    {isSearching ? (
-                      <div className="modern-chat__user-loading">Searching...</div>
-                    ) : searchQuery.length < 2 ? (
-                      <div className="modern-chat__user-hint">
-                        Type at least 2 characters to search
-                      </div>
-                    ) : searchResults?.length === 0 ? (
-                      <div className="modern-chat__user-empty">No users found</div>
-                    ) : (
-                      searchResults?.map((searchedUser: UserProfile) => (
-                        <div
-                          key={searchedUser.id}
-                          className="modern-chat__user-item"
-                          onClick={() => handleCreateDirectChat(searchedUser)}
-                        >
-                          <div className="modern-chat__user-avatar">
-                            {searchedUser.avatarUrl ? (
-                              <img src={searchedUser.avatarUrl} alt={searchedUser.username} />
-                            ) : (
-                              getAvatarInitial(searchedUser.displayName || searchedUser.username)
-                            )}
-                          </div>
-                          <div className="modern-chat__user-info">
-                            <span className="modern-chat__user-name">
-                              {searchedUser.displayName || searchedUser.username}
-                            </span>
-                            <span className="modern-chat__user-username">
-                              @{searchedUser.username}
-                            </span>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="modern-chat__group-form">
-                  <label className="modern-chat__form-label">
-                    Group Name
-                    <input
-                      type="text"
-                      value={newChatName}
-                      onChange={(e) => setNewChatName(e.target.value)}
-                      placeholder="Enter group name..."
-                      className="modern-chat__form-input"
-                    />
-                  </label>
-                  <button
-                    className="modern-chat__create-btn"
-                    onClick={handleCreateGroupChat}
-                    disabled={!newChatName.trim()}
-                  >
-                    Create Group
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+                          <Box>
+                              {isSearching ? (
+                                  <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
+                                      <CircularProgress size={24}/>
+                                  </Box>
+                              ) : searchQuery.length < 2 ? (
+                                  <Typography color="text.secondary" sx={{py: 2, textAlign: 'center'}}>
+                                      Type at least 2 characters to search
+                                  </Typography>
+                              ) : searchResults?.length === 0 ? (
+                                  <Typography color="text.secondary" sx={{py: 2, textAlign: 'center'}}>
+                                      No users found
+                                  </Typography>
+                              ) : (
+                                  <List>
+                                      {searchResults?.map((searchedUser: UserProfile) => (
+                                          <ListItemButton
+                                              key={searchedUser.id}
+                                              onClick={() => handleCreateDirectChat(searchedUser)}
+                                          >
+                                              <ListItemAvatar>
+                                                  <Avatar src={searchedUser.avatarUrl}>
+                                                      {getAvatarInitial(searchedUser.displayName || searchedUser.username)}
+                                                  </Avatar>
+                                              </ListItemAvatar>
+                                              <ListItemText
+                                                  primary={searchedUser.displayName || searchedUser.username}
+                                                  secondary={`@${searchedUser.username}`}
+                                              />
+                                          </ListItemButton>
+                                      ))}
+                                  </List>
+                              )}
+                          </Box>
+                      </Stack>
+                  ) : (
+                      <Stack spacing={2} sx={{pt: 2}}>
+                          <TextField
+                              fullWidth
+                              label="Group Name"
+                              value={newChatName}
+                              onChange={(e) => setNewChatName(e.target.value)}
+                              placeholder="Enter group name..."
+                          />
+                          <Button
+                              variant="contained"
+                              onClick={handleCreateGroupChat}
+                              disabled={!newChatName.trim()}
+                              fullWidth
+                          >
+                              Create Group
+                          </Button>
+                      </Stack>
+                  )}
+              </DialogContent>
+          </Dialog>
+      </Box>
   );
 }
 

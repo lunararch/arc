@@ -1,220 +1,158 @@
 package be.kdg.ip3.arc.friendList.application;
 
 import be.kdg.ip3.arc.friendList.domain.Friendship;
-import be.kdg.ip3.arc.friendList.domain.FriendshipId;
 import be.kdg.ip3.arc.friendList.domain.FriendshipRepository;
-import be.kdg.ip3.arc.friendList.domain.FriendshipStatus;
-import be.kdg.ip3.arc.friendList.exceptions.FriendRequestAlreadyExistsException;
 import be.kdg.ip3.arc.friendList.exceptions.FriendshipNotFoundException;
-import be.kdg.ip3.arc.friendList.exceptions.FriendshipUnauthorizedException;
-import be.kdg.ip3.arc.friendList.exceptions.InvalidFriendshipOperationException;
-import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.friendList.shared.FriendshipFacade;
+import be.kdg.ip3.arc.friendList.shared.FriendshipId;
 import be.kdg.ip3.arc.profile.domain.Profile;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @Transactional
-public class FriendshipService {
+public class FriendshipService implements FriendshipFacade {
 
     private final FriendshipRepository friendshipRepository;
-    private final ProfileService profileService;
+    private final ProfileFacade profileFacade;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, ProfileService profileService) {
+    public FriendshipService(FriendshipRepository friendshipRepository, ProfileFacade profileFacade) {
         this.friendshipRepository = friendshipRepository;
-        this.profileService = profileService;
+        this.profileFacade = profileFacade;
     }
 
-    public Friendship sendFriendRequest(String addresseeId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String requesterId = currentProfile.getId().id();
-
-        if (requesterId.equals(addresseeId)) {
-            throw new InvalidFriendshipOperationException("Cannot send friend request to yourself");
-        }
+    @Override
+    public Friendship sendFriendRequest(ProfileId addresseeId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId requesterId = currentProfile.getId();
 
         Optional<Friendship> existingFriendship = friendshipRepository.findFriendshipBetweenUsers(requesterId, addresseeId);
-        if (existingFriendship.isPresent()) {
-            Friendship friendship = existingFriendship.get();
-            if (friendship.isBlocked()) {
-                throw new InvalidFriendshipOperationException("Cannot send friend request to this user");
-            }
-            if (friendship.isAccepted()) {
-                throw new FriendRequestAlreadyExistsException("You are already friends with this user");
-            }
-            if (friendship.isPending()) {
-                throw new FriendRequestAlreadyExistsException("A friend request already exists between you and this user");
-            }
-        }
+        existingFriendship.ifPresent(Friendship::validateCanSendNewRequest);
 
-        Friendship friendship = Friendship.createRequest(FriendshipId.generate(), requesterId, addresseeId);
+        Friendship friendship = Friendship.createRequest(requesterId, addresseeId);
         return friendshipRepository.save(friendship);
     }
 
-    public Friendship acceptFriendRequest(String friendshipId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    @Override
+    public Friendship acceptFriendRequest(FriendshipId friendshipId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
         Friendship friendship = friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new FriendshipNotFoundException("Friend request not found"));
 
-        if (!friendship.getAddresseeId().equals(currentUserId)) {
-            throw new FriendshipUnauthorizedException("You are not authorized to accept this friend request");
-        }
-
-        if (!friendship.isPending()) {
-            throw new InvalidFriendshipOperationException("This friend request is no longer pending");
-        }
-
-        friendship.accept();
+        friendship.accept(currentUserId);
         return friendshipRepository.save(friendship);
     }
 
-    public Friendship declineFriendRequest(String friendshipId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    @Override
+    public Friendship declineFriendRequest(FriendshipId friendshipId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
         Friendship friendship = friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new FriendshipNotFoundException("Friend request not found"));
 
-        if (!friendship.getAddresseeId().equals(currentUserId)) {
-            throw new FriendshipUnauthorizedException("You are not authorized to decline this friend request");
-        }
-
-        if (!friendship.isPending()) {
-            throw new InvalidFriendshipOperationException("This friend request is no longer pending");
-        }
-
-        friendship.decline();
+        friendship.decline(currentUserId);
         return friendshipRepository.save(friendship);
     }
 
-    public void cancelFriendRequest(String friendshipId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    public void cancelFriendRequest(FriendshipId friendshipId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
         Friendship friendship = friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new FriendshipNotFoundException("Friend request not found"));
 
-        if (!friendship.getRequesterId().equals(currentUserId)) {
-            throw new FriendshipUnauthorizedException("You are not authorized to cancel this friend request");
-        }
-
-        if (!friendship.isPending()) {
-            throw new InvalidFriendshipOperationException("This friend request is no longer pending");
-        }
-
+        friendship.validateCanCancel(currentUserId);
         friendshipRepository.delete(friendship);
     }
 
-    public void removeFriend(String friendshipId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    @Override
+    public void removeFriend(FriendshipId friendshipId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
         Friendship friendship = friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new FriendshipNotFoundException("Friendship not found"));
 
-        if (!friendship.involvesUser(currentUserId)) {
-            throw new FriendshipUnauthorizedException("You are not authorized to remove this friendship");
-        }
-
-        if (!friendship.isAccepted()) {
-            throw new InvalidFriendshipOperationException("This is not an active friendship");
-        }
-
+        friendship.validateCanRemove(currentUserId);
         friendshipRepository.delete(friendship);
     }
 
-    public Friendship blockUser(String userIdToBlock) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
-
-        if (currentUserId.equals(userIdToBlock)) {
-            throw new InvalidFriendshipOperationException("Cannot block yourself");
-        }
+    public Friendship blockUser(ProfileId userIdToBlock) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
         Optional<Friendship> existingFriendship = friendshipRepository.findFriendshipBetweenUsers(currentUserId, userIdToBlock);
 
         Friendship friendship;
         if (existingFriendship.isPresent()) {
             friendship = existingFriendship.get();
-            if (friendship.isBlocked()) {
-                throw new InvalidFriendshipOperationException("User is already blocked");
-            }
             friendship.block();
         } else {
-            friendship = new Friendship(
-                    FriendshipId.generate(),
-                    currentUserId,
-                    userIdToBlock,
-                    FriendshipStatus.BLOCKED,
-                    LocalDateTime.now(),
-                    LocalDateTime.now()
-            );
+            friendship = Friendship.createBlock(FriendshipId.generate(), currentUserId, userIdToBlock);
         }
 
         return friendshipRepository.save(friendship);
     }
 
-    public void unblockUser(String friendshipId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    public void unblockUser(FriendshipId friendshipId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
         Friendship friendship = friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new FriendshipNotFoundException("Block record not found"));
 
-        if (!friendship.getRequesterId().equals(currentUserId)) {
-            throw new FriendshipUnauthorizedException("You are not authorized to unblock this user");
-        }
-
-        if (!friendship.isBlocked()) {
-            throw new InvalidFriendshipOperationException("This user is not blocked");
-        }
-
+        friendship.validateCanUnblock(currentUserId);
         friendshipRepository.delete(friendship);
     }
 
-    public List<Friendship> getFriends() {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    @Override
+    public List<Friendship> getCurrentUserFriends() {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
         return friendshipRepository.findAcceptedFriendshipsByUserId(currentUserId);
     }
 
-    public List<Friendship> getPendingFriendRequests() {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    @Override
+    public List<Friendship> getPendingReceivedRequests() {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
         return friendshipRepository.findPendingRequestsForUser(currentUserId);
     }
 
-    public List<Friendship> getSentFriendRequests() {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+    @Override
+    public List<Friendship> getPendingSentRequests() {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
         return friendshipRepository.findSentPendingRequestsByUser(currentUserId);
     }
 
-    public Optional<Friendship> getFriendshipWithUser(String userId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
-        return friendshipRepository.findFriendshipBetweenUsers(currentUserId, userId);
+    public Friendship getFriendshipWithUser(ProfileId userId) {
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
+        return friendshipRepository.findFriendshipBetweenUsers(currentUserId, userId).orElseThrow(() -> new FriendshipNotFoundException("Friendship not found"));
     }
 
-    public Friendship getFriendshipById(String friendshipId) {
+    public Friendship getFriendshipById(FriendshipId friendshipId) {
         return friendshipRepository.findById(friendshipId)
                 .orElseThrow(() -> new FriendshipNotFoundException("Friendship not found"));
     }
 
-    public boolean areFriends(String userId1, String userId2) {
+    public boolean areFriends(ProfileId userId1, ProfileId userId2) {
         return friendshipRepository.findFriendshipBetweenUsers(userId1, userId2)
                 .map(Friendship::isAccepted)
                 .orElse(false);
     }
 
     public Friendship sendFriendRequestByUsername(String username) {
-        Profile addresseeProfile = profileService.getProfileByUsername(username);
-        return sendFriendRequest(addresseeProfile.getId().id());
+        Profile addresseeProfile = profileFacade.getProfileByUsername(username);
+        return sendFriendRequest(addresseeProfile.getId());
     }
 }

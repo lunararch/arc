@@ -1,10 +1,6 @@
 package be.kdg.ip3.arc.messaging;
 
-import org.springframework.amqp.core.BindingBuilder;
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.TopicExchange;
-import org.springframework.amqp.core.FanoutExchange;
+import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -30,11 +26,20 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_BLOKUS_MOVE_MADE = "game.blokus.move_made";
     public static final String ROUTING_KEY_BLOKUS_GAME_ENDED = "game.blokus.game_ended";
     public static final String ROUTING_KEY_BLOKUS_GAME_STARTED = "game.blokus.game_started";
+    public static final String ROUTING_KEY_BLOKUS_ACHIEVEMENT_ACQUIRED = "game.blokus.achievement_acquired";
 
     public static final String ROUTING_KEY_GO_MOVE_MADE = "game.go.move_made";
     public static final String ROUTING_KEY_GO_GAME_ENDED = "game.go.game_ended";
     public static final String ROUTING_KEY_GO_GAME_STARTED = "game.go.game_started";
     public static final String ROUTING_KEY_GO_PASS_MADE = "game.go.pass_made";
+    public static final String ROUTING_KEY_GO_ACHIEVEMENT_ACQUIRED = "game.go.achievement_acquired";
+
+    public static final String ROUTING_KEY_ACHIEVEMENT_ACQUIRED = "achievement.acquired";
+    
+    // Game Registration
+    public static final String ROUTING_KEY_GAME_REGISTERED = "game.registered";
+    public static final String ROUTING_KEY_BLOKUS_REGISTRATION_CONFIRMED = "game.blokus.registration_confirmed";
+    public static final String ROUTING_KEY_GO_REGISTRATION_CONFIRMED = "game.go.registration_confirmed";
 
     //QUEUE NAMES
     public static final String PLATFORM_GAME_EVENTS_QUEUE = "platform.game_events.queue";
@@ -43,7 +48,9 @@ public class RabbitMQTopology {
     public static final String PLATFORM_GAME_STARTED_QUEUE = "platform.game_started.queue";
     public static final String PLATFORM_PLAYER_JOINED_QUEUE = "platform.player_joined.queue";
     public static final String PLATFORM_STATISTICS_QUEUE = "platform.statistics.queue";
+    public static final String PLATFORM_ACHIEVEMENT_QUEUE = "platform.achievements.queue";
     public static final String ANALYTICS_ALL_EVENTS_QUEUE = "analytics.all_events.queue";
+    public static final String PLATFORM_GAME_REGISTRATION_QUEUE = "platform.game_registration.queue";
 
     //EXCHANGES
     @Bean
@@ -90,6 +97,11 @@ public class RabbitMQTopology {
     @Bean
     public Queue analyticsAllEventsQueue() {
         return new Queue(ANALYTICS_ALL_EVENTS_QUEUE, true);
+    }
+
+    @Bean
+    public Queue platformAchievementQueue() {
+        return new Queue(PLATFORM_ACHIEVEMENT_QUEUE, true);
     }
 
     //BINDINGS - Tic-Tac-Toe Events to Platform
@@ -246,5 +258,44 @@ public class RabbitMQTopology {
         return BindingBuilder
                 .bind(analyticsAllEventsQueue())
                 .to(analyticsEventsExchange());
+    }
+
+    //BINDING - Achievement Events to Platform
+    @Bean
+    public Binding bindAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_ACHIEVEMENT_ACQUIRED);
+    }
+
+    @Bean
+    public Binding bindBlokusAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_BLOKUS_ACHIEVEMENT_ACQUIRED);
+    }
+
+    @Bean
+    public Binding bindGoAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_GO_ACHIEVEMENT_ACQUIRED);
+    }
+
+    // Game Registration Queue and Binding
+    @Bean
+    public Queue platformGameRegistrationQueue() {
+        return new Queue(PLATFORM_GAME_REGISTRATION_QUEUE, true);
+    }
+
+    @Bean
+    public Binding bindGameRegisteredToPlatform() {
+        return BindingBuilder
+                .bind(platformGameRegistrationQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_GAME_REGISTERED);
     }
 }

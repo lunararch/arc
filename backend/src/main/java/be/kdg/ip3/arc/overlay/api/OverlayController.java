@@ -1,5 +1,7 @@
 package be.kdg.ip3.arc.overlay.api;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.overlay.api.dto.*;
 import be.kdg.ip3.arc.overlay.application.OverlayClockService;
 import be.kdg.ip3.arc.overlay.application.OverlayGameInfoService;
@@ -8,6 +10,7 @@ import be.kdg.ip3.arc.overlay.application.OverlaySessionService;
 import be.kdg.ip3.arc.overlay.domain.clock.OverlayClock;
 import be.kdg.ip3.arc.overlay.domain.gameinfo.OverlayGameInfo;
 import be.kdg.ip3.arc.overlay.domain.overlay.OverlaySession;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +42,7 @@ public class OverlayController {
 
     @PostMapping("/session")
     public ResponseEntity<OverlaySessionDTO> getOrCreateSession(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.info("Getting or creating overlay session for user {}", userId);
 
         OverlaySession session = sessionService.getOrCreateSession(userId);
@@ -48,7 +51,7 @@ public class OverlayController {
 
     @GetMapping("/session")
     public ResponseEntity<OverlaySessionDTO> getSession(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Getting overlay session for user {}", userId);
 
         OverlaySession session = sessionService.getSession(userId);
@@ -57,7 +60,7 @@ public class OverlayController {
 
     @PutMapping("/open")
     public ResponseEntity<OverlaySessionDTO> openOverlay(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.info("Opening overlay for user {}", userId);
 
         OverlaySession session = sessionService.openOverlay(userId);
@@ -66,7 +69,7 @@ public class OverlayController {
 
     @PutMapping("/close")
     public ResponseEntity<OverlaySessionDTO> closeOverlay(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.info("Closing overlay for user {}", userId);
 
         OverlaySession session = sessionService.closeOverlay(userId);
@@ -75,7 +78,7 @@ public class OverlayController {
 
     @DeleteMapping("/session")
     public ResponseEntity<Void> terminateSession(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.info("Terminating overlay session for user {}", userId);
 
         sessionService.terminateSession(userId);
@@ -84,9 +87,8 @@ public class OverlayController {
 
     @GetMapping("/state")
     public ResponseEntity<OverlayStateDTO> getOverlayState(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Getting complete overlay state for user {}", userId);
-
         OverlayQueryService.OverlayState state = queryService.getOverlayState(userId);
         return ResponseEntity.ok(OverlayStateDTO.from(state));
     }
@@ -96,7 +98,7 @@ public class OverlayController {
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) String timezone) {
 
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Getting clock for user {}", userId);
 
         OverlayClock clock;
@@ -119,7 +121,7 @@ public class OverlayController {
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody SetTimezoneRequest request) {
 
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.info("Setting timezone {} for user {}", request.timezone(), userId);
 
         OverlaySession session = sessionService.setUserTimezone(userId, request.timezone());
@@ -131,17 +133,18 @@ public class OverlayController {
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody SetGameContextRequest request) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("Setting game context for user {}: gameId={}, lobbyId={}",
-                userId, request.gameId(), request.lobbyId());
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
+        GameId gameId = GameId.of(request.gameId());
+        LobbyId lobbyId = LobbyId.of(request.lobbyId());
 
-        OverlaySession session = sessionService.setGameContext(userId, request.gameId(), request.lobbyId());
+
+        OverlaySession session = sessionService.setGameContext(userId, gameId, lobbyId);
         return ResponseEntity.ok(OverlaySessionDTO.from(session));
     }
 
     @DeleteMapping("/game-context")
     public ResponseEntity<OverlaySessionDTO> clearGameContext(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.info("Clearing game context for user {}", userId);
 
         OverlaySession session = sessionService.clearGameContext(userId);
@@ -150,7 +153,7 @@ public class OverlayController {
 
     @GetMapping("/game-info")
     public ResponseEntity<OverlayGameInfoDTO> getGameInfo(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Getting game info for user {}", userId);
 
         OverlayGameInfo gameInfo = gameInfoService.getGameInfo(userId);
@@ -159,7 +162,7 @@ public class OverlayController {
 
     @PutMapping("/windows/chat/toggle")
     public ResponseEntity<OverlaySessionDTO> toggleChatWindow(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Toggling chat window for user {}", userId);
 
         OverlaySession session = sessionService.toggleChatWindow(userId);
@@ -168,7 +171,7 @@ public class OverlayController {
 
     @PutMapping("/windows/friends/toggle")
     public ResponseEntity<OverlaySessionDTO> toggleFriendsWindow(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Toggling friends window for user {}", userId);
 
         OverlaySession session = sessionService.toggleFriendsWindow(userId);
@@ -177,7 +180,7 @@ public class OverlayController {
 
     @PutMapping("/windows/game-info/toggle")
     public ResponseEntity<OverlaySessionDTO> toggleGameInfoWindow(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         log.debug("Toggling game info window for user {}", userId);
 
         OverlaySession session = sessionService.toggleGameInfoWindow(userId);
@@ -186,7 +189,7 @@ public class OverlayController {
 
     @PostMapping("/activity")
     public ResponseEntity<Void> recordActivity(@AuthenticationPrincipal Jwt jwt) {
-        String userId = jwt.getClaimAsString("sub");
+        ProfileId userId = ProfileId.of(jwt.getClaimAsString("sub"));
         sessionService.recordActivity(userId);
         return ResponseEntity.ok().build();
     }

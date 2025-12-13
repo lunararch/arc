@@ -5,7 +5,7 @@ import {
     isGameToArcMessage,
     OVERLAY_PROTOCOL
 } from '../../types/overlay-protocol';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 export interface OverlayBridgeConfig {
   gameIframe: HTMLIFrameElement | null;
@@ -319,30 +319,21 @@ export function useOverlayBridge(
     }
   }, [options.iframeRef.current]);
 
-  const notifyOverlayVisibility = useCallback((isVisible: boolean) => {
+    const notifyOverlayVisibility = (isVisible: boolean) => {
     bridgeRef.current?.notifyOverlayVisibility(isVisible);
-  }, []);
+    };
 
-  const notifyAchievement = useCallback(
-    (id: string, name: string, desc: string, points: number) => {
-      bridgeRef.current?.notifyAchievement(id, name, desc, points);
-    },
-    []
-  );
+    const notifyAchievement = (id: string, name: string, desc: string, points: number) => {
+        bridgeRef.current?.notifyAchievement(id, name, desc, points);
+    };
 
-  const notifyChatMessage = useCallback(
-    (messageId: string, senderId: string, senderName: string, message: string) => {
-      bridgeRef.current?.notifyChatMessage(messageId, senderId, senderName, message);
-    },
-    []
-  );
+    const notifyChatMessage = (messageId: string, senderId: string, senderName: string, message: string) => {
+        bridgeRef.current?.notifyChatMessage(messageId, senderId, senderName, message);
+    };
 
-    const notifyFriendRequestResult = useCallback(
-        (success: boolean, username: string, error?: string) => {
-            bridgeRef.current?.notifyFriendRequestResult(success, username, error);
-        },
-        []
-    );
+    const notifyFriendRequestResult = (success: boolean, username: string, error?: string) => {
+        bridgeRef.current?.notifyFriendRequestResult(success, username, error);
+    };
 
   return {
     isConnected,

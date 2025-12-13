@@ -1,8 +1,10 @@
 package be.kdg.ip3.arc.chat.infrastructure.jpa;
 
 import be.kdg.ip3.arc.chat.domain.ChatMessage;
-import be.kdg.ip3.arc.chat.domain.ChatMessageId;
-import be.kdg.ip3.arc.chat.domain.ChatRoomId;
+import be.kdg.ip3.arc.chat.shared.ChatMessageId;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -60,12 +62,12 @@ public class JpaChatMessageEntity {
         return new JpaChatMessageEntity(
                 message.getId().id(),
                 message.getChatRoomId().id(),
-                message.getSenderId(),
+                message.getSenderId().id(),
                 message.getSenderUsername(),
                 message.getContent(),
-                message.getSentAt(),
+                message.getSentAt().dateTime(),
                 message.isEdited(),
-                message.getEditedAt()
+                message.getEditedAt() != null ? message.getEditedAt().dateTime() : null
         );
     }
 
@@ -73,12 +75,12 @@ public class JpaChatMessageEntity {
         return ChatMessage.reconstruct(
                 ChatMessageId.of(this.id),
                 ChatRoomId.of(this.chatRoomId),
-                this.senderId,
+                ProfileId.of(this.senderId),
                 this.senderUsername,
                 this.content,
-                this.sentAt,
+                ArcDateTime.of(this.sentAt),
                 this.edited,
-                this.editedAt
+                this.editedAt != null ? ArcDateTime.of(this.editedAt) : null
         );
     }
 }

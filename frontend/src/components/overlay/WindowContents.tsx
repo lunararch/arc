@@ -15,7 +15,6 @@ import type {ChatRoom} from '../../types/chat';
 import {ChatRoomType} from '../../types/chat';
 import {useLeaveChatRoom, useUserProfile} from "../../hooks/useChat.ts";
 import type {FriendRequest, FriendWithProfile} from '../../types/friends';
-import '../../styles/friends.css';
 
 export function ChatWindowContent() {
   const { activeChatRoom, setActiveChatRoom, gameChatRoom, isLoadingGameChat, unreadCounts } = useChat();
@@ -67,7 +66,11 @@ export function ChatWindowContent() {
             <div className="overlay-chat__header-info">
               <div className="overlay-chat__header-avatar">
                 {otherProfile?.avatarUrl ? (
-                  <img src={otherProfile.avatarUrl} alt={otherProfile.displayName || otherProfile.username} />
+                    <img
+                        src={otherProfile.avatarUrl}
+                        alt={otherProfile.displayName || otherProfile.username}
+                        style={{width: 40, height: 40, objectFit: 'cover', borderRadius: 8}}
+                    />
                 ) : (
                   <div className="overlay-chat__header-avatar-placeholder">
                     {activeChatRoom.name?.charAt(0)?.toUpperCase()}
@@ -182,7 +185,14 @@ export function FriendsWindowContent() {
 
     const renderAvatar = (avatarUrl: string | null, name: string) => {
         if (avatarUrl) {
-            return <img className="overlay-friend-avatar-img" src={avatarUrl} alt={name}/>;
+            return (
+                <img
+                    className="overlay-friend-avatar-img"
+                    src={avatarUrl}
+                    alt={name}
+                    style={{width: 36, height: 36, objectFit: 'cover', borderRadius: 8}}
+                />
+            );
         }
         return (
             <div className="overlay-friend-avatar">

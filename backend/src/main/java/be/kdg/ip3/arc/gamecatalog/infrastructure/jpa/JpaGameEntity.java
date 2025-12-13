@@ -1,21 +1,17 @@
 package be.kdg.ip3.arc.gamecatalog.infrastructure.jpa;
 
+import be.kdg.ip3.arc.gamecatalog.domain.AchievementDefinition;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
-import be.kdg.ip3.arc.gamecatalog.domain.GameId;
 import be.kdg.ip3.arc.gamecatalog.domain.GameStatus;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Id;
-import jakarta.persistence.Column;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.JoinColumn;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
+import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "games")
@@ -48,18 +44,17 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private LocalDateTime lastHeartbeat;
 
-    @ElementCollection
-    @CollectionTable(name = "game_achievements", joinColumns = @JoinColumn(name = "game_id"))
-    @Column(name = "achievement")
-    private List<String> achievements;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "game_achievement_definitions", joinColumns = @JoinColumn(name = "game_id"))
+    private List<JpaAchievementDefinition> achievementDefinitions = new ArrayList<>();
 
     public JpaGameEntity() {
-    }
+    } // for JPA
 
     public JpaGameEntity(String id, String name, String description, String version,
                          String iconUrl, String gameUrl, GameStatus status,
                          LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
-                         List<String> achievements) {
+                         List<JpaAchievementDefinition> achievementDefinitions) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -69,25 +64,33 @@ public class JpaGameEntity {
         this.status = status;
         this.registeredAt = registeredAt;
         this.lastHeartbeat = lastHeartbeat;
-        this.achievements = achievements;
+        this.achievementDefinitions = achievementDefinitions != null ? achievementDefinitions : new ArrayList<>();
     }
 
     public static JpaGameEntity toEntity(Game game) {
+        List<JpaAchievementDefinition> jpaAchievements = game.getAchievementDefinitions().stream()
+                .map(JpaAchievementDefinition::fromDomain)
+                .collect(Collectors.toList());
+        
         return new JpaGameEntity(
-                game.getGameId().value(),
+                game.getGameId().id(),
                 game.getName(),
                 game.getDescription(),
                 game.getVersion(),
                 game.getIconUrl(),
                 game.getGameUrl(),
                 game.getStatus(),
-                game.getRegisteredAt(),
-                game.getLastHeartbeat(),
-                game.getAchievements()
+                game.getRegisteredAt().dateTime(),
+                game.getLastHeartbeat().dateTime(),
+                jpaAchievements
         );
     }
 
     public static Game toDomain(JpaGameEntity entity) {
+        List<AchievementDefinition> achievements = entity.getAchievementDefinitions().stream()
+                .map(JpaAchievementDefinition::toDomain)
+                .collect(Collectors.toList());
+        
         return Game.reconstruct(
                 new GameId(entity.getId()),
                 entity.getName(),
@@ -96,9 +99,9 @@ public class JpaGameEntity {
                 entity.getIconUrl(),
                 entity.getGameUrl(),
                 entity.getStatus(),
-                entity.getRegisteredAt(),
-                entity.getLastHeartbeat(),
-                entity.getAchievements()
+                ArcDateTime.of(entity.getRegisteredAt()),
+                ArcDateTime.of(entity.getLastHeartbeat()),
+                achievements
         );
     }
 }

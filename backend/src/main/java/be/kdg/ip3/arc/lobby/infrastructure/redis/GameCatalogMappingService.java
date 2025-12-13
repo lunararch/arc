@@ -1,5 +1,6 @@
 package be.kdg.ip3.arc.lobby.infrastructure.redis;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -19,14 +20,14 @@ public class GameCatalogMappingService {
         this.redisTemplate = redisTemplate;
     }
 
-    public void storeCatalogMapping(String externalGameId, String catalogGameId) {
+    public void storeCatalogMapping(GameId externalGameId, GameId catalogGameId) {
         if (externalGameId == null || catalogGameId == null) {
             log.warn("Cannot store null mapping: externalGameId={}, catalogGameId={}", externalGameId, catalogGameId);
             return;
         }
         
         String key = KEY_PREFIX + externalGameId;
-        redisTemplate.opsForValue().set(key, catalogGameId, TTL_DAYS, TimeUnit.DAYS);
+        redisTemplate.opsForValue().set(key, catalogGameId.id(), TTL_DAYS, TimeUnit.DAYS);
         log.debug("Stored catalog mapping: {} -> {}", externalGameId, catalogGameId);
     }
 

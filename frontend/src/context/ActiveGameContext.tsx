@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import {createContext, type ReactNode, useContext, useState} from 'react';
 
 export interface ActiveGame {
   lobbyId: string;
@@ -25,15 +25,15 @@ interface ActiveGameProviderProps {
 export function ActiveGameProvider({ children }: ActiveGameProviderProps) {
   const [activeGame, setActiveGame] = useState<ActiveGame | null>(null);
 
-  const startGame = useCallback((game: ActiveGame) => {
+    const startGame = (game: ActiveGame) => {
     console.log('[ActiveGameContext] Starting game:', game.gameName);
     setActiveGame(game);
-  }, []);
+    };
 
-  const exitGame = useCallback(() => {
+    const exitGame = () => {
     console.log('[ActiveGameContext] Exiting game');
     setActiveGame(null);
-  }, []);
+    };
 
   return (
     <ActiveGameContext.Provider

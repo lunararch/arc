@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getBlokusMoveHistory } from '../../services/blokusProxy';
-import type { BlokusMoveDto } from '../../services/blokusProxy';
-import './BlokusMoveViewer.css';
+import {useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import type {BlokusMoveDto} from '../../services/blokusProxy';
+import {getBlokusMoveHistory} from '../../services/blokusProxy';
 
 interface BlokusMoveViewerProps {
   gameId: string;

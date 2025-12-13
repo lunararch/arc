@@ -1,8 +1,8 @@
-import { useOverlay } from '../../context/OverlayContext';
-import { OverlayWindow } from './OverlayWindow';
-import { ChatWindowContent, FriendsWindowContent, GameInfoWindowContent } from './WindowContents';
-import { AchievementsWindowContent } from './AchievementsWindowContent';
-import './overlay.css';
+import {useOverlay} from '../../context/OverlayContext';
+import {OverlayWindow} from './OverlayWindow';
+import {ChatWindowContent, FriendsWindowContent, GameInfoWindowContent} from './WindowContents';
+import {AchievementsWindowContent} from './AchievementsWindowContent';
+import {AchievementToast} from './AchievementToast';
 
 interface ToolbarButton {
   id: string;
@@ -20,6 +20,8 @@ export function Overlay() {
     windows,
     toggleWindow,
     windowOrder,
+    achievementNotifications,
+    removeAchievementNotification,
   } = useOverlay();
 
   const formatTime = (date: Date) => {
@@ -61,6 +63,17 @@ export function Overlay() {
 
   return (
     <div className={`overlay ${isOverlayVisible ? 'visible' : ''}`}>
+        {achievementNotifications.map((notification, index) => (
+            <div key={notification.id} style={{top: `${80 + index * 120}px`}}>
+                <AchievementToast
+                    achievementId={notification.achievementId}
+                    achievementName={notification.achievementName}
+                    description={notification.description}
+                    points={notification.points}
+                    onClose={() => removeAchievementNotification(notification.id)}
+                />
+            </div>
+        ))}
       <div className="overlay__top-bar">
         <div className="overlay__clock">
           <span className="overlay__clock-time">{formatTime(currentTime)}</span>
@@ -106,4 +119,4 @@ export function Overlay() {
       </OverlayWindow>
     </div>
   );
-};
+}

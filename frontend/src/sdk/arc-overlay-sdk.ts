@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 
 export interface OverlayMessage<T extends string = string, P = unknown> {
@@ -332,58 +332,49 @@ export function useArcOverlay(config: UseArcOverlayConfig): UseArcOverlayResult 
         };
     }, [config, config.gameId, config.gameName, config.version, isEmbedded]);
 
-    const openOverlay = useCallback((reason?: string) => {
+    const openOverlay = (reason?: string) => {
         sdkRef.current?.openOverlay(reason);
-    }, []);
+    };
 
-    const closeOverlay = useCallback((reason?: string) => {
+    const closeOverlay = (reason?: string) => {
         sdkRef.current?.closeOverlay(reason);
-    }, []);
+    };
 
-    const unlockAchievement = useCallback(
-        (achievementId: string, achievementName: string, description?: string, points?: number) => {
-            sdkRef.current?.unlockAchievement(achievementId, achievementName, description, points);
-        },
-        []
-    );
+    const unlockAchievement = (achievementId: string, achievementName: string, description?: string, points?: number) => {
+        sdkRef.current?.unlockAchievement(achievementId, achievementName, description, points);
+    };
 
-    const updateGameState = useCallback(
-        (
-            state: 'playing' | 'paused' | 'waiting' | 'ended',
-            options?: {
-                currentPlayer?: string;
-                turnNumber?: number;
-                metadata?: Record<string, unknown>;
-            }
-        ) => {
-            sdkRef.current?.updateGameState(state, options);
-        },
-        []
-    );
+    const updateGameState = (
+        state: 'playing' | 'paused' | 'waiting' | 'ended',
+        options?: {
+            currentPlayer?: string;
+            turnNumber?: number;
+            metadata?: Record<string, unknown>;
+        }
+    ) => {
+        sdkRef.current?.updateGameState(state, options);
+    };
 
-    const sendChatMessage = useCallback((message: string, recipientId?: string) => {
+    const sendChatMessage = (message: string, recipientId?: string) => {
         sdkRef.current?.sendChatMessage(message, recipientId);
-    }, []);
+    };
 
-    const sendFriendRequest = useCallback((username: string) => {
+    const sendFriendRequest = (username: string) => {
         sdkRef.current?.sendFriendRequest(username);
-    }, []);
+    };
 
-    const endGame = useCallback(
-        (options?: {
-            winnerId?: string;
-            loserId?: string;
-            isDraw?: boolean;
-            finalScores?: Record<string, number>;
-        }) => {
-            sdkRef.current?.endGame(options);
-        },
-        []
-    );
+    const endGame = (options?: {
+        winnerId?: string;
+        loserId?: string;
+        isDraw?: boolean;
+        finalScores?: Record<string, number>;
+    }) => {
+        sdkRef.current?.endGame(options);
+    };
 
-    const exitGame = useCallback((reason?: string) => {
+    const exitGame = (reason?: string) => {
         sdkRef.current?.exitGame(reason);
-    }, []);
+    };
 
     return {
         isConnected,

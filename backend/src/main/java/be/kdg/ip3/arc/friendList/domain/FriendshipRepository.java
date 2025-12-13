@@ -1,5 +1,7 @@
 package be.kdg.ip3.arc.friendList.domain;
 
+import be.kdg.ip3.arc.friendList.shared.FriendshipId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.jmolecules.ddd.annotation.Repository;
 
 import java.util.List;
@@ -9,21 +11,21 @@ import java.util.Optional;
 public interface FriendshipRepository {
     Friendship save(Friendship friendship);
 
-    Optional<Friendship> findById(String friendshipId);
+    Optional<Friendship> findById(FriendshipId friendshipId);
 
-    Optional<Friendship> findByRequesterIdAndAddresseeId(String requesterId, String addresseeId);
+    Optional<Friendship> findByRequesterIdAndAddresseeId(ProfileId requesterId, ProfileId addresseeId);
 
-    Optional<Friendship> findFriendshipBetweenUsers(String userId1, String userId2);
+    Optional<Friendship> findFriendshipBetweenUsers(ProfileId userId1, ProfileId userId2);
 
-    List<Friendship> findAllByUserId(String userId);
+    List<Friendship> findAllByUserId(ProfileId userId);
 
-    List<Friendship> findAcceptedFriendshipsByUserId(String userId);
+    List<Friendship> findAcceptedFriendshipsByUserId(ProfileId userId);
 
-    List<Friendship> findPendingRequestsForUser(String userId);
+    List<Friendship> findPendingRequestsForUser(ProfileId userId);
 
-    List<Friendship> findSentPendingRequestsByUser(String userId);
+    List<Friendship> findSentPendingRequestsByUser(ProfileId userId);
 
     void delete(Friendship friendship);
 
-    boolean existsFriendshipBetweenUsers(String userId1, String userId2);
+    boolean existsFriendshipBetweenUsers(ProfileId userId1, ProfileId userId2);
 }

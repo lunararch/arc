@@ -1,8 +1,12 @@
 package be.kdg.ip3.arc.overlay.infrastructure.jpa;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.overlay.domain.overlay.OverlaySession;
-import be.kdg.ip3.arc.overlay.domain.overlay.OverlaySessionId;
 import be.kdg.ip3.arc.overlay.domain.overlay.OverlayState;
+import be.kdg.ip3.arc.overlay.shared.OverlaySessionId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -50,13 +54,12 @@ public class JpaOverlaySessionEntity {
     private String userTimezone;
 
     protected JpaOverlaySessionEntity() {
-        // For JPA
-    }
+    } //for JPA
 
     public JpaOverlaySessionEntity(String id, String userId, String currentGameId, String currentLobbyId,
-                                    OverlayState state, LocalDateTime createdAt, LocalDateTime lastActivityAt,
-                                    boolean chatWindowOpen, boolean friendsWindowOpen, boolean gameInfoWindowOpen,
-                                    String userTimezone) {
+                                   OverlayState state, LocalDateTime createdAt, LocalDateTime lastActivityAt,
+                                   boolean chatWindowOpen, boolean friendsWindowOpen, boolean gameInfoWindowOpen,
+                                   String userTimezone) {
         this.id = id;
         this.userId = userId;
         this.currentGameId = currentGameId;
@@ -73,12 +76,12 @@ public class JpaOverlaySessionEntity {
     public static JpaOverlaySessionEntity fromDomain(OverlaySession session) {
         return new JpaOverlaySessionEntity(
                 session.getSessionId().id(),
-                session.getUserId(),
-                session.getCurrentGameId(),
-                session.getCurrentLobbyId(),
+                session.getUserId().id(),
+                session.getCurrentGameId().id(),
+                session.getCurrentLobbyId().id(),
                 session.getState(),
-                session.getCreatedAt(),
-                session.getLastActivityAt(),
+                session.getCreatedAt().dateTime(),
+                session.getLastActivityAt().dateTime(),
                 session.isChatWindowOpen(),
                 session.isFriendsWindowOpen(),
                 session.isGameInfoWindowOpen(),
@@ -89,12 +92,12 @@ public class JpaOverlaySessionEntity {
     public OverlaySession toDomain() {
         return OverlaySession.reconstruct(
                 OverlaySessionId.of(this.id),
-                this.userId,
-                this.currentGameId,
-                this.currentLobbyId,
+                ProfileId.of(this.userId),
+                GameId.of(this.currentGameId),
+                LobbyId.of(this.currentLobbyId),
                 this.state,
-                this.createdAt,
-                this.lastActivityAt,
+                ArcDateTime.of(this.createdAt),
+                ArcDateTime.of(this.lastActivityAt),
                 this.chatWindowOpen,
                 this.friendsWindowOpen,
                 this.gameInfoWindowOpen,

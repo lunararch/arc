@@ -1,5 +1,7 @@
 package be.kdg.ip3.arc.gamecatalog.domain;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+
 import java.util.List;
 import java.util.Optional;
 

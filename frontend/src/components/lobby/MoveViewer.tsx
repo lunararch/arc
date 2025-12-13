@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getTicTacToeMoveHistory } from '../../services/tictactoeProxy';
-import type { MoveDto } from '../../services/tictactoeProxy';
-import './LobbyDetailMoves.css';
+import {useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import type {MoveDto} from '../../services/tictactoeProxy';
+import {getTicTacToeMoveHistory} from '../../services/tictactoeProxy';
 
 interface MoveViewerProps {
   gameId: string;

@@ -4,6 +4,10 @@ import be.kdg.ip3.arc.chat.api.dto.*;
 import be.kdg.ip3.arc.chat.application.ChatService;
 import be.kdg.ip3.arc.chat.domain.ChatMessage;
 import be.kdg.ip3.arc.chat.domain.ChatRoom;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -12,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -35,22 +40,29 @@ public class ChatController {
 
     @GetMapping("/rooms/{roomId}")
     public ResponseEntity<ChatRoomDto> getChatRoom(@PathVariable String roomId) {
-        ChatRoom chatRoom = chatService.getChatRoom(roomId);
+        ChatRoomId chatRoomId = ChatRoomId.of(roomId);
+        ChatRoom chatRoom = chatService.getChatRoom(chatRoomId);
         return ResponseEntity.ok(ChatRoomDto.from(chatRoom));
     }
 
     @GetMapping("/rooms/game/{gameSessionId}")
     public ResponseEntity<ChatRoomDto> getChatRoomByGameSession(@PathVariable String gameSessionId) {
-        ChatRoom chatRoom = chatService.getChatRoomByGameSession(gameSessionId);
+        LobbyId gameSesId = LobbyId.of(gameSessionId);
+        ChatRoom chatRoom = chatService.getChatRoomByGameSession(gameSesId);
         return ResponseEntity.ok(ChatRoomDto.from(chatRoom));
     }
 
     @PostMapping("/rooms/game")
     public ResponseEntity<ChatRoomDto> createGameChatRoom(@Valid @RequestBody CreateGameChatRequest request) {
+        Set<ProfileId> playerIds = request.playerIds().stream()
+                .map(ProfileId::of)
+                .collect(Collectors.toSet());
+        LobbyId gameSessionId = LobbyId.of(request.gameSessionId());
+
         ChatRoom chatRoom = chatService.createGameChatRoom(
-                request.gameSessionId(),
+                gameSessionId,
                 request.gameName(),
-                request.playerIds()
+                playerIds
         );
         
         if (chatRoom == null) {
@@ -63,10 +75,12 @@ public class ChatController {
     @PostMapping("/rooms/direct")
     public ResponseEntity<ChatRoomDto> createOrGetDirectChat(@Valid @RequestBody CreateDirectChatRequest request) {
         ChatRoom chatRoom;
+        ProfileId playerId = ProfileId.of(request.otherUserId());
+
         if (request.otherUsername() != null && !request.otherUsername().isBlank()) {
             chatRoom = chatService.getOrCreateDirectChatRoomByUsername(request.otherUsername());
         } else if (request.otherUserId() != null && !request.otherUserId().isBlank()) {
-            chatRoom = chatService.getOrCreateDirectChatRoom(request.otherUserId());
+            chatRoom = chatService.getOrCreateDirectChatRoom(playerId);
         } else {
             throw new IllegalArgumentException("Either otherUserId or otherUsername must be provided");
         }
@@ -75,7 +89,10 @@ public class ChatController {
 
     @PostMapping("/rooms/group")
     public ResponseEntity<ChatRoomDto> createGroupChatRoom(@Valid @RequestBody CreateGroupChatRequest request) {
-        ChatRoom chatRoom = chatService.createGroupChatRoom(request.name(), request.participantIds());
+        Set<ProfileId> participantIds = request.participantIds().stream()
+                .map(ProfileId::of)
+                .collect(Collectors.toSet());
+        ChatRoom chatRoom = chatService.createGroupChatRoom(request.name(), participantIds);
         return ResponseEntity.status(HttpStatus.CREATED).body(ChatRoomDto.from(chatRoom));
     }
 
@@ -83,7 +100,9 @@ public class ChatController {
     public ResponseEntity<ChatRoomDto> addParticipant(
             @PathVariable String roomId,
             @Valid @RequestBody AddParticipantRequest request) {
-        ChatRoom chatRoom = chatService.addParticipant(roomId, request.userId());
+        ChatRoomId chatRoomId = ChatRoomId.of(roomId);
+        ProfileId playerId = ProfileId.of(request.userId());
+        ChatRoom chatRoom = chatService.addParticipant(chatRoomId, playerId);
         return ResponseEntity.ok(ChatRoomDto.from(chatRoom));
     }
 
@@ -91,13 +110,16 @@ public class ChatController {
     public ResponseEntity<ChatRoomDto> removeParticipant(
             @PathVariable String roomId,
             @PathVariable String userId) {
-        ChatRoom chatRoom = chatService.removeParticipant(roomId, userId);
+        ChatRoomId chatRoomId = ChatRoomId.of(roomId);
+        ProfileId playerId = ProfileId.of(userId);
+
+        ChatRoom chatRoom = chatService.removeParticipant(chatRoomId, playerId);
         return ResponseEntity.ok(ChatRoomDto.from(chatRoom));
     }
 
     @PostMapping("/rooms/{roomId}/leave")
     public ResponseEntity<Void> leaveChatRoom(@PathVariable String roomId) {
-        chatService.leaveChatRoom(roomId);
+        chatService.leaveChatRoom(ChatRoomId.of(roomId));
         return ResponseEntity.noContent().build();
     }
 
@@ -105,7 +127,7 @@ public class ChatController {
     public ResponseEntity<ChatMessageDto> sendMessage(
             @PathVariable String roomId,
             @Valid @RequestBody SendMessageRequest request) {
-        ChatMessage message = chatService.sendMessage(roomId, request.content());
+        ChatMessage message = chatService.sendMessage(ChatRoomId.of(roomId), request.content());
         return ResponseEntity.status(HttpStatus.CREATED).body(ChatMessageDto.from(message));
     }
 
@@ -114,7 +136,7 @@ public class ChatController {
             @PathVariable String roomId,
             @RequestParam(defaultValue = "50") int limit,
             @RequestParam(defaultValue = "0") int offset) {
-        List<ChatMessage> messages = chatService.getMessages(roomId, limit, offset);
+        List<ChatMessage> messages = chatService.getMessages(ChatRoomId.of(roomId), limit, offset);
         List<ChatMessageDto> dtos = messages.stream()
                 .map(ChatMessageDto::from)
                 .collect(Collectors.toList());
@@ -125,7 +147,11 @@ public class ChatController {
     public ResponseEntity<List<ChatMessageDto>> getMessagesSince(
             @PathVariable String roomId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime since) {
-        List<ChatMessage> messages = chatService.getMessagesSince(roomId, since);
+
+        ChatRoomId chatRoomId = ChatRoomId.of(roomId);
+        ArcDateTime sinceArcDateTime = ArcDateTime.of(since);
+
+        List<ChatMessage> messages = chatService.getMessagesSince(chatRoomId, sinceArcDateTime);
         List<ChatMessageDto> dtos = messages.stream()
                 .map(ChatMessageDto::from)
                 .collect(Collectors.toList());
@@ -134,7 +160,7 @@ public class ChatController {
 
     @GetMapping("/rooms/{roomId}/messages/count")
     public ResponseEntity<Long> getMessageCount(@PathVariable String roomId) {
-        long count = chatService.getMessageCount(roomId);
+        long count = chatService.getMessageCount(ChatRoomId.of(roomId));
         return ResponseEntity.ok(count);
     }
 }

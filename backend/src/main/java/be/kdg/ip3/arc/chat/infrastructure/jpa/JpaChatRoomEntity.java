@@ -1,8 +1,11 @@
 package be.kdg.ip3.arc.chat.infrastructure.jpa;
 
 import be.kdg.ip3.arc.chat.domain.ChatRoom;
-import be.kdg.ip3.arc.chat.domain.ChatRoomId;
 import be.kdg.ip3.arc.chat.domain.ChatRoomType;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -10,12 +13,13 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Getter
 @Entity
 @Table(name = "chat_rooms")
 public class JpaChatRoomEntity {
-    
+
     @Id
     @Column(name = "id", length = 50)
     private String id;
@@ -61,10 +65,10 @@ public class JpaChatRoomEntity {
                 chatRoom.getId().id(),
                 chatRoom.getName(),
                 chatRoom.getType(),
-                chatRoom.getGameSessionId(),
-                chatRoom.getParticipantIds(),
-                chatRoom.getCreatedAt(),
-                chatRoom.getLastActivityAt()
+                chatRoom.getGameSessionId().id(),
+                chatRoom.getParticipantIds().stream().map(ProfileId::id).collect(Collectors.toSet()),
+                chatRoom.getCreatedAt().dateTime(),
+                chatRoom.getLastActivityAt().dateTime()
         );
     }
 
@@ -73,10 +77,10 @@ public class JpaChatRoomEntity {
                 ChatRoomId.of(this.id),
                 this.name,
                 this.type,
-                this.gameSessionId,
-                new HashSet<>(this.participantIds),
-                this.createdAt,
-                this.lastActivityAt
+                LobbyId.of(this.gameSessionId),
+                this.participantIds.stream().map(ProfileId::of).collect(Collectors.toSet()),
+                ArcDateTime.of(this.createdAt),
+                ArcDateTime.of(this.lastActivityAt)
         );
     }
 }
