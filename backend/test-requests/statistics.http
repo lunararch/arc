@@ -1,0 +1,25 @@
+### Statistics API Tests
+
+### Get my statistics
+GET http://localhost:8080/api/statistics/me
+Authorization: Bearer {{access_token}}
+
+### Get statistics for a specific profile
+GET http://localhost:8080/api/statistics/profile/{{profile_id}}
+Authorization: Bearer {{access_token}}
+
+### Get my achievements grouped by game
+GET http://localhost:8080/api/statistics/me/achievements
+Authorization: Bearer {{access_token}}
+
+### Get achievements grouped by game for a specific profile
+GET http://localhost:8080/api/statistics/profile/{{profile_id}}/achievements
+Authorization: Bearer {{access_token}}
+
+### Get all my achievements with game info (flat list)
+GET http://localhost:8080/api/statistics/me/achievements/all
+Authorization: Bearer {{access_token}}
+
+### Get all achievements for a specific profile (flat list)
+GET http://localhost:8080/api/statistics/profile/{{profile_id}}/achievements/all
+Authorization: Bearer {{access_token}}

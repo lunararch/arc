@@ -1,32 +1,49 @@
 package be.kdg.ip3.arc.profile.domain;
 
 import be.kdg.ip3.arc.profile.exceptions.DisplayNameTooLongException;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
-
-import java.time.LocalDateTime;
 
 @Getter
 @AggregateRoot
 public class Profile {
-    private ProfileId id;
-    private String keycloakId;
-    private String username;
-    private String email;
+
+    private static final int MAX_DISPLAY_NAME_LENGTH = 50;
+    private static final int MAX_BIO_LENGTH = 500;
+    
+    private final ProfileId id;
+    private final String keycloakId;
+    private final String username;
+    private final String email;
     private String displayName;
-    private String firstName;
-    private String lastName;
+    private final String firstName;
+    private final String lastName;
     private String avatarUrl;
     private String bio;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private final ArcDateTime createdAt;
+    private ArcDateTime updatedAt;
 
-    protected Profile() {
+    public Profile(String keycloakId, String username, String email,
+                   String displayName, String firstName, String lastName,
+                   String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt) {
+        this.id = ProfileId.generate();
+        this.keycloakId = keycloakId;
+        this.username = username;
+        this.email = email;
+        this.displayName = displayName;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.avatarUrl = avatarUrl;
+        this.bio = bio;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
-    public Profile(ProfileId id, String keycloakId, String username, String email,
-                   String displayName, String firstName, String lastName,
-                   String avatarUrl, String bio, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    private Profile(ProfileId id, String keycloakId, String username, String email,
+                    String displayName, String firstName, String lastName,
+                    String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt) {
         this.id = id;
         this.keycloakId = keycloakId;
         this.username = username;
@@ -42,20 +59,24 @@ public class Profile {
 
     public static Profile reconstruct(ProfileId id, String keycloakId, String username, String email,
                                        String displayName, String firstName, String lastName,
-                                       String avatarUrl, String bio, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                                      String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt) {
         return new Profile(id, keycloakId, username, email, displayName, firstName, lastName,
                 avatarUrl, bio, createdAt, updatedAt);
     }
 
+    private static boolean isValidUrl(String url) {
+        return url != null && (url.startsWith("http://") || url.startsWith("https://"));
+    }
 
     public void updateDisplayName(String displayName) {
         if (displayName == null || displayName.isBlank()) {
             throw new IllegalArgumentException("Display name cannot be empty");
         }
-        if (displayName.length() > 50) {
+        String trimmed = displayName.trim();
+        if (trimmed.length() > MAX_DISPLAY_NAME_LENGTH) {
             throw new DisplayNameTooLongException(displayName);
         }
-        this.displayName = displayName;
+        this.displayName = trimmed;
         updatedAt();
     }
 
@@ -63,16 +84,27 @@ public class Profile {
         if (avatarUrl == null || avatarUrl.isBlank()) {
             throw new IllegalArgumentException("Avatar URL cannot be empty");
         }
-        this.avatarUrl = avatarUrl;
+        if (!isValidUrl(avatarUrl)) {
+            throw new IllegalArgumentException("Avatar URL must be a valid URL (http:// or https://)");
+        }
+        this.avatarUrl = avatarUrl.trim();
         updatedAt();
     }
 
     public void updateBio(String bio) {
-        this.bio = bio;
+        if (bio != null && bio.length() > MAX_BIO_LENGTH) {
+            throw new IllegalArgumentException("Bio cannot exceed " + MAX_BIO_LENGTH + " characters");
+        }
+        this.bio = bio != null ? bio.trim() : null;
         updatedAt();
     }
 
     private void updatedAt() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = ArcDateTime.now();
+    }
+
+    public void clearAvatarUrl() {
+        this.avatarUrl = null;
+        updatedAt();
     }
 }

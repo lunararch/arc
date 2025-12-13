@@ -15,7 +15,7 @@ public record SentFriendRequestDto(
         return new SentFriendRequestDto(
                 friendship.getId().id(),
                 ProfileDto.from(addresseeProfile),
-                friendship.getCreatedAt()
+                friendship.getCreatedAt().dateTime()
         );
     }
 }

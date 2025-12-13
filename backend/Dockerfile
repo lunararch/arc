@@ -8,7 +8,7 @@ RUN gradle dependencies --no-daemon || true
 
 COPY src ./src
 
-RUN gradle bootJar --no-daemon
+RUN gradle clean bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app

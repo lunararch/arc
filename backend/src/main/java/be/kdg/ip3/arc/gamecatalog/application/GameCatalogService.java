@@ -1,12 +1,12 @@
 package be.kdg.ip3.arc.gamecatalog.application;
 
-import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationRequest;
-import be.kdg.ip3.arc.gamecatalog.api.dto.GameRegistrationResponse;
+import be.kdg.ip3.arc.gamecatalog.domain.AchievementDefinition;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
-import be.kdg.ip3.arc.gamecatalog.domain.GameId;
 import be.kdg.ip3.arc.gamecatalog.domain.GameRepository;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameAlreadyExistsException;
 import be.kdg.ip3.arc.gamecatalog.exceptions.GameNotFoundException;
+import be.kdg.ip3.arc.gamecatalog.shared.GameCatalogFacade;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class GameCatalogService {
+public class GameCatalogService implements GameCatalogFacade {
     private static final Logger log = LoggerFactory.getLogger(GameCatalogService.class);
     private final GameRepository gameRepository;
 
@@ -23,41 +23,21 @@ public class GameCatalogService {
         this.gameRepository = gameRepository;
     }
 
-    public GameRegistrationResponse registerGame(GameRegistrationRequest request) {
-        log.info("Registering game: {}", request.getName());
+    public Game registerGame(String name, String description, String version,
+                             String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions) {
+        log.info("Registering game: {}", name);
 
-        if (gameRepository.existsByName(request.getName())) {
-            log.warn("Game '{}' already exists, rejecting registration", request.getName());
-            throw new GameAlreadyExistsException(request.getName());
+        if (gameRepository.existsByName(name)) {
+            log.warn("Game '{}' already exists, rejecting registration", name);
+            throw new GameAlreadyExistsException(name);
         }
 
-        Game game = Game.create(
-            request.getName(),
-            request.getDescription(),
-            request.getVersion(),
-            request.getIconUrl(),
-            request.getGameUrl()
-        );
-
-        if (request.getAchievements() != null && !request.getAchievements().isEmpty()) {
-            game.updateDetails(
-                    request.getDescription(),
-                    request.getVersion(),
-                    request.getIconUrl(),
-                    request.getGameUrl(),
-                    request.getAchievements()
-            );
-        }
+        Game game = Game.create(name, description, version, iconUrl, gameUrl, achievementDefinitions);
 
         Game savedGame = gameRepository.save(game);
         log.info("Successfully registered game with ID: {}", savedGame.getGameId());
 
-        return new GameRegistrationResponse(
-                savedGame.getGameId().toString(),
-                savedGame.getName(),
-                "REGISTERED",
-                "Game successfully registered"
-        );
+        return savedGame;
     }
 
     public List<Game> getAllGames(String search, String sortBy, String sortOrder) {
@@ -72,13 +52,13 @@ public class GameCatalogService {
         return gameRepository.findAllActiveWithFilters(search, sortBy, sortOrder);
     }
 
-    public Game getGameById(String gameId) {
-        return gameRepository.findById(GameId.of(gameId))
+    public Game getGameById(GameId gameId) {
+        return gameRepository.findById(gameId)
                 .orElseThrow(() -> new GameNotFoundException(gameId, "id"));
     }
 
-    public void updateHeartbeat(String gameId) {
-        Game game = gameRepository.findById(GameId.of(gameId))
+    public void updateHeartbeat(GameId gameId) {
+        Game game = gameRepository.findById(gameId)
                 .orElseThrow(() -> new GameNotFoundException(gameId, "id"));
         
         game.updateHeartbeat();
@@ -86,8 +66,8 @@ public class GameCatalogService {
         log.debug("Updated heartbeat for game: {}", game.getName());
     }
 
-    public void deactivateGame(String gameId) {
-        Game game = gameRepository.findById(GameId.of(gameId))
+    public void deactivateGame(GameId gameId) {
+        Game game = gameRepository.findById(gameId)
                 .orElseThrow(() -> new GameNotFoundException(gameId, "id"));
         
         game.deactivate();

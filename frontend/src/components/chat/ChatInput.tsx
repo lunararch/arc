@@ -1,5 +1,6 @@
-import { useState, type KeyboardEvent, type FormEvent } from 'react';
-import './chat.css';
+import React, {type FormEvent, useState} from 'react';
+import {Box, IconButton, TextField} from '@mui/material';
+import {Send} from '@mui/icons-material';
 
 interface ChatInputProps {
   onSendMessage: (content: string) => Promise<void>;
@@ -26,7 +27,7 @@ export function ChatInput({ onSendMessage, disabled, placeholder = 'Type a messa
     }
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e as unknown as FormEvent);
@@ -34,23 +35,30 @@ export function ChatInput({ onSendMessage, disabled, placeholder = 'Type a messa
   };
 
   return (
-    <form className="chat-input" onSubmit={handleSubmit}>
-      <textarea
-        className="chat-input__textarea"
+      <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{p: 2, borderTop: 1, borderColor: 'divider', display: 'flex', gap: 1}}
+      >
+          <TextField
+              fullWidth
+              multiline
+              maxRows={4}
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled || isSending}
-        rows={1}
+              size="small"
       />
-      <button
+          <IconButton
         type="submit"
-        className="chat-input__send-btn"
+        color="primary"
         disabled={!message.trim() || disabled || isSending}
+        sx={{alignSelf: 'flex-end'}}
       >
-        {isSending ? '...' : '➤'}
-      </button>
-    </form>
+              <Send/>
+          </IconButton>
+      </Box>
   );
 }

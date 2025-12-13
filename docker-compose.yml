@@ -5,6 +5,11 @@ services:
     image: postgres:17.2-alpine
     container_name: boardgame_postgres
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       POSTGRES_USER: 'user'
       POSTGRES_PASSWORD: 'password'
@@ -26,6 +31,11 @@ services:
     image: redis:7.4-alpine
     container_name: boardgame_redis
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "6379:6379"
     command: redis-server --appendonly yes
@@ -43,6 +53,11 @@ services:
     image: rabbitmq:3.13.7-management-alpine
     container_name: boardgame_rabbitmq
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       RABBITMQ_DEFAULT_USER: 'user'
       RABBITMQ_DEFAULT_PASS: 'password'
@@ -64,6 +79,11 @@ services:
     image: quay.io/keycloak/keycloak:26.3
     container_name: boardgame_keycloak
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       KEYCLOAK_ADMIN: 'admin'
       KEYCLOAK_ADMIN_PASSWORD: 'admin'
@@ -104,6 +124,11 @@ services:
     image: nginx:alpine
     container_name: nginx_proxy
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     ports:
       - "80:80"
     volumes:
@@ -147,6 +172,11 @@ services:
       dockerfile: Dockerfile
     container_name: platform_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/boardgame_platform
       SPRING_DATASOURCE_USERNAME: 'user'
@@ -173,6 +203,12 @@ services:
         condition: service_healthy
     networks:
       - boardgame-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8081/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
   platform-frontend:
     # Production: Pull from registry
@@ -183,6 +219,11 @@ services:
       dockerfile: Dockerfile
     container_name: platform_frontend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     depends_on:
       - platform-backend
     networks:
@@ -197,6 +238,11 @@ services:
       dockerfile: Dockerfile
     container_name: tictactoe_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tictactoe
       SPRING_DATASOURCE_USERNAME: 'user'
@@ -239,6 +285,11 @@ services:
         - VITE_PLATFORM_URL=http://localhost
     container_name: tictactoe_frontend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     depends_on:
       - tictactoe-backend
       - platform-frontend
@@ -254,6 +305,11 @@ services:
       dockerfile: Dockerfile
     container_name: showcase_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/showcase
       SPRING_DATASOURCE_USERNAME: 'user'
@@ -291,6 +347,11 @@ services:
       dockerfile: Dockerfile
     container_name: showcase_frontend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     depends_on:
       - showcase-backend
       - platform-frontend
@@ -306,6 +367,11 @@ services:
       dockerfile: Dockerfile
     container_name: external_adapter
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/external_adapter
       SPRING_DATASOURCE_USERNAME: 'user'
@@ -315,7 +381,7 @@ services:
       RABBITMQ_USER: 'user'
       RABBITMQ_PASSWORD: 'password'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
-      PLATFORM_URL: http://platform-backend:8081
+      ARC_PLATFORM_URL: http://platform-backend:8081
     ports:
       - "8084:8084"
     depends_on:
@@ -324,7 +390,7 @@ services:
       keycloak:
         condition: service_healthy
       platform-backend:
-        condition: service_started
+        condition: service_healthy
     networks:
       - boardgame-network
 
@@ -337,6 +403,11 @@ services:
       dockerfile: Dockerfile
     container_name: go_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       DB_HOST: postgres
       DB_PORT: '5432'
@@ -377,6 +448,11 @@ services:
       dockerfile: Dockerfile
     container_name: go_frontend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     depends_on:
       - go-backend
       - platform-frontend
@@ -392,6 +468,11 @@ services:
       dockerfile: Dockerfile
     container_name: blokus_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       DB_HOST: postgres
       DB_PORT: '5432'
@@ -407,6 +488,9 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
       PLATFORM_URL: http://platform-backend:8081
+      ARC_PLATFORM_BASE_URL: http://platform-backend:8081
+      GAME_FRONTEND_URL: http://blokus.localhost
+      GAME_REGISTRATION_ENABLED: 'true'
     ports:
       - "8086:8086"
     depends_on:
@@ -432,6 +516,11 @@ services:
       dockerfile: Dockerfile
     container_name: blokus_frontend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     depends_on:
       - blokus-backend
       - platform-frontend
@@ -447,6 +536,11 @@ services:
       dockerfile: Dockerfile
     container_name: rolit_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/rolit
       SPRING_DATASOURCE_USERNAME: 'user'
@@ -490,6 +584,11 @@ services:
           - VITE_PLATFORM_URL=http://localhost
       container_name: rolit_frontend
       restart: unless-stopped
+      logging:
+        driver: "json-file"
+        options:
+          max-size: "5m"
+          max-file: "2"
       depends_on:
         - rolit-backend
         - platform-frontend

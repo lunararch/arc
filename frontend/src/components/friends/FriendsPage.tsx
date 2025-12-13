@@ -1,5 +1,25 @@
 import {useEffect, useState} from 'react';
 import {
+    Alert,
+    Avatar,
+    Badge,
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
+    List,
+    ListItem,
+    ListItemAvatar,
+    ListItemText,
+    Paper,
+    Stack,
+    Tab,
+    Tabs,
+    TextField,
+    Typography
+} from '@mui/material';
+import {PersonAdd, Search} from '@mui/icons-material';
+import {
     useAcceptFriendRequest,
     useCancelFriendRequest,
     useDebounce,
@@ -12,7 +32,6 @@ import {
 } from '../../hooks';
 import {api} from '../../services/api';
 import type {FriendRequest, FriendWithProfile, SentFriendRequest} from '../../types/friends';
-import '../../styles/friends.css';
 
 type TabType = 'friends' | 'requests' | 'sent' | 'search';
 
@@ -116,247 +135,291 @@ export function FriendsPage() {
     };
 
     const renderAvatar = (avatarUrl: string | null | undefined, name: string) => {
-        if (avatarUrl) {
-            return <img className="friends-avatar-img" src={avatarUrl} alt={name}/>;
-        }
         return (
-            <div className="friends-avatar">
+            <Avatar src={avatarUrl || undefined}>
                 {name.charAt(0).toUpperCase()}
-            </div>
+            </Avatar>
         );
     };
 
     const renderFriendsList = () => {
         if (loadingFriends) {
-            return <div className="friends-loading">Loading friends...</div>;
+            return (
+                <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
+                    <CircularProgress/>
+                </Box>
+            );
         }
 
         if (friends.length === 0) {
             return (
-                <div className="friends-empty">
-                    <span className="friends-empty-icon">👥</span>
-                    <p>You don't have any friends yet.</p>
-                    <p className="friends-empty-hint">Search for users to add them as friends!</p>
-                </div>
+                <Box sx={{textAlign: 'center', py: 8}}>
+                    <Typography variant="h3" gutterBottom>👥</Typography>
+                    <Typography color="text.secondary" gutterBottom>
+                        You don't have any friends yet.
+                    </Typography>
+                    <Typography variant="caption" color="text.disabled">
+                        Search for users to add them as friends!
+                    </Typography>
+                </Box>
             );
         }
 
         return (
-            <div className="friends-list">
+            <List>
                 {friends.map((friend: FriendWithProfile) => (
-                    <div key={friend.friendshipId} className="friend-card">
-                        <div className="friend-info">
-                            {renderAvatar(friend.friend.avatarUrl, friend.friend.displayName || friend.friend.username)}
-                            <div className="friend-details">
-                                <span
-                                    className="friend-name">{friend.friend.displayName || friend.friend.username}</span>
-                                <span className="friend-username">@{friend.friend.username}</span>
-                            </div>
-                        </div>
-                        <div className="friend-actions">
-                            <button
-                                className="btn-danger btn-sm"
+                    <ListItem
+                        key={friend.friendshipId}
+                        secondaryAction={
+                            <Button
+                                color="error"
+                                variant="outlined"
+                                size="small"
                                 onClick={() => handleRemove(friend.friendshipId)}
                                 disabled={removeFriend.isPending}
                             >
                                 Remove
-                            </button>
-                        </div>
-                    </div>
+                            </Button>
+                        }
+                        sx={{borderBottom: 1, borderColor: 'divider'}}
+                    >
+                        <ListItemAvatar>
+                            {renderAvatar(friend.friend.avatarUrl, friend.friend.displayName || friend.friend.username)}
+                        </ListItemAvatar>
+                        <ListItemText
+                            primary={friend.friend.displayName || friend.friend.username}
+                            secondary={`@${friend.friend.username}`}
+                        />
+                    </ListItem>
                 ))}
-            </div>
+            </List>
         );
     };
 
     const renderPendingRequests = () => {
         if (loadingPending) {
-            return <div className="friends-loading">Loading requests...</div>;
+            return (
+                <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
+                    <CircularProgress/>
+                </Box>
+            );
         }
 
         if (pendingRequests.length === 0) {
             return (
-                <div className="friends-empty">
-                    <span className="friends-empty-icon">📨</span>
-                    <p>No pending friend requests.</p>
-                </div>
+                <Box sx={{textAlign: 'center', py: 8}}>
+                    <Typography variant="h3" gutterBottom>📨</Typography>
+                    <Typography color="text.secondary">No pending friend requests.</Typography>
+                </Box>
             );
         }
 
         return (
-            <div className="friends-list">
+            <List>
                 {pendingRequests.map((request: FriendRequest) => (
-                    <div key={request.friendshipId} className="friend-card">
-                        <div className="friend-info">
+                    <ListItem
+                        key={request.friendshipId}
+                        secondaryAction={
+                            <Stack direction="row" spacing={1}>
+                                <Button
+                                    variant="contained"
+                                    size="small"
+                                    onClick={() => handleAccept(request.friendshipId)}
+                                    disabled={acceptRequest.isPending}
+                                >
+                                    Accept
+                                </Button>
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    onClick={() => handleDecline(request.friendshipId)}
+                                    disabled={declineRequest.isPending}
+                                >
+                                    Decline
+                                </Button>
+                            </Stack>
+                        }
+                        sx={{borderBottom: 1, borderColor: 'divider'}}
+                    >
+                        <ListItemAvatar>
                             {renderAvatar(request.requester.avatarUrl, request.requester.displayName || request.requester.username)}
-                            <div className="friend-details">
-                                <span
-                                    className="friend-name">{request.requester.displayName || request.requester.username}</span>
-                                <span className="friend-username">@{request.requester.username}</span>
-                            </div>
-                        </div>
-                        <div className="friend-actions">
-                            <button
-                                className="btn-primary btn-sm"
-                                onClick={() => handleAccept(request.friendshipId)}
-                                disabled={acceptRequest.isPending}
-                            >
-                                Accept
-                            </button>
-                            <button
-                                className="btn-secondary btn-sm"
-                                onClick={() => handleDecline(request.friendshipId)}
-                                disabled={declineRequest.isPending}
-                            >
-                                Decline
-                            </button>
-                        </div>
-                    </div>
+                        </ListItemAvatar>
+                        <ListItemText
+                            primary={request.requester.displayName || request.requester.username}
+                            secondary={`@${request.requester.username}`}
+                        />
+                    </ListItem>
                 ))}
-            </div>
+            </List>
         );
     };
 
     const renderSentRequests = () => {
         if (loadingSent) {
-            return <div className="friends-loading">Loading sent requests...</div>;
+            return (
+                <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
+                    <CircularProgress/>
+                </Box>
+            );
         }
 
         if (sentRequests.length === 0) {
             return (
-                <div className="friends-empty">
-                    <span className="friends-empty-icon">📤</span>
-                    <p>No sent friend requests.</p>
-                </div>
+                <Box sx={{textAlign: 'center', py: 8}}>
+                    <Typography variant="h3" gutterBottom>📤</Typography>
+                    <Typography color="text.secondary">No sent friend requests.</Typography>
+                </Box>
             );
         }
 
         return (
-            <div className="friends-list">
+            <List>
                 {sentRequests.map((request: SentFriendRequest) => (
-                    <div key={request.friendshipId} className="friend-card">
-                        <div className="friend-info">
+                    <ListItem
+                        key={request.friendshipId}
+                        secondaryAction={
+                            <Stack direction="row" spacing={1} alignItems="center">
+                                <Chip label="Pending" size="small" color="warning"/>
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    onClick={() => handleCancel(request.friendshipId)}
+                                    disabled={cancelRequest.isPending}
+                                >
+                                    Cancel
+                                </Button>
+                            </Stack>
+                        }
+                        sx={{borderBottom: 1, borderColor: 'divider'}}
+                    >
+                        <ListItemAvatar>
                             {renderAvatar(request.addressee.avatarUrl, request.addressee.displayName || request.addressee.username)}
-                            <div className="friend-details">
-                                <span
-                                    className="friend-name">{request.addressee.displayName || request.addressee.username}</span>
-                                <span className="friend-username">@{request.addressee.username}</span>
-                            </div>
-                        </div>
-                        <div className="friend-actions">
-                            <span className="request-status pending">Pending</span>
-                            <button
-                                className="btn-secondary btn-sm"
-                                onClick={() => handleCancel(request.friendshipId)}
-                                disabled={cancelRequest.isPending}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
+                        </ListItemAvatar>
+                        <ListItemText
+                            primary={request.addressee.displayName || request.addressee.username}
+                            secondary={`@${request.addressee.username}`}
+                        />
+                    </ListItem>
                 ))}
-            </div>
+            </List>
         );
     };
 
     const renderSearch = () => {
         return (
-            <div className="friends-search-container">
-                <form onSubmit={handleSearchSubmit} className="friends-search-form">
-                    <input
-                        type="text"
-                        className="friends-search-input"
+            <Stack spacing={3}>
+                <Box component="form" onSubmit={handleSearchSubmit}>
+                    <TextField
+                        fullWidth
                         placeholder="Search by username..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                        InputProps={{
+                            startAdornment: <Search sx={{mr: 1, color: 'text.disabled'}}/>,
+                            endAdornment: (
+                                <Button
+                                    type="submit"
+                                    disabled={isSearching || searchQuery.length < 2}
+                                >
+                                    {isSearching ? 'Searching...' : 'Search'}
+                                </Button>
+                            )
+                        }}
                     />
-                    <button
-                        type="submit"
-                        className="btn-primary"
-                        disabled={isSearching || searchQuery.length < 2}
-                    >
-                        {isSearching ? 'Searching...' : 'Search'}
-                    </button>
-                </form>
+                </Box>
 
                 {searchError && (
-                    <div className="friends-error">{searchError}</div>
+                    <Alert severity="error">{searchError}</Alert>
                 )}
 
                 {searchResults.length > 0 && (
-                    <div className="friends-list">
+                    <List>
                         {searchResults.map((user) => (
-                            <div key={user.id} className="friend-card">
-                                <div className="friend-info">
-                                    {renderAvatar(user.avatarUrl, user.displayName || user.username)}
-                                    <div className="friend-details">
-                                        <span className="friend-name">{user.displayName || user.username}</span>
-                                        <span className="friend-username">@{user.username}</span>
-                                    </div>
-                                </div>
-                                <div className="friend-actions">
-                                    <button
-                                        className="btn-primary btn-sm"
+                            <ListItem
+                                key={user.id}
+                                secondaryAction={
+                                    <Button
+                                        variant="contained"
+                                        size="small"
+                                        startIcon={<PersonAdd/>}
                                         onClick={() => handleSendRequest(user.username)}
                                         disabled={sendRequest.isPending}
                                     >
                                         {sendRequest.isPending ? 'Sending...' : 'Add Friend'}
-                                    </button>
-                                </div>
-                            </div>
+                                    </Button>
+                                }
+                                sx={{borderBottom: 1, borderColor: 'divider'}}
+                            >
+                                <ListItemAvatar>
+                                    {renderAvatar(user.avatarUrl, user.displayName || user.username)}
+                                </ListItemAvatar>
+                                <ListItemText
+                                    primary={user.displayName || user.username}
+                                    secondary={`@${user.username}`}
+                                />
+                            </ListItem>
                         ))}
-                    </div>
+                    </List>
                 )}
 
                 {searchQuery.length >= 2 && !isSearching && searchResults.length === 0 && !searchError && (
-                    <div className="friends-empty">
-                        <span className="friends-empty-icon">🔍</span>
-                        <p>No users found matching "{searchQuery}"</p>
-                    </div>
+                    <Box sx={{textAlign: 'center', py: 8}}>
+                        <Typography variant="h3" gutterBottom>🔍</Typography>
+                        <Typography color="text.secondary">
+                            No users found matching "{searchQuery}"
+                        </Typography>
+                    </Box>
                 )}
-            </div>
+            </Stack>
         );
     };
 
     return (
-        <div className="friends-page">
-            <div className="friends-header">
-                <h1>👥 Friends</h1>
-            </div>
+        <Box sx={{p: 3}}>
+            <Typography variant="h4" gutterBottom sx={{mb: 3}}>
+                👥 Friends
+            </Typography>
 
-            <div className="friends-tabs">
-                <button
-                    className={`friends-tab ${activeTab === 'friends' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('friends')}
+            <Paper>
+                <Tabs
+                    value={activeTab}
+                    onChange={(_, value) => setActiveTab(value)}
+                    sx={{borderBottom: 1, borderColor: 'divider'}}
                 >
-                    Friends {friends.length > 0 && <span className="tab-badge">{friends.length}</span>}
-                </button>
-                <button
-                    className={`friends-tab ${activeTab === 'requests' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('requests')}
-                >
-                    Requests {pendingRequests.length > 0 &&
-                    <span className="tab-badge alert">{pendingRequests.length}</span>}
-                </button>
-                <button
-                    className={`friends-tab ${activeTab === 'sent' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('sent')}
-                >
-                    Sent {sentRequests.length > 0 && <span className="tab-badge">{sentRequests.length}</span>}
-                </button>
-                <button
-                    className={`friends-tab ${activeTab === 'search' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('search')}
-                >
-                    🔍 Find Friends
-                </button>
-            </div>
+                    <Tab
+                        label={
+                            <Badge badgeContent={friends.length} color="primary" max={99}>
+                                Friends
+                            </Badge>
+                        }
+                        value="friends"
+                    />
+                    <Tab
+                        label={
+                            <Badge badgeContent={pendingRequests.length} color="error" max={99}>
+                                Requests
+                            </Badge>
+                        }
+                        value="requests"
+                    />
+                    <Tab
+                        label={
+                            <Badge badgeContent={sentRequests.length} color="default" max={99}>
+                                Sent
+                            </Badge>
+                        }
+                        value="sent"
+                    />
+                    <Tab label="🔍 Find Friends" value="search"/>
+                </Tabs>
 
-            <div className="friends-content">
-                {activeTab === 'friends' && renderFriendsList()}
-                {activeTab === 'requests' && renderPendingRequests()}
-                {activeTab === 'sent' && renderSentRequests()}
-                {activeTab === 'search' && renderSearch()}
-            </div>
-        </div>
+                <Box sx={{p: 3}}>
+                    {activeTab === 'friends' && renderFriendsList()}
+                    {activeTab === 'requests' && renderPendingRequests()}
+                    {activeTab === 'sent' && renderSentRequests()}
+                    {activeTab === 'search' && renderSearch()}
+                </Box>
+            </Paper>
+        </Box>
     );
 }

@@ -1,31 +1,53 @@
-import {useEffect, useState} from 'react'
-import {useAuth} from './context/AuthContext'
-import {GameCatalog} from './components/gameCatalog/GameCatalog'
-import {GameRegistrationForm} from './components/admin/GameRegistrationForm'
-import {ProfileView} from './components/profile/ProfileView.tsx'
-import {FriendsPage} from './components/friends'
-import LobbyPage from './pages/Lobby'
-import ChatPage from './pages/ChatPage'
-import {useProfile} from './hooks'
-import {GameHost, Overlay} from './components/overlay'
-import {useOverlay} from './context/OverlayContext'
-import {useActiveGame} from './context/ActiveGameContext'
-import './App.css'
+import {useEffect, useState} from 'react';
+import {
+    AppBar,
+    Avatar,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Chip,
+    Drawer,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    Toolbar,
+    Typography,
+} from '@mui/material';
+import {AddCircleOutline, Chat, Gamepad, People, Person, Store,} from '@mui/icons-material';
+import {useAuth} from './context/AuthContext';
+import {GameCatalog} from './components/gameCatalog/GameCatalog';
+import {GameRegistrationForm} from './components/admin/GameRegistrationForm';
+import {ProfileView} from './components/profile/ProfileView.tsx';
+import {FriendsPage} from './components/friends';
+import LobbyPage from './pages/Lobby';
+import ChatPage from './pages/ChatPage';
+import {useProfile} from './hooks';
+import {GameHost, Overlay} from './components/overlay';
+import {useOverlay} from './context/OverlayContext';
+import {useActiveGame} from './context/ActiveGameContext';
+import {ThemeSwitcher} from './components/common/ThemeSwitcher';
 
 type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile' | 'chat';
 
+const DRAWER_WIDTH = 250;
+
 function App() {
-  const { authenticated, user, login, logout, isAdmin } = useAuth()
-  const { openOverlay } = useOverlay()
-  const { activeGame, isGameActive, exitGame } = useActiveGame()
+    const {authenticated, user, login, logout, isAdmin} = useAuth();
+    const {openOverlay} = useOverlay();
+    const {activeGame, isGameActive, exitGame} = useActiveGame();
+    const {data: profile} = useProfile();
+
   const getInitialView = (): View => {
     const path = window.location.pathname;
     if (path.startsWith('/profile')) return 'profile';
     return 'games';
   };
+
   const [currentView, setCurrentView] = useState<View>(getInitialView);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
-  const { data: profile } = useProfile();
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -68,139 +90,169 @@ function App() {
 
   if (!authenticated) {
     return (
-      <div className="login-container">
-        <div className="login-card card">
-          <h1>🎮 Arc Platform</h1>
-          <p>Board Game Platform</p>
-          <button onClick={login} className="btn-primary">
-            🔐 Login with Keycloak
-          </button>
-        </div>
-      </div>
+        <Box
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: '100vh',
+                p: 3,
+                bgcolor: 'background.default',
+            }}
+        >
+            <Card sx={{maxWidth: 400, width: '100%', textAlign: 'center'}}>
+                <CardContent sx={{p: 4}}>
+                    <Typography variant="h1" gutterBottom>
+                        🎮 Arc Platform
+                    </Typography>
+                    <Typography variant="body1" color="text.secondary" sx={{mb: 3}}>
+                        Board Game Platform
+                    </Typography>
+                    <Button
+                        variant="contained"
+                        size="large"
+                        fullWidth
+                        onClick={login}
+                        startIcon={<span>🔐</span>}
+                    >
+                        Login with Keycloak
+                    </Button>
+                </CardContent>
+            </Card>
+            <Box sx={{position: 'fixed', top: 16, right: 16}}>
+                <ThemeSwitcher/>
+            </Box>
+        </Box>
     );
   }
 
-  return (
-    <div className="app-layout">
-      <Overlay />
-      
-      <aside className="app-sidebar">
-        <div className="app-sidebar__header">
-          <h2>≡ My dashboard</h2>
-        </div>
-        
-        <nav className="app-sidebar__nav">
-          <div 
-            className={`nav-item ${currentView === 'games' ? 'active' : ''}`}
-            onClick={() => setCurrentView('games')}
-          >
-            🎮 Game Catalog
-          </div>
-          
-          {isAdmin() && (
-            <div 
-              className={`nav-item ${currentView === 'register' ? 'active' : ''}`}
-              onClick={() => setCurrentView('register')}
-            >
-              ➕ Register Game
-            </div>
-          )}
-          
-          <div 
-            className={`nav-item ${currentView === 'store' ? 'active' : ''}`}
-            onClick={() => setCurrentView('store')}
-          >
-            🏪 Store
-          </div>
-          
-          <div 
-            className={`nav-item ${currentView === 'friends' ? 'active' : ''}`}
-            onClick={() => setCurrentView('friends')}
-          >
-            👥 Friends
-          </div>
-          
-          <div 
-            className={`nav-item ${currentView === 'chat' ? 'active' : ''}`}
-            onClick={() => setCurrentView('chat')}
-          >
-            💬 Chat
-          </div>
-          
-          <div 
-            className={`nav-item ${currentView === 'profile' ? 'active' : ''}`}
-            onClick={() => setCurrentView('profile')}
-          >
-            👤 Profile
-          </div>
-        </nav>
-      </aside>
+    const navigationItems = [
+        {id: 'games' as View, label: 'Game Catalog', icon: <Gamepad/>, show: true},
+        {id: 'register' as View, label: 'Register Game', icon: <AddCircleOutline/>, show: isAdmin()},
+        {id: 'store' as View, label: 'Store', icon: <Store/>, show: true},
+        {id: 'friends' as View, label: 'Friends', icon: <People/>, show: true},
+        {id: 'chat' as View, label: 'Chat', icon: <Chat/>, show: true},
+        {id: 'profile' as View, label: 'Profile', icon: <Person/>, show: true},
+    ];
 
-      <main className="app-main">
-        <header className="app-header">
-          <div className="app-header__search">
-            <input 
-              type="search" 
-              placeholder="🔍 Search..." 
-              className="search-input"
-            />
-          </div>
-          
-          <div className="app-header__actions">
-            <button
-              className="overlay-hint-btn"
+  return (
+      <Box sx={{display: 'flex', minHeight: '100vh', bgcolor: 'background.default'}}>
+      <Overlay />
+
+          <Drawer
+              variant="permanent"
+              sx={{
+                  width: DRAWER_WIDTH,
+                  flexShrink: 0,
+                  '& .MuiDrawer-paper': {
+                      width: DRAWER_WIDTH,
+                      boxSizing: 'border-box',
+                      borderRight: 1,
+                      borderColor: 'divider',
+                  },
+              }}
+          >
+              <Box sx={{p: 2, borderBottom: 1, borderColor: 'divider'}}>
+                  <Typography variant="h4" sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                      My dashboard
+                  </Typography>
+              </Box>
+
+              <List sx={{pt: 1}}>
+                  {navigationItems.map((item) =>
+                      item.show ? (
+                          <ListItem key={item.id} disablePadding>
+                              <ListItemButton
+                                  selected={currentView === item.id}
+                                  onClick={() => setCurrentView(item.id)}
+                                  sx={{
+                                      borderLeft: 3,
+                                      borderColor: currentView === item.id ? 'primary.main' : 'transparent',
+                                  }}
+                              >
+                                  <ListItemIcon sx={{color: 'inherit'}}>{item.icon}</ListItemIcon>
+                                  <ListItemText primary={item.label}/>
+                              </ListItemButton>
+                          </ListItem>
+                      ) : null
+          )}
+              </List>
+          </Drawer>
+
+          <Box sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
+              <AppBar
+                  position="sticky"
+                  color="default"
+                  elevation={0}
+                  sx={{
+                      borderBottom: 1,
+                      borderColor: 'divider',
+                      bgcolor: 'background.paper',
+                  }}
+              >
+                  <Toolbar sx={{gap: 2}}>
+                      <Box sx={{flexGrow: 1}}/>
+
+                      <Chip
+                          label="⌨️ Shift+Tab"
               onClick={openOverlay}
-              title="Open Overlay (Shift+Tab)"
-            >
-              ⌨️ Shift+Tab
-            </button>
-            
-            <button
-              className="user-menu"
+                          sx={{cursor: 'pointer'}}
+                          variant="outlined"
+                      />
+
+                      <ThemeSwitcher/>
+
+                      <Button
               onClick={() => setCurrentView('profile')}
-              aria-label="Open profile"
+              sx={{
+                  textTransform: 'none',
+                  color: 'text.primary',
+                  gap: 1,
+              }}
             >
               {profile?.avatarUrl ? (
-                <img 
-                  className="user-menu__avatar-img" 
-                  src={profile.avatarUrl} 
-                  alt="Profile"
-                />
+                  <Avatar src={profile.avatarUrl} sx={{width: 32, height: 32}}/>
               ) : (
-                <div className="user-menu__avatar">
+                  <Avatar sx={{width: 32, height: 32, bgcolor: 'primary.main'}}>
                   {user?.firstName?.[0] || user?.username?.[0] || 'U'}
-                </div>
+                  </Avatar>
               )}
-              <span className="user-menu__name">
+                          <Typography variant="body2" fontWeight={600}>
                 {profile?.displayName || user?.firstName || user?.username || 'User'}
-              </span>
-            </button>
+                          </Typography>
+                      </Button>
 
-            <button onClick={logout} className="btn-danger">
+                      <Button variant="contained" color="error" onClick={logout}>
               Logout
-            </button>
-          </div>
-        </header>
+                      </Button>
+                  </Toolbar>
+              </AppBar>
 
-        <div className="app-content">
+              <Box component="main" sx={{flexGrow: 1, p: 3, overflow: 'auto', bgcolor: 'background.default'}}>
           {currentView === 'games' && <GameCatalog onGameSelect={handleGameSelect} />}
           {currentView === 'lobby' && selectedGameId && (
             <LobbyPage gameId={selectedGameId} onBack={handleBackToGames} />
           )}
           {currentView === 'register' && isAdmin() && <GameRegistrationForm />}
           {currentView === 'store' && (
-            <div className="card">
-              <h2>Store</h2>
-              <p>Store coming soon...</p>
-            </div>
+              <Card>
+                  <CardContent>
+                      <Typography variant="h2" gutterBottom>
+                          Store
+                      </Typography>
+                      <Typography color="text.secondary">Store coming soon...</Typography>
+                  </CardContent>
+              </Card>
           )}
-            {currentView === 'friends' && <FriendsPage/>}
+                  {currentView === 'friends' && <FriendsPage/>}
           {currentView === 'chat' && <ChatPage />}
           {currentView === 'profile' && <ProfileView />}
-        </div>
-      </main>
-    </div>
-  )
+              </Box>
+          </Box>
+      </Box>
+  );
 }
 
-export default App
+export default App;
+

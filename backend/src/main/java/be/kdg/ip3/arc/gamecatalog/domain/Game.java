@@ -1,8 +1,11 @@
 package be.kdg.ip3.arc.gamecatalog.domain;
 
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+import be.kdg.ip3.arc.shared.ArcDateTime;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Getter
@@ -14,16 +17,16 @@ public class Game {
     private String iconUrl;
     private String gameUrl;
     private GameStatus status;
-    private final LocalDateTime registeredAt;
-    private LocalDateTime lastHeartbeat;
-    private List<String> achievements;
+    private final ArcDateTime registeredAt;
+    private ArcDateTime lastHeartbeat;
+    private List<AchievementDefinition> achievementDefinitions;
 
     public static final int HEARTBEAT_TIMEOUT_MINUTES = 5;
 
-    public Game(GameId gameId, String name, String description, String version,
+    private Game(GameId gameId, String name, String description, String version,
                  String iconUrl, String gameUrl, GameStatus status,
-                 LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
-                 List<String> achievements) {
+                 ArcDateTime registeredAt, ArcDateTime lastHeartbeat,
+                 List<AchievementDefinition> achievementDefinitions) {
         this.gameId = gameId;
         this.name = name;
         this.description = description;
@@ -33,55 +36,93 @@ public class Game {
         this.status = status;
         this.registeredAt = registeredAt;
         this.lastHeartbeat = lastHeartbeat;
-        this.achievements = achievements;
+        this.achievementDefinitions = achievementDefinitions != null ? new ArrayList<>(achievementDefinitions) : new ArrayList<>();
     }
 
     public static Game create(String name, String description, String version,
-                              String iconUrl, String gameUrl) {
+                              String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Game name cannot be null or empty");
+        }
+        if (name.length() > 100) {
+            throw new IllegalArgumentException("Game name cannot exceed 100 characters");
+        }
+        if (version == null || version.isBlank()) {
+            throw new IllegalArgumentException("Game version cannot be null or empty");
+        }
+        if (gameUrl == null || gameUrl.isBlank()) {
+            throw new IllegalArgumentException("Game URL cannot be null or empty");
+        }
+        if (isInvalidUrl(gameUrl)) {
+            throw new IllegalArgumentException("Game URL must be a valid URL");
+        }
+        if (iconUrl != null && !iconUrl.isBlank() && isInvalidUrl(iconUrl)) {
+            throw new IllegalArgumentException("Icon URL must be a valid URL");
+        }
+
         return new Game(
                 GameId.generate(),
-                name,
-                description,
-                version,
+                name.trim(),
+                description != null ? description.trim() : "",
+                version.trim(),
                 iconUrl,
-                gameUrl,
+                gameUrl.trim(),
                 GameStatus.ACTIVE,
-                LocalDateTime.now(),
-                LocalDateTime.now(),
-                null
+                ArcDateTime.now(),
+                ArcDateTime.now(),
+                achievementDefinitions
         );
     }
 
     public static Game reconstruct(GameId gameId, String name, String description, String version,
                                    String iconUrl, String gameUrl, GameStatus status,
-                                   LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
-                                   List<String> achievements) {
+                                   ArcDateTime registeredAt, ArcDateTime lastHeartbeat,
+                                   List<AchievementDefinition> achievementDefinitions) {
         return new Game(gameId, name, description, version, iconUrl, gameUrl,
-                status, registeredAt, lastHeartbeat, achievements);
+                status, registeredAt, lastHeartbeat, achievementDefinitions);
     }
 
-    public void updateHeartbeat() {
-        this.lastHeartbeat = LocalDateTime.now();
-        this.status = GameStatus.ACTIVE;
+    private static boolean isInvalidUrl(String url) {
+        return url == null || (!url.startsWith("http://") && !url.startsWith("https://"));
     }
 
     public void deactivate() {
         this.status = GameStatus.INACTIVE;
     }
 
-    public boolean isOnline() {
-        return status == GameStatus.ACTIVE &&
-                lastHeartbeat.plusMinutes(HEARTBEAT_TIMEOUT_MINUTES).isAfter(LocalDateTime.now());
+    public void updateHeartbeat() {
+        this.lastHeartbeat = ArcDateTime.now();
+        this.status = GameStatus.ACTIVE;
     }
 
-    public Game updateDetails(String description, String version, String iconUrl,
-                              String gameUrl, List<String> achievements) {
-        this.description = description;
-        this.version = version;
+    public boolean isOnline() {
+        return status == GameStatus.ACTIVE && ArcDateTime.isAfter(lastHeartbeat, ArcDateTime.addMinutes(ArcDateTime.now(), -HEARTBEAT_TIMEOUT_MINUTES));
+    }
+
+    public void updateDetails(String description, String version, String iconUrl,
+                              String gameUrl, List<AchievementDefinition> achievementDefinitions) {
+        if (version == null || version.isBlank()) {
+            throw new IllegalArgumentException("Game version cannot be null or empty");
+        }
+        if (gameUrl == null || gameUrl.isBlank()) {
+            throw new IllegalArgumentException("Game URL cannot be null or empty");
+        }
+        if (isInvalidUrl(gameUrl)) {
+            throw new IllegalArgumentException("Game URL must be a valid URL");
+        }
+        if (iconUrl != null && !iconUrl.isBlank() && isInvalidUrl(iconUrl)) {
+            throw new IllegalArgumentException("Icon URL must be a valid URL");
+        }
+
+        this.description = description != null ? description.trim() : "";
+        this.version = version.trim();
         this.iconUrl = iconUrl;
-        this.gameUrl = gameUrl;
-        this.achievements = achievements;
-        this.lastHeartbeat = LocalDateTime.now();
-        return this;
+        this.gameUrl = gameUrl.trim();
+        this.achievementDefinitions = achievementDefinitions != null ? new ArrayList<>(achievementDefinitions) : new ArrayList<>();
+        this.lastHeartbeat = ArcDateTime.now();
+    }
+
+    public List<AchievementDefinition> getAchievementDefinitions() {
+        return Collections.unmodifiableList(achievementDefinitions);
     }
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { api } from '../../services/api';
-import './GameRegistrationForm.css';
+import React, {useState} from 'react';
+import {Alert, Box, Button, Card, CardContent, Grid, Stack, TextField, Typography,} from '@mui/material';
+import {api} from '../../services/api';
 
 interface GameFormData {
     name: string;
@@ -24,15 +24,15 @@ export const GameRegistrationForm = () => {
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        const {name, value} = e.target;
+        setFormData(prev => ({...prev, [name]: value}));
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             if (file.type !== 'application/json') {
-                setMessage({ type: 'error', text: 'Please upload a JSON file' });
+                setMessage({type: 'error', text: 'Please upload a JSON file'});
                 return;
             }
             setAchievementsFile(file);
@@ -54,7 +54,7 @@ export const GameRegistrationForm = () => {
                         reject(new Error('Invalid achievements format. Expected an array or object with "achievements" property'));
                     }
                 } catch (error) {
-                    reject(new Error('Invalid JSON file', error as Error));
+                    reject(new Error('Invalid JSON file'));
                 }
             };
             reader.onerror = () => reject(new Error('Failed to read file'));
@@ -82,8 +82,8 @@ export const GameRegistrationForm = () => {
                 achievements
             });
 
-            setMessage({ type: 'success', text: `Game "${formData.name}" registered successfully!` });
-            
+            setMessage({type: 'success', text: `Game "${formData.name}" registered successfully!`});
+
             setFormData({
                 name: '',
                 description: '',
@@ -92,123 +92,121 @@ export const GameRegistrationForm = () => {
                 gameUrl: ''
             });
             setAchievementsFile(null);
-            
+
             const fileInput = document.getElementById('achievements-file') as HTMLInputElement;
             if (fileInput) fileInput.value = '';
 
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : 'Failed to register game';
-            setMessage({ type: 'error', text: errorMessage });
+            setMessage({type: 'error', text: errorMessage});
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="game-registration-form">
-            <div className="form-header">
-                <h2>Register New Game</h2>
-                <p className="form-subtitle">Add a new game to the platform catalog</p>
-            </div>
+        <Card sx={{maxWidth: 800, mx: 'auto'}}>
+            <CardContent sx={{p: 4}}>
+                <Box sx={{mb: 3}}>
+                    <Typography variant="h5" gutterBottom>
+                        Register New Game
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Add a new game to the platform catalog
+                    </Typography>
+                </Box>
 
-            {message && (
-                <div className={`alert alert-${message.type}`}>
-                    {message.type === 'success' ? '✓' : '⚠'} {message.text}
-                </div>
-            )}
+                {message && (
+                    <Alert severity={message.type} sx={{mb: 3}}>
+                        {message.text}
+                    </Alert>
+                )}
 
-            <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                    <label htmlFor="name">Game Name *</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        placeholder="Enter game name"
-                        required
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="description">Description *</label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        value={formData.description}
-                        onChange={handleInputChange}
-                        placeholder="Describe the game"
-                        rows={4}
-                        required
-                    />
-                </div>
-
-                <div className="form-row">
-                    <div className="form-group">
-                        <label htmlFor="version">Version *</label>
-                        <input
-                            type="text"
-                            id="version"
-                            name="version"
-                            value={formData.version}
+                <form onSubmit={handleSubmit}>
+                    <Stack spacing={3}>
+                        <TextField
+                            label="Game Name"
+                            name="name"
+                            value={formData.name}
                             onChange={handleInputChange}
-                            placeholder="e.g., 1.0.0"
                             required
+                            fullWidth
                         />
-                    </div>
 
-                    <div className="form-group">
-                        <label htmlFor="iconUrl">Icon URL</label>
-                        <input
-                            type="url"
-                            id="iconUrl"
-                            name="iconUrl"
-                            value={formData.iconUrl}
+                        <TextField
+                            label="Description"
+                            name="description"
+                            value={formData.description}
                             onChange={handleInputChange}
-                            placeholder="https://example.com/icon.png"
+                            multiline
+                            rows={4}
+                            required
+                            fullWidth
                         />
-                    </div>
-                </div>
 
-                <div className="form-group">
-                    <label htmlFor="gameUrl">Game URL *</label>
-                    <input
-                        type="url"
-                        id="gameUrl"
-                        name="gameUrl"
-                        value={formData.gameUrl}
-                        onChange={handleInputChange}
-                        placeholder="https://example.com/game"
-                        required
-                    />
-                </div>
+                        <Grid container spacing={2}>
+                            <Grid size={{xs: 12, sm: 6}}>
+                                <TextField
+                                    label="Version"
+                                    name="version"
+                                    value={formData.version}
+                                    onChange={handleInputChange}
+                                    placeholder="e.g., 1.0.0"
+                                    required
+                                    fullWidth
+                                />
+                            </Grid>
+                            <Grid size={{xs: 12, sm: 6}}>
+                                <TextField
+                                    label="Icon URL"
+                                    name="iconUrl"
+                                    type="url"
+                                    value={formData.iconUrl}
+                                    onChange={handleInputChange}
+                                    placeholder="https://example.com/icon.png"
+                                    fullWidth
+                                />
+                            </Grid>
+                        </Grid>
 
-                <div className="form-group">
-                    <label htmlFor="achievements-file">Achievements (JSON file)</label>
-                    <div className="file-input-wrapper">
-                        <input
-                            type="file"
-                            id="achievements-file"
-                            accept=".json"
-                            onChange={handleFileChange}
+                        <TextField
+                            label="Game URL"
+                            name="gameUrl"
+                            type="url"
+                            value={formData.gameUrl}
+                            onChange={handleInputChange}
+                            placeholder="https://example.com/game"
+                            required
+                            fullWidth
                         />
-                        {achievementsFile && (
-                            <span className="file-name">📄 {achievementsFile.name}</span>
-                        )}
-                    </div>
-                    <small className="form-help">
-                        Upload a JSON file with achievements. Format: <code>["achievement1", "achievement2"]</code> or 
-                        <code>{`{"achievements": [...]}`}</code>
-                    </small>
-                </div>
 
-                <div className="form-actions">
-                    <button type="submit" className="btn-primary" disabled={loading}>
-                        {loading ? 'Registering...' : '✓ Register Game'}
-                    </button>
-                </div>
-            </form>
-        </div>
+                        <Box>
+                            <Typography variant="body2" gutterBottom>
+                                Achievements (JSON file)
+                            </Typography>
+                            <Button variant="outlined" component="label" fullWidth>
+                                {achievementsFile ? `📄 ${achievementsFile.name}` : 'Upload Achievements File'}
+                                <input
+                                    id="achievements-file"
+                                    type="file"
+                                    accept=".json"
+                                    onChange={handleFileChange}
+                                    hidden
+                                />
+                            </Button>
+                            <Typography variant="caption" color="text.secondary" sx={{mt: 1, display: 'block'}}>
+                                Upload a JSON file with achievements. Format: <code>["achievement1",
+                                "achievement2"]</code> or{' '}
+                                <code>{`{"achievements": [...]}`}</code>
+                            </Typography>
+                        </Box>
+
+                        <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth>
+                            {loading ? 'Registering...' : '✓ Register Game'}
+                        </Button>
+                    </Stack>
+                </form>
+            </CardContent>
+        </Card>
     );
 };

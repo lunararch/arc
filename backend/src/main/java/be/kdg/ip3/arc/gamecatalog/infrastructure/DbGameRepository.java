@@ -1,11 +1,11 @@
 package be.kdg.ip3.arc.gamecatalog.infrastructure;
 
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
-import be.kdg.ip3.arc.gamecatalog.domain.GameId;
 import be.kdg.ip3.arc.gamecatalog.domain.GameRepository;
 import be.kdg.ip3.arc.gamecatalog.domain.GameStatus;
 import be.kdg.ip3.arc.gamecatalog.infrastructure.jpa.JpaGameEntity;
 import be.kdg.ip3.arc.gamecatalog.infrastructure.jpa.JpaGameRepository;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import org.springframework.stereotype.Repository;
 
 import java.util.Comparator;
@@ -30,7 +30,7 @@ public class DbGameRepository implements GameRepository {
 
     @Override
     public Optional<Game> findById(GameId gameId) {
-        return jpaGameRepository.findById(gameId.value())
+        return jpaGameRepository.findById(gameId.id())
                 .map(JpaGameEntity::toDomain);
     }
 
@@ -74,18 +74,18 @@ public class DbGameRepository implements GameRepository {
 
     private List<Game> sortAndMapToDomain(List<JpaGameEntity> entities, String sortBy, String sortOrder) {
         boolean ascending = sortOrder == null || !sortOrder.equalsIgnoreCase("desc");
-        
+
         Comparator<JpaGameEntity> comparator = switch (sortBy != null ? sortBy.toLowerCase() : "name") {
             case "date", "registeredat" -> Comparator.comparing(JpaGameEntity::getRegisteredAt);
             case "status" -> Comparator.comparing(e -> e.getStatus().name());
             case "online" -> Comparator.comparing(e -> JpaGameEntity.toDomain(e).isOnline());
             default -> Comparator.comparing(JpaGameEntity::getName, String.CASE_INSENSITIVE_ORDER);
         };
-        
+
         if (!ascending) {
             comparator = comparator.reversed();
         }
-        
+
         return entities.stream()
                 .sorted(comparator)
                 .map(JpaGameEntity::toDomain)
@@ -94,7 +94,7 @@ public class DbGameRepository implements GameRepository {
 
     @Override
     public void delete(GameId gameId) {
-        jpaGameRepository.deleteById(gameId.value());
+        jpaGameRepository.deleteById(gameId.id());
     }
 
     @Override

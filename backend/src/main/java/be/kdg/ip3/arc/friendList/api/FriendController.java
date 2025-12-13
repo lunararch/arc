@@ -3,14 +3,15 @@ package be.kdg.ip3.arc.friendList.api;
 import be.kdg.ip3.arc.friendList.api.dto.*;
 import be.kdg.ip3.arc.friendList.application.FriendshipService;
 import be.kdg.ip3.arc.friendList.domain.Friendship;
-import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.friendList.shared.FriendshipId;
 import be.kdg.ip3.arc.profile.domain.Profile;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -18,23 +19,23 @@ import java.util.stream.Collectors;
 public class FriendController {
 
     private final FriendshipService friendshipService;
-    private final ProfileService profileService;
+    private final ProfileFacade profileFacade;
 
-    public FriendController(FriendshipService friendshipService, ProfileService profileService) {
+    public FriendController(FriendshipService friendshipService, ProfileFacade profileFacade) {
         this.friendshipService = friendshipService;
-        this.profileService = profileService;
+        this.profileFacade = profileFacade;
     }
 
     @GetMapping
     public ResponseEntity<List<FriendWithProfileDto>> getFriends() {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
 
-        List<Friendship> friendships = friendshipService.getFriends();
+        List<Friendship> friendships = friendshipService.getCurrentUserFriends();
         List<FriendWithProfileDto> friends = friendships.stream()
                 .map(friendship -> {
-                    String friendId = friendship.getOtherUserId(currentUserId);
-                    Profile friendProfile = profileService.getProfileById(friendId);
+                    ProfileId friendId = friendship.getOtherProfileId(currentUserId);
+                    Profile friendProfile = profileFacade.getProfileById(friendId);
                     return FriendWithProfileDto.from(friendship, friendProfile);
                 })
                 .collect(Collectors.toList());
@@ -44,7 +45,9 @@ public class FriendController {
 
     @PostMapping("/request")
     public ResponseEntity<FriendshipDto> sendFriendRequest(@RequestBody SendFriendRequestDto request) {
-        Friendship friendship = friendshipService.sendFriendRequest(request.addresseeId());
+
+        ProfileId addresseeId = ProfileId.of(request.addresseeId());
+        Friendship friendship = friendshipService.sendFriendRequest(addresseeId);
         return ResponseEntity.status(HttpStatus.CREATED).body(FriendshipDto.from(friendship));
     }
 
@@ -56,10 +59,10 @@ public class FriendController {
 
     @GetMapping("/requests/received")
     public ResponseEntity<List<FriendRequestDto>> getPendingFriendRequests() {
-        List<Friendship> requests = friendshipService.getPendingFriendRequests();
+        List<Friendship> requests = friendshipService.getPendingReceivedRequests();
         List<FriendRequestDto> requestDtos = requests.stream()
                 .map(friendship -> {
-                    Profile requesterProfile = profileService.getProfileById(friendship.getRequesterId());
+                    Profile requesterProfile = profileFacade.getProfileById(friendship.getRequesterId());
                     return FriendRequestDto.from(friendship, requesterProfile);
                 })
                 .collect(Collectors.toList());
@@ -69,10 +72,10 @@ public class FriendController {
 
     @GetMapping("/requests/sent")
     public ResponseEntity<List<SentFriendRequestDto>> getSentFriendRequests() {
-        List<Friendship> requests = friendshipService.getSentFriendRequests();
+        List<Friendship> requests = friendshipService.getPendingSentRequests();
         List<SentFriendRequestDto> requestDtos = requests.stream()
                 .map(friendship -> {
-                    Profile addresseeProfile = profileService.getProfileById(friendship.getAddresseeId());
+                    Profile addresseeProfile = profileFacade.getProfileById(friendship.getAddresseeId());
                     return SentFriendRequestDto.from(friendship, addresseeProfile);
                 })
                 .collect(Collectors.toList());
@@ -82,53 +85,56 @@ public class FriendController {
 
     @PostMapping("/requests/{friendshipId}/accept")
     public ResponseEntity<FriendshipDto> acceptFriendRequest(@PathVariable String friendshipId) {
-        Friendship friendship = friendshipService.acceptFriendRequest(friendshipId);
+        Friendship friendship = friendshipService.acceptFriendRequest(FriendshipId.of(friendshipId));
         return ResponseEntity.ok(FriendshipDto.from(friendship));
     }
 
     @PostMapping("/requests/{friendshipId}/decline")
     public ResponseEntity<FriendshipDto> declineFriendRequest(@PathVariable String friendshipId) {
-        Friendship friendship = friendshipService.declineFriendRequest(friendshipId);
+        Friendship friendship = friendshipService.declineFriendRequest(FriendshipId.of(friendshipId));
         return ResponseEntity.ok(FriendshipDto.from(friendship));
     }
 
     @DeleteMapping("/requests/{friendshipId}")
     public ResponseEntity<Void> cancelFriendRequest(@PathVariable String friendshipId) {
-        friendshipService.cancelFriendRequest(friendshipId);
+        friendshipService.cancelFriendRequest(FriendshipId.of(friendshipId));
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{friendshipId}")
     public ResponseEntity<Void> removeFriend(@PathVariable String friendshipId) {
-        friendshipService.removeFriend(friendshipId);
+        friendshipService.removeFriend(FriendshipId.of(friendshipId));
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/block")
     public ResponseEntity<FriendshipDto> blockUser(@RequestBody BlockUserDto request) {
-        Friendship friendship = friendshipService.blockUser(request.userId());
+
+        ProfileId userToBlockId = ProfileId.of(request.userId());
+        Friendship friendship = friendshipService.blockUser(userToBlockId);
         return ResponseEntity.status(HttpStatus.CREATED).body(FriendshipDto.from(friendship));
     }
 
     @DeleteMapping("/block/{friendshipId}")
     public ResponseEntity<Void> unblockUser(@PathVariable String friendshipId) {
-        friendshipService.unblockUser(friendshipId);
+        friendshipService.unblockUser(FriendshipId.of(friendshipId));
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/status/{userId}")
     public ResponseEntity<FriendshipDto> getFriendshipStatus(@PathVariable String userId) {
-        Optional<Friendship> friendship = friendshipService.getFriendshipWithUser(userId);
-        return friendship
-                .map(f -> ResponseEntity.ok(FriendshipDto.from(f)))
-                .orElse(ResponseEntity.notFound().build());
+
+        ProfileId userProfileId = ProfileId.of(userId);
+        Friendship friendship = friendshipService.getFriendshipWithUser(userProfileId);
+        return ResponseEntity.ok(FriendshipDto.from(friendship));
     }
 
     @GetMapping("/check/{userId}")
     public ResponseEntity<Boolean> areFriends(@PathVariable String userId) {
-        Profile currentProfile = profileService.getCurrentProfile();
-        String currentUserId = currentProfile.getId().id();
-        boolean areFriends = friendshipService.areFriends(currentUserId, userId);
+        Profile currentProfile = profileFacade.getCurrentProfile();
+        ProfileId currentUserId = currentProfile.getId();
+        ProfileId otherUserId = ProfileId.of(userId);
+        boolean areFriends = friendshipService.areFriends(currentUserId, otherUserId);
         return ResponseEntity.ok(areFriends);
     }
 }

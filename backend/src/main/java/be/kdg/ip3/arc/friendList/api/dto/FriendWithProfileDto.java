@@ -18,7 +18,7 @@ public record FriendWithProfileDto(
                 friendship.getId().id(),
                 friendship.getStatus(),
                 ProfileDto.from(friendProfile),
-                friendship.getCreatedAt()
+                friendship.getCreatedAt().dateTime()
         );
     }
 }

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useOverlay } from '../../context/OverlayContext';
-import type { WindowPosition } from '../../context/OverlayContext';
+import {type ReactNode, useEffect, useRef, useState} from 'react';
+import type {WindowPosition} from '../../context/OverlayContext';
+import {useOverlay} from '../../context/OverlayContext';
 
 interface OverlayWindowProps {
   windowId: string;
@@ -19,29 +19,23 @@ export function OverlayWindow({ windowId, title, icon, children, zIndex }: Overl
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isPinned, setIsPinned] = useState(false);
 
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if ((e.target as HTMLElement).closest('.overlay-window__controls')) return;
-      e.preventDefault();
-      bringToFront(windowId);
-      setIsDragging(true);
-      setDragOffset({
-        x: e.clientX - window.position.x,
-        y: e.clientY - window.position.y,
-      });
-    },
-    [window.position, windowId, bringToFront]
-  );
+    const handleMouseDown = (e: React.MouseEvent) => {
+        if ((e.target as HTMLElement).closest('.overlay-window__controls')) return;
+        e.preventDefault();
+        bringToFront(windowId);
+        setIsDragging(true);
+        setDragOffset({
+            x: e.clientX - window.position.x,
+            y: e.clientY - window.position.y,
+        });
+    };
 
-  const handleResizeMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      bringToFront(windowId);
-      setIsResizing(true);
-    },
-    [windowId, bringToFront]
-  );
+    const handleResizeMouseDown = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        bringToFront(windowId);
+        setIsResizing(true);
+    };
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -120,4 +114,4 @@ export function OverlayWindow({ windowId, title, icon, children, zIndex }: Overl
       <div className="overlay-window__resize-handle" onMouseDown={handleResizeMouseDown} />
     </div>
   );
-};
+}

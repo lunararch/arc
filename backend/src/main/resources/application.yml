@@ -87,7 +87,10 @@ info:
   
 logging:
   level:
-    root: INFO
+    root: WARN
+    be.kdg.ip3.arc: INFO
     org.hibernate.SQL: OFF
     org.hibernate.type.descriptor.sql.BasicBinder: OFF
-    org.springframework.orm.jpa: INFO
+    org.springframework.orm.jpa: WARN
+    org.springframework.security: WARN
+    org.springframework.web: WARN

@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
-import type { ChatRoom, ChatMessage } from '../types/chat';
-import { chatApi } from '../services/chatApi';
-import { useActiveGame } from './ActiveGameContext';
+import {createContext, type ReactNode, useContext, useEffect, useState, useRef} from 'react';
+import type {ChatMessage, ChatRoom} from '../types/chat';
+import {chatApi} from '../services/chatApi';
+import {useActiveGame} from './ActiveGameContext';
 
 interface ChatContextType {
   activeChatRoom: ChatRoom | null;
@@ -40,6 +40,19 @@ export function ChatProvider({ children }: ChatProviderProps) {
   const [lastMessageTime, setLastMessageTime] = useState<string | null>(null);
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
   const [offset, setOffset] = useState(0);
+  
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const activeChatRoomRef = useRef(activeChatRoom);
+  const lastMessageTimeRef = useRef(lastMessageTime);
+  const messagesRef = useRef(messages);
+  const offsetRef = useRef(offset);
+  
+  useEffect(() => {
+    activeChatRoomRef.current = activeChatRoom;
+    lastMessageTimeRef.current = lastMessageTime;
+    messagesRef.current = messages;
+    offsetRef.current = offset;
+  }, [activeChatRoom, lastMessageTime, messages, offset]);
 
   useEffect(() => {
     if (activeGame?.lobbyId) {
@@ -72,7 +85,6 @@ export function ChatProvider({ children }: ChatProviderProps) {
               playerIds: activeGame.participantIds,
             })
               .then((room) => {
-                // Room can be null/undefined for singleplayer games (204 No Content)
                 if (room) {
                   setGameChatRoom(room);
                   if (!activeChatRoom) {
@@ -93,7 +105,7 @@ export function ChatProvider({ children }: ChatProviderProps) {
     }
   }, [activeGame?.lobbyId, activeGame?.gameName, activeGame?.participantIds, activeChatRoom]);
 
-  const loadMessages = useCallback(async (roomId: string) => {
+  const loadMessages = async (roomId: string) => {
     setIsLoadingMessages(true);
     setOffset(0);
     try {
@@ -108,27 +120,43 @@ export function ChatProvider({ children }: ChatProviderProps) {
     } finally {
       setIsLoadingMessages(false);
     }
-  }, []);
+  };
 
-  const loadMoreMessages = useCallback(async () => {
-    if (!activeChatRoom) return;
+  const loadMoreMessages = async () => {
+    const currentRoom = activeChatRoomRef.current;
+    if (!currentRoom) return;
     
-    const newOffset = offset + 50;
+    const currentOffset = offsetRef.current;
+    const newOffset = currentOffset + 50;
     try {
-      const moreMessages = await chatApi.getMessages(activeChatRoom.id, 50, newOffset);
+      const moreMessages = await chatApi.getMessages(currentRoom.id, 50, newOffset);
       setMessages((prev) => [...moreMessages, ...prev]);
       setOffset(newOffset);
     } catch (error) {
       console.error('Failed to load more messages:', error);
     }
-  }, [activeChatRoom, offset]);
+  };
 
   useEffect(() => {
-    if (!activeChatRoom || !lastMessageTime) return;
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
 
-    const pollInterval = setInterval(async () => {
+    if (!activeChatRoom) {
+      return;
+    }
+
+    pollIntervalRef.current = setInterval(async () => {
+      const currentRoom = activeChatRoomRef.current;
+      const currentTime = lastMessageTimeRef.current;
+      
+      if (!currentRoom || !currentTime) {
+        return;
+      }
+
       try {
-        const newMessages = await chatApi.getMessagesSince(activeChatRoom.id, lastMessageTime);
+        const newMessages = await chatApi.getMessagesSince(currentRoom.id, currentTime);
         if (newMessages.length > 0) {
           setMessages((prev) => {
             const existingIds = new Set(prev.map((m) => m.id));
@@ -140,10 +168,22 @@ export function ChatProvider({ children }: ChatProviderProps) {
       } catch (error) {
         console.error('Failed to poll for new messages:', error);
       }
-    }, 2000);
+    }, 3000);
 
-    return () => clearInterval(pollInterval);
-  }, [activeChatRoom, lastMessageTime]);
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+  }, [activeChatRoom?.id]);
+
+  const markAsRead = (roomId: string) => {
+    setUnreadCounts((prev) => ({
+      ...prev,
+      [roomId]: 0,
+    }));
+  };
 
   useEffect(() => {
     if (activeChatRoom) {
@@ -153,27 +193,21 @@ export function ChatProvider({ children }: ChatProviderProps) {
       setMessages([]);
       setLastMessageTime(null);
     }
-  }, [activeChatRoom, loadMessages]);
+  }, [activeChatRoom?.id]);
 
-  const sendMessage = useCallback(async (content: string) => {
-    if (!activeChatRoom || !content.trim()) return;
+  const sendMessage = async (content: string) => {
+    const currentRoom = activeChatRoomRef.current;
+    if (!currentRoom || !content.trim()) return;
 
     try {
-      const newMessage = await chatApi.sendMessage(activeChatRoom.id, { content: content.trim() });
+      const newMessage = await chatApi.sendMessage(currentRoom.id, { content: content.trim() });
       setMessages((prev) => [...prev, newMessage]);
       setLastMessageTime(newMessage.sentAt);
     } catch (error) {
       console.error('Failed to send message:', error);
       throw error;
     }
-  }, [activeChatRoom]);
-
-  const markAsRead = useCallback((roomId: string) => {
-    setUnreadCounts((prev) => ({
-      ...prev,
-      [roomId]: 0,
-    }));
-  }, []);
+  };
 
   return (
     <ChatContext.Provider

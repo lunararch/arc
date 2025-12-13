@@ -1,4 +1,5 @@
 import {getKeycloak} from '../keycloak';
+import type { PlayerStats, GameAchievements, AchievementWithGame } from '../types/statistics';
 
 const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api/platform';
 
@@ -92,10 +93,19 @@ interface Friend {
     username: string;
 }
 
-interface Achievement {
-    id: string;
+export interface Achievement {
+    achievementId: string;
+    profileId: string;
+    gameId: string;
+    achievementCode: string;
+    description: string | null;
+    unlockedAt: string;
+}
+
+export interface AvailableAchievement {
+    code: string;
     name: string;
-    description?: string;
+    description: string;
 }
 
 interface Analytics {
@@ -109,6 +119,12 @@ export interface GameRegistrationResponse {
     message?: string;
 }
 
+export interface AchievementDefinition {
+    code: string;
+    name: string;
+    description: string;
+}
+
 export interface GameCatalogEntry {
     gameId: string;
     name: string;
@@ -120,18 +136,27 @@ export interface GameCatalogEntry {
     registeredAt: string;
     lastHeartbeat: string;
     isOnline: boolean;
-    achievements?: string[];
+    achievements?: AchievementDefinition[];
+    currentPlayersCount: number;
 }
 
 export const api = {
-    getProfile: () => apiCall<UserProfile>('/profile/me'),
-    getProfileById: (id: string) => apiCall<UserProfile>(`/profile/${id}`),
-    updateProfile: (data: { displayName?: string; avatarUrl?: string; bio?: string }) => apiCall<UserProfile>('/profile/me', {
-        method: 'PUT',
-        body: JSON.stringify(data)
-    }),
+    getProfile: () => {
+        return apiCall<UserProfile>('/profile/me');
+    },
+    getProfileById: (id: string) => {
+        return apiCall<UserProfile>(`/profile/${id}`);
+    },
+    updateProfile: (data: { displayName?: string; avatarUrl?: string; bio?: string }) => {
+        return apiCall<UserProfile>('/profile/me', {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+    },
 
-    getAvailableGames: () => apiCall<Game[]>('/games/available'),
+    getAvailableGames: () => {
+        return apiCall<Game[]>('/games/available');
+    },
     
     getAllGames: (params?: {
         search?: string;
@@ -167,7 +192,9 @@ export const api = {
         const query = queryParams.toString();
         return apiCall<GameCatalogEntry[]>(`/games/active${query ? `?${query}` : ''}`);
     },
-    getGameById: (gameId: string) => apiCall<GameCatalogEntry>(`/games/${gameId}`),
+    getGameById: (gameId: string) => {
+        return apiCall<GameCatalogEntry>(`/games/${gameId}`);
+    },
     registerGame: (data: {
         name: string;
         description: string;
@@ -175,28 +202,74 @@ export const api = {
         iconUrl?: string;
         gameUrl: string;
         achievements?: string[];
-    }) => apiCall<GameRegistrationResponse>('/games/register', {
-        method: 'POST',
-        body: JSON.stringify(data)
-    }),
+    }) => {
+        return apiCall<GameRegistrationResponse>('/games/register', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    },
+
+    startGame: (gameId: string) => {
+        return apiCall<void>(`/games/${gameId}/play`, {
+            method: 'POST'
+        });
+    },
+
+    joinLobby: (gameId: string) => {
+        return apiCall<void>(`/lobby/${gameId}/join`, {
+            method: 'POST'
+        });
+    },
+
+    getFriends: () => {
+        return apiCall<Friend[]>('/friends');
+    },
+    addFriend: (username: string) => {
+        return apiCall<void>(`/friends/${username}`, {
+            method: 'POST'
+        });
+    },
+
+    searchUsers: (query: string, limit: number = 10) => {
+        return apiCall<UserProfile[]>(`/profile/search?query=${encodeURIComponent(query)}&limit=${limit}`);
+    },
+
+    getAchievements: () => {
+        return apiCall<Achievement[]>('/achievements/me');
+    },
     
-    startGame: (gameId: string) => apiCall<void>(`/games/${gameId}/play`, {
-        method: 'POST'
-    }),
+    getAchievementsForGame: (gameId: string) => {
+        return apiCall<{
+            unlocked: Achievement[];
+            available: AvailableAchievement[];
+        }>(`/achievements/me/game/${gameId}/with-available`);
+    },
 
-    joinLobby: (gameId: string) => apiCall<void>(`/lobby/${gameId}/join`, {
-        method: 'POST'
-    }),
+    getAnalytics: () => {
+        return apiCall<Analytics>('/admin/analytics');
+    },
 
-    getFriends: () => apiCall<Friend[]>('/friends'),
-    addFriend: (username: string) => apiCall<void>(`/friends/${username}`, {
-        method: 'POST'
-    }),
-
-    searchUsers: (query: string, limit: number = 10) =>
-        apiCall<UserProfile[]>(`/profile/search?query=${encodeURIComponent(query)}&limit=${limit}`),
-
-    getAchievements: () => apiCall<Achievement[]>('/achievements'),
-
-    getAnalytics: () => apiCall<Analytics>('/admin/analytics')
+    getMyStatistics: () => {
+        return apiCall<PlayerStats>('/statistics/me');
+    },
+    
+    getProfileStatistics: (profileId: string) => {
+        return apiCall<PlayerStats>(`/statistics/profile/${profileId}`);
+    },
+    
+    getMyAchievementsByGame: () => {
+        return apiCall<GameAchievements[]>('/statistics/me/achievements');
+    },
+    
+    getProfileAchievementsByGame: (profileId: string) => {
+        return apiCall<GameAchievements[]>(`/statistics/profile/${profileId}/achievements`);
+    },
+    
+    getAllMyAchievements: () => {
+        return apiCall<AchievementWithGame[]>('/statistics/me/achievements/all');
+    },
+    
+    getAllProfileAchievements: (profileId: string) => {
+        return apiCall<AchievementWithGame[]>(`/statistics/profile/${profileId}/achievements/all`);
+    }
 };

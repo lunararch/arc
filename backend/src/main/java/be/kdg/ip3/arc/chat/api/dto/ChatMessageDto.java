@@ -18,12 +18,12 @@ public record ChatMessageDto(
         return new ChatMessageDto(
                 message.getId().id(),
                 message.getChatRoomId().id(),
-                message.getSenderId(),
+                message.getSenderId().id(),
                 message.getSenderUsername(),
                 message.getContent(),
-                message.getSentAt(),
+                message.getSentAt().dateTime(),
                 message.isEdited(),
-                message.getEditedAt()
+                message.getEditedAt() != null ? message.getEditedAt().dateTime() : null
         );
     }
 }

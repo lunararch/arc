@@ -23,12 +23,12 @@ public record OverlaySessionDTO(
     public static OverlaySessionDTO from(OverlaySession session) {
         return new OverlaySessionDTO(
                 session.getSessionId().id(),
-                session.getUserId(),
-                session.getCurrentGameId(),
-                session.getCurrentLobbyId(),
+                session.getUserId().id(),
+                session.getCurrentGameId().id(),
+                session.getCurrentLobbyId().id(),
                 session.getState(),
-                session.getCreatedAt(),
-                session.getLastActivityAt(),
+                session.getCreatedAt().dateTime(),
+                session.getLastActivityAt().dateTime(),
                 session.isChatWindowOpen(),
                 session.isFriendsWindowOpen(),
                 session.isGameInfoWindowOpen(),

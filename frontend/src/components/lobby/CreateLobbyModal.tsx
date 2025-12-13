@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import type { CreateLobbyRequest } from '../../types/lobby';
+import {useState} from 'react';
+import {Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField,} from '@mui/material';
+import type {CreateLobbyRequest} from '../../types/lobby';
 
 interface CreateLobbyModalProps {
   gameId: string;
@@ -24,58 +25,48 @@ export default function CreateLobbyModal({ gameId, gameName, onSubmit, onClose }
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <h2>Create Lobby</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="lobbyName">Lobby Name</label>
-            <input
-              id="lobbyName"
-              type="text"
+      <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
+          <DialogTitle>Create Lobby</DialogTitle>
+          <form onSubmit={handleSubmit}>
+              <DialogContent>
+                  <Stack spacing={3}>
+                      <TextField
+                          label="Lobby Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              placeholder="Enter lobby name"
+                          fullWidth
+                          autoFocus
             />
-          </div>
 
-          <div className="form-group">
-            <label htmlFor="minPlayers">Min Players</label>
-            <input
-              id="minPlayers"
+                      <TextField
+                          label="Min Players"
               type="number"
-              min="1"
-              max={maxPlayers}
+                          inputProps={{min: 1, max: maxPlayers}}
               value={minPlayers}
               onChange={(e) => setMinPlayers(parseInt(e.target.value))}
               required
+                          fullWidth
             />
-          </div>
 
-          <div className="form-group">
-            <label htmlFor="maxPlayers">Max Players</label>
-            <input
-              id="maxPlayers"
+                      <TextField
+                          label="Max Players"
               type="number"
-              min={minPlayers}
-              max="10"
+                          inputProps={{min: minPlayers, max: 10}}
               value={maxPlayers}
               onChange={(e) => setMaxPlayers(parseInt(e.target.value))}
               required
+                          fullWidth
             />
-          </div>
-
-          <div className="form-actions">
-            <button type="button" onClick={onClose} className="btn-secondary">
-              Cancel
-            </button>
-            <button type="submit" className="btn-primary">
-              Create Lobby
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+                  </Stack>
+              </DialogContent>
+              <DialogActions>
+                  <Button onClick={onClose}>Cancel</Button>
+                  <Button type="submit" variant="contained">
+                      Create Lobby
+                  </Button>
+              </DialogActions>
+          </form>
+      </Dialog>
   );
 }

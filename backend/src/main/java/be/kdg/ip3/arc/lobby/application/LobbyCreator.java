@@ -1,7 +1,8 @@
 package be.kdg.ip3.arc.lobby.application;
 
-import be.kdg.ip3.arc.lobby.api.dto.CreateLobbyRequest;
+import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -14,20 +15,20 @@ public class LobbyCreator {
         this.lobbyService = lobbyService;
     }
 
-    public Lobby createRematchLobby(String platformGameId, String externalGameId, List<String> playerIds) {
-        String host = (playerIds != null && !playerIds.isEmpty()) ? playerIds.getFirst() : "system";
-        CreateLobbyRequest req = new CreateLobbyRequest(platformGameId, "Rematch - " + externalGameId, 2, 2);
-        Lobby created = lobbyService.createLobby(host, req);
+    public Lobby createRematchLobby(GameId platformGameId, String externalGameId, List<ProfileId> playerIds) {
+        ProfileId host = (playerIds != null && !playerIds.isEmpty()) ? playerIds.getFirst() : null;
+        String lobbyName = "Rematch - " + externalGameId;
+        Lobby created = lobbyService.createLobby(host, platformGameId, lobbyName, 2, 2);
 
-        lobbyService.setExternalGameId(created.getLobbyId().id(), externalGameId);
+        lobbyService.updateExternalGameId(created.getLobbyId(), GameId.of(externalGameId));
 
         int added = 1;
         if (playerIds != null) {
-            for (String pid : playerIds) {
+            for (ProfileId pid : playerIds) {
                 if (pid == null) continue;
                 if (pid.equals(created.getHostUserId())) continue;
                 try {
-                    lobbyService.joinLobby(created.getLobbyId().id(), pid);
+                    lobbyService.joinLobby(created.getLobbyId(), pid);
                     added++;
                 } catch (Exception ignored) {
                 }
@@ -36,7 +37,7 @@ public class LobbyCreator {
 
         if (added >= 2) {
             try {
-                lobbyService.startGame(created.getLobbyId().id(), created.getHostUserId());
+                lobbyService.startGame(created.getLobbyId(), created.getHostUserId());
             } catch (Exception ignored) {
             }
         }

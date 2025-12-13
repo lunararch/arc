@@ -16,11 +16,11 @@ public record FriendshipDto(
     public static FriendshipDto from(Friendship friendship) {
         return new FriendshipDto(
                 friendship.getId().id(),
-                friendship.getRequesterId(),
-                friendship.getAddresseeId(),
+                friendship.getRequesterId().id(),
+                friendship.getAddresseeId().id(),
                 friendship.getStatus(),
-                friendship.getCreatedAt(),
-                friendship.getUpdatedAt()
+                friendship.getCreatedAt().dateTime(),
+                friendship.getUpdatedAt().dateTime()
         );
     }
 }

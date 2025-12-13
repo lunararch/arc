@@ -21,13 +21,13 @@ public class GameRegistrationRequest {
     @NotBlank(message = "Game URL is required")
     private String gameUrl;
 
-    private List<String> achievements;
+    private List<AchievementDefinitionDto> achievements;
 
     public GameRegistrationRequest() {
     }
 
     public GameRegistrationRequest(String name, String description, String version,
-                                   String iconUrl, String gameUrl, List<String> achievements) {
+                                   String iconUrl, String gameUrl, List<AchievementDefinitionDto> achievements) {
         this.name = name;
         this.description = description;
         this.version = version;

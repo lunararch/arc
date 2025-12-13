@@ -1,6 +1,23 @@
-import { GameCard } from './GameCard';
-import './GameCatalog.css';
-import { useDebounce, useGameFilters, useGameCatalog } from '../../hooks';
+import {
+    Box,
+    Button,
+    CircularProgress,
+    FormControl,
+    Grid,
+    IconButton,
+    InputAdornment,
+    InputLabel,
+    MenuItem,
+    Pagination,
+    Select,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
+import {Search, SwapVert} from '@mui/icons-material';
+
+import {GameCard} from './GameCard';
+import {useDebounce, useGameCatalog, useGameFilters} from '../../hooks';
 
 interface GameCatalogProps {
     onGameSelect: (gameId: string) => void;
@@ -13,175 +30,175 @@ export const GameCatalog = ({ onGameSelect }: GameCatalogProps) => {
 
     const { games, loading, error, totalPages } = catalogState;
     const { loadGames } = catalogActions;
-    
+
     const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
         filterActions.setSearchTerm(e.target.value);
     };
-    
-    const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+
+    const handleSortChange = (e: any) => {
         filterActions.setSortBy(e.target.value);
     };
-    
-    const handlePageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+
+    const handlePageSizeChange = (e: any) => {
         filterActions.setPageSize(Number(e.target.value));
     };
-    
-    const handlePageChange = (newPage: number) => {
-        if (newPage >= 0 && newPage < totalPages) {
-            filterActions.setCurrentPage(newPage);
-        }
+
+    const handlePageChange = (_event: React.ChangeEvent<unknown>, newPage: number) => {
+        filterActions.setCurrentPage(newPage - 1);
     };
 
     if (loading) {
         return (
-            <div className="game-catalog">
-                <div className="game-catalog__header">
-                    <h2>Game Catalog</h2>
-                </div>
-                <div className="game-catalog__loading">
-                    <div className="spinner"></div>
-                    <p>Loading games...</p>
-                </div>
-            </div>
+            <Box>
+                <Typography variant="h2" gutterBottom>
+                    Game Catalog
+                </Typography>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        py: 8,
+                        gap: 2,
+                    }}
+                >
+                    <CircularProgress size={60}/>
+                    <Typography>Loading games...</Typography>
+                </Box>
+            </Box>
         );
     }
 
     if (error) {
         return (
-            <div className="game-catalog">
-                <div className="game-catalog__header">
-                    <h2>Game Catalog</h2>
-                </div>
-                <div className="game-catalog__error">
-                    <p>⚠️ {error}</p>
-                    <button className="btn-primary" onClick={loadGames}>
+            <Box>
+                <Typography variant="h2" gutterBottom>
+                    Game Catalog
+                </Typography>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        py: 8,
+                        gap: 2,
+                    }}
+                >
+                    <Typography color="error">⚠️ {error}</Typography>
+                    <Button variant="contained" onClick={loadGames}>
                         Try Again
-                    </button>
-                </div>
-            </div>
+                    </Button>
+                </Box>
+            </Box>
         );
     }
 
     return (
-        <div className="game-catalog">
-            <div className="game-catalog__header">
-                <h2>Game Catalog</h2>
-                <div className="game-catalog__filters">
-                    <button 
-                        className={filters.filter === 'all' ? 'btn-primary' : ''}
+        <Box>
+            <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3}}>
+                <Typography variant="h2">Game Catalog</Typography>
+                <Stack direction="row" spacing={1}>
+                    <Button
+                        variant={filters.filter === 'all' ? 'contained' : 'outlined'}
                         onClick={() => filterActions.setFilter('all')}
                     >
                         All Games
-                    </button>
-                    <button 
-                        className={filters.filter === 'active' ? 'btn-primary' : ''}
+                    </Button>
+                    <Button
+                        variant={filters.filter === 'active' ? 'contained' : 'outlined'}
                         onClick={() => filterActions.setFilter('active')}
                     >
                         Active Only
-                    </button>
-                </div>
-            </div>
+                    </Button>
+                </Stack>
+            </Box>
 
-            <div className="game-catalog__controls">
-                <div className="game-catalog__search">
-                    <input
-                        type="text"
-                        placeholder="Search games..."
-                        value={filters.searchTerm}
-                        onChange={handleSearch}
-                        className="search-input"
-                    />
-                    <span className="search-icon">🔍</span>
-                </div>
+            <Stack direction={{xs: 'column', md: 'row'}} spacing={2} sx={{mb: 3}}>
+                <TextField
+                    fullWidth
+                    placeholder="Search games..."
+                    value={filters.searchTerm}
+                    onChange={handleSearch}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search/>
+                            </InputAdornment>
+                        ),
+                    }}
+                />
 
-                <div className="game-catalog__sort">
-                    <label>Sort by:</label>
-                    <select value={filters.sortBy} onChange={handleSortChange} className="sort-select">
-                        <option value="name">Name</option>
-                        <option value="date">Date Added</option>
-                        <option value="status">Status</option>
-                        <option value="online">Online Status</option>
-                    </select>
-                    <button 
-                        className="sort-order-btn" 
+                <Stack direction="row" spacing={1} sx={{minWidth: {md: 400}}}>
+                    <FormControl sx={{flexGrow: 1}}>
+                        <InputLabel>Sort by</InputLabel>
+                        <Select value={filters.sortBy} onChange={handleSortChange} label="Sort by">
+                            <MenuItem value="name">Name</MenuItem>
+                            <MenuItem value="date">Date Added</MenuItem>
+                            <MenuItem value="status">Status</MenuItem>
+                            <MenuItem value="online">Online Status</MenuItem>
+                        </Select>
+                    </FormControl>
+
+                    <IconButton
                         onClick={filterActions.toggleSortOrder}
                         title={filters.sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+                        sx={{border: 1, borderColor: 'divider'}}
                     >
-                        {filters.sortOrder === 'asc' ? '↑' : '↓'}
-                    </button>
-                </div>
+                        <SwapVert sx={{transform: filters.sortOrder === 'desc' ? 'rotate(180deg)' : 'none'}}/>
+                    </IconButton>
 
-                <div className="game-catalog__page-size">
-                    <label>Per page:</label>
-                    <select value={filters.pageSize} onChange={handlePageSizeChange} className="page-size-select">
-                        <option value="12">12</option>
-                        <option value="24">24</option>
-                        <option value="48">48</option>
-                        <option value="96">96</option>
-                    </select>
-                </div>
-            </div>
+                    <FormControl sx={{minWidth: 120}}>
+                        <InputLabel>Per page</InputLabel>
+                        <Select value={filters.pageSize} onChange={handlePageSizeChange} label="Per page">
+                            <MenuItem value={12}>12</MenuItem>
+                            <MenuItem value={24}>24</MenuItem>
+                            <MenuItem value={48}>48</MenuItem>
+                            <MenuItem value={96}>96</MenuItem>
+                        </Select>
+                    </FormControl>
+                </Stack>
+            </Stack>
 
             {games.length === 0 && !loading ? (
-                <div className="game-catalog__empty">
-                    <p className="text-lg text-muted">
-                        {filters.searchTerm ? '🔍 No games found matching your search' : '🎮 No games registered yet'}
-                    </p>
-                    <p className="text-sm text-secondary">
-                        {filters.searchTerm ? 'Try a different search term' : 'Games will appear here once they register with the platform'}
-                    </p>
-                </div>
+                <Box sx={{textAlign: 'center', py: 8}}>
+                    <Typography variant="h6" color="text.secondary" gutterBottom>
+                        {filters.searchTerm
+                            ? '🔍 No games found matching your search'
+                            : '🎮 No games registered yet'}
+                    </Typography>
+                    <Typography variant="body2" color="text.disabled">
+                        {filters.searchTerm
+                            ? 'Try a different search term'
+                            : 'Games will appear here once they register with the platform'}
+                    </Typography>
+                </Box>
             ) : (
                 <>
-                    <div className="game-catalog__grid">
+                    <Grid container spacing={3}>
                         {games.map((game) => (
-                            <GameCard 
-                                key={game.gameId} 
-                                game={game} 
-                                onSelect={onGameSelect}
-                            />
+                            <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={game.gameId}>
+                                <GameCard game={game} onSelect={() => onGameSelect(game.gameId)}/>
+                            </Grid>
                         ))}
-                    </div>
-                    
+                    </Grid>
+
                     {totalPages > 1 && (
-                        <div className="game-catalog__pagination">
-                            <button
-                                className="pagination-btn"
-                                onClick={() => handlePageChange(0)}
-                                disabled={filters.currentPage === 0}
-                            >
-                                ⏮ First
-                            </button>
-                            <button
-                                className="pagination-btn"
-                                onClick={() => handlePageChange(filters.currentPage - 1)}
-                                disabled={filters.currentPage === 0}
-                            >
-                                ← Prev
-                            </button>
-                            
-                            <div className="pagination-info">
-                                Page {filters.currentPage + 1} of {totalPages}
-                            </div>
-                            
-                            <button
-                                className="pagination-btn"
-                                onClick={() => handlePageChange(filters.currentPage + 1)}
-                                disabled={filters.currentPage >= totalPages - 1}
-                            >
-                                Next →
-                            </button>
-                            <button
-                                className="pagination-btn"
-                                onClick={() => handlePageChange(totalPages - 1)}
-                                disabled={filters.currentPage >= totalPages - 1}
-                            >
-                                Last ⏭
-                            </button>
-                        </div>
+                        <Box sx={{display: 'flex', justifyContent: 'center', mt: 4}}>
+                            <Pagination
+                                count={totalPages}
+                                page={filters.currentPage + 1}
+                                onChange={handlePageChange}
+                                color="primary"
+                                size="large"
+                                showFirstButton
+                                showLastButton
+                            />
+                        </Box>
                     )}
                 </>
             )}
-        </div>
+        </Box>
     );
 };

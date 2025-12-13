@@ -1,8 +1,8 @@
-import { useRef, useEffect } from 'react';
-import type { ChatMessage as ChatMessageType } from '../../types/chat';
-import { useAuth } from '../../context/AuthContext';
-import './chat.css';
-import {useUserProfile} from "../../hooks/useChat.ts";
+import {useEffect, useRef} from 'react';
+import {Avatar, Box, Chip, Paper, Stack, Typography} from '@mui/material';
+import type {ChatMessage as ChatMessageType} from '../../types/chat';
+import {useAuth} from '../../context/AuthContext';
+import {useUserProfile} from '../../hooks/useChat.ts';
 
 interface ChatMessageProps {
   message: ChatMessageType;
@@ -24,35 +24,57 @@ export function ChatMessage({ message, isOwn, showMeta }: ChatMessageProps) {
 
   const avatar = profile?.avatarUrl;
 
-  const rootClass = isOwn ? 'chat-message chat-message--own own' : 'chat-message chat-message--other other';
-
   return (
-    <div className={rootClass}>
-      <div className="chat-message-avatar">
+      <Box
+          sx={{
+              display: 'flex',
+              gap: 1,
+              mb: showMeta ? 2 : 0.5,
+              flexDirection: isOwn ? 'row-reverse' : 'row',
+              alignItems: 'flex-end',
+          }}
+      >
+          <Box sx={{width: 32, height: 32, flexShrink: 0}}>
         {showMeta && !isOwn ? (
           avatar ? (
-            <img src={avatar} alt={profile?.displayName || profile?.username || message.senderUsername} className="chat-message-avatar-img" />
+              <Avatar src={avatar} sx={{width: 32, height: 32}}/>
           ) : (
-            <div className="chat-message-avatar-placeholder">{(profile?.displayName || message.senderUsername || '?').charAt(0).toUpperCase()}</div>
+              <Avatar sx={{width: 32, height: 32, bgcolor: 'primary.main'}}>
+                  {(profile?.displayName || message.senderUsername || '?').charAt(0).toUpperCase()}
+              </Avatar>
           )
-        ) : (
-          <div style={{ width: 32, height: 32 }} />
-        )}
-      </div>
+        ) : null}
+          </Box>
 
-      <div className="chat-message-content">
-        <div className="chat-message__header">
-          {showMeta ? (
-              <>
-                <span className="chat-message__sender">{message.senderUsername}</span>
-                <span className="chat-message__time">{formatTime(message.sentAt)}</span>
-              </>
-            ) : null}
-          {message.edited && <span className="chat-message__edited">(edited)</span>}
-        </div>
-        <div className="chat-message__content">{message.content}</div>
-      </div>
-    </div>
+          <Box sx={{maxWidth: '70%', display: 'flex', flexDirection: 'column', gap: 0.5}}>
+              {showMeta && (
+                  <Stack direction="row" spacing={1} sx={{px: 1, alignItems: 'center'}}>
+                      <Typography variant="caption" fontWeight={600}>
+                          {message.senderUsername}
+                      </Typography>
+                      <Typography variant="caption" color="text.disabled">
+                          {formatTime(message.sentAt)}
+                      </Typography>
+                      {message.edited && (
+                          <Typography variant="caption" color="text.disabled" fontStyle="italic">
+                              (edited)
+                          </Typography>
+                      )}
+                  </Stack>
+              )}
+              <Paper
+                  sx={{
+                      px: 2,
+                      py: 1,
+                      bgcolor: isOwn ? 'primary.main' : 'background.paper',
+                      color: isOwn ? 'primary.contrastText' : 'text.primary',
+                      borderRadius: 2,
+                  }}
+              >
+                  <Typography variant="body2">{message.content}</Typography>
+              </Paper>
+          </Box>
+      </Box>
   );
 }
 
@@ -82,36 +104,43 @@ export function ChatMessageList({ messages, isLoading, onLoadMore, hasMore, comp
 
   if (isLoading && messages.length === 0) {
     return (
-      <div className="chat-message-list chat-message-list--loading">
-        <div className="chat-message-list__loader">Loading messages...</div>
-      </div>
+        <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', py: 4}}>
+            <Typography color="text.secondary">Loading messages...</Typography>
+        </Box>
     );
   }
 
   if (messages.length === 0) {
     return (
-      <div className="chat-message-list chat-message-list--empty">
-        <div className="chat-message-list__empty-text">
+        <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', py: 4}}>
+            <Typography color="text.secondary">
           No messages yet. Start the conversation!
-        </div>
-      </div>
+            </Typography>
+        </Box>
     );
   }
 
   return (
-    <div 
-      className="chat-message-list" 
+      <Box
       ref={containerRef}
       onScroll={handleScroll}
+      sx={{
+          flexGrow: 1,
+          overflowY: 'auto',
+          p: 2,
+          display: 'flex',
+          flexDirection: 'column',
+      }}
     >
-      {hasMore && (
-        <button 
-          className="chat-message-list__load-more"
-          onClick={onLoadMore}
-          disabled={isLoading}
-        >
-          {isLoading ? 'Loading...' : 'Load more messages'}
-        </button>
+          {hasMore && onLoadMore && (
+              <Box sx={{display: 'flex', justifyContent: 'center', mb: 2}}>
+                  <Chip
+                      label={isLoading ? 'Loading...' : 'Load more messages'}
+                      onClick={onLoadMore}
+                      disabled={isLoading}
+                      clickable
+                  />
+              </Box>
       )}
       {(() => {
         const TIME_GAP_MS = 10 * 60 * 1000;
@@ -143,6 +172,6 @@ export function ChatMessageList({ messages, isLoading, onLoadMore, hasMore, comp
         });
       })()}
       <div ref={messagesEndRef} />
-    </div>
+      </Box>
   );
 }

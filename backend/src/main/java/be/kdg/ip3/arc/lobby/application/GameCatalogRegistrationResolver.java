@@ -1,23 +1,20 @@
 package be.kdg.ip3.arc.lobby.application;
 
-import be.kdg.ip3.arc.gamecatalog.application.GameCatalogService;
-import be.kdg.ip3.arc.gamecatalog.exceptions.GameNotFoundException;
+import be.kdg.ip3.arc.gamecatalog.shared.GameCatalogFacade;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
 
 @Component
 public class GameCatalogRegistrationResolver implements GameRegistrationResolver {
-    private final GameCatalogService gameCatalogService;
+    private final GameCatalogFacade gameCatalogFacade;
 
-    public GameCatalogRegistrationResolver(GameCatalogService gameCatalogService) {
-        this.gameCatalogService = gameCatalogService;
+    public GameCatalogRegistrationResolver(GameCatalogFacade gameCatalogFacade) {
+        this.gameCatalogFacade = gameCatalogFacade;
     }
 
     @Override
     public String resolve(String gameType) {
         String mapped = mapGameTypeToName(gameType);
-        return gameCatalogService.findGameIdByNameIgnoreCase(mapped).orElse("REMATCH");
+        return gameCatalogFacade.findGameIdByNameIgnoreCase(mapped).orElse("REMATCH");
     }
 
     private String mapGameTypeToName(String gameType) {

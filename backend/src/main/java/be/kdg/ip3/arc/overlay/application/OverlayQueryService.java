@@ -5,6 +5,7 @@ import be.kdg.ip3.arc.overlay.domain.gameinfo.OverlayGameInfo;
 import be.kdg.ip3.arc.overlay.domain.overlay.OverlaySession;
 import be.kdg.ip3.arc.overlay.domain.overlay.OverlaySessionRepository;
 import be.kdg.ip3.arc.overlay.exceptions.OverlaySessionNotFoundException;
+import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
-@Transactional(readOnly = true)
+@Transactional
 public class OverlayQueryService {
     private static final Logger log = LoggerFactory.getLogger(OverlayQueryService.class);
 
@@ -28,7 +29,7 @@ public class OverlayQueryService {
         this.gameInfoService = gameInfoService;
     }
 
-    public OverlayState getOverlayState(String userId) {
+    public OverlayState getOverlayState(ProfileId userId) {
         log.debug("Getting overlay state for user {}", userId);
         
         OverlaySession session = sessionRepository.findByUserId(userId)
@@ -41,19 +42,19 @@ public class OverlayQueryService {
         return new OverlayState(session, clock, gameInfo);
     }
 
-    public OverlaySession getSession(String userId) {
+    public OverlaySession getSession(ProfileId userId) {
         return sessionRepository.findByUserId(userId)
                 .filter(s -> !s.isClosed())
                 .orElseThrow(() -> OverlaySessionNotFoundException.forUserId(userId));
     }
 
-    public boolean hasActiveSession(String userId) {
+    public boolean hasActiveSession(ProfileId userId) {
         return sessionRepository.findByUserId(userId)
                 .filter(s -> !s.isClosed())
                 .isPresent();
     }
 
-    public boolean isOverlayVisible(String userId) {
+    public boolean isOverlayVisible(ProfileId userId) {
         return sessionRepository.findByUserId(userId)
                 .filter(s -> !s.isClosed())
                 .map(OverlaySession::isActive)
