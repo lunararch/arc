@@ -18,8 +18,6 @@ public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> 
 
     boolean existsById(String lobbyId);
     
-    Optional<JpaLobbyEntity> findByExternalGameId(String externalGameId);
-    
     List<JpaLobbyEntity> findByStatus(LobbyStatus status);
     
     List<JpaLobbyEntity> findByStatusOrderByEndedAtDesc(LobbyStatus status);

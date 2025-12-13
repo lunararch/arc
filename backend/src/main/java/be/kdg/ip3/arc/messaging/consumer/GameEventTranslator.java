@@ -1,6 +1,5 @@
 package be.kdg.ip3.arc.messaging.consumer;
 
-import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
 import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
@@ -30,16 +29,15 @@ public class GameEventTranslator {
             return;
         }
 
-        LobbyId lobbyId = resolveLobbyId(GameId.of(externalEvent.getGameId()));
+        LobbyId lobbyId = resolveLobbyId(externalEvent.getGameId());
 
         if (lobbyId == null) {
-            log.debug("Could not resolve lobbyId for external gameId {}, event will have null lobbyId",
+            log.debug("Could not resolve lobbyId for gameId {}, event will have null lobbyId",
                     externalEvent.getGameId());
         }
 
         PlatformGameEndedEvent platformEvent = new PlatformGameEndedEvent(
                 this,
-                GameId.of(externalEvent.getGameId()),
                 lobbyId,
                 externalEvent.getGameType(),
                 externalEvent.getWinnerId(),
@@ -52,17 +50,12 @@ public class GameEventTranslator {
         eventPublisher.publishEvent(platformEvent);
     }
 
-    private LobbyId resolveLobbyId(GameId externalGameId) {
-        if (externalGameId.id().startsWith("lobby-")) {
-            Lobby lobby = lobbyFacade.getLobbyById(LobbyId.of(externalGameId.id()));
+    private LobbyId resolveLobbyId(String gameId) {
+        if (gameId.startsWith("lobby-")) {
+            Lobby lobby = lobbyFacade.getLobbyById(LobbyId.of(gameId));
             if (lobby != null) {
                 return lobby.getLobbyId();
             }
-        }
-
-        Lobby lobby = lobbyFacade.getLobbyByExternalGameId(externalGameId);
-        if (lobby != null) {
-            return lobby.getLobbyId();
         }
 
         return null;

@@ -25,9 +25,6 @@ public class JpaLobbyEntity {
     @Column(name = "game_id", nullable = false)
     private String gameId;
 
-    @Column(name = "external_game_id")
-    private String externalGameId;
-
     @Column(name = "host_user_id", nullable = false)
     private String hostUserId;
 
@@ -75,14 +72,13 @@ public class JpaLobbyEntity {
     protected JpaLobbyEntity() {
     } // for JPA
 
-    public JpaLobbyEntity(String id, String gameId, String externalGameId, String hostUserId, String name, LobbyStatus status,
+    public JpaLobbyEntity(String id, String gameId, String hostUserId, String name, LobbyStatus status,
                           int minPlayers, int maxPlayers, List<String> participantIds,
                           List<String> readyParticipantIds, LocalDateTime createdAt,
                           LocalDateTime startedAt, LocalDateTime endedAt, LocalDateTime readyStartTime,
                           String winnerId, String loserId) {
         this.id = id;
         this.gameId = gameId;
-        this.externalGameId = externalGameId;
         this.hostUserId = hostUserId;
         this.name = name;
         this.status = status;
@@ -102,7 +98,6 @@ public class JpaLobbyEntity {
         return new JpaLobbyEntity(
                 lobby.getLobbyId().id(),
                 lobby.getGameId().id(),
-                lobby.getExternalGameId().id(),
                 lobby.getHostUserId().id(),
                 lobby.getName(),
                 lobby.getStatus(),
@@ -123,7 +118,6 @@ public class JpaLobbyEntity {
         return Lobby.reconstruct(
                 LobbyId.of(this.id),
                 GameId.of(this.gameId),
-                GameId.of(this.externalGameId),
                 ProfileId.of(this.hostUserId),
                 this.name,
                 this.status,

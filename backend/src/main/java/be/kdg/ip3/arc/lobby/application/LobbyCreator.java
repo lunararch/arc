@@ -15,12 +15,10 @@ public class LobbyCreator {
         this.lobbyService = lobbyService;
     }
 
-    public Lobby createRematchLobby(GameId platformGameId, String externalGameId, List<ProfileId> playerIds) {
+    public Lobby createRematchLobby(GameId platformGameId, GameId gameId, List<ProfileId> playerIds) {
         ProfileId host = (playerIds != null && !playerIds.isEmpty()) ? playerIds.getFirst() : null;
-        String lobbyName = "Rematch - " + externalGameId;
+        String lobbyName = "Rematch - " + gameId;
         Lobby created = lobbyService.createLobby(host, platformGameId, lobbyName, 2, 2);
-
-        lobbyService.updateExternalGameId(created.getLobbyId(), GameId.of(externalGameId));
 
         int added = 1;
         if (playerIds != null) {

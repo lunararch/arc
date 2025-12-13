@@ -269,15 +269,13 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                                     Finished at {new Date(lobby.endedAt).toLocaleString()}
                                 </Typography>
                             )}
-                            {lobby.externalGameId && (
-                                <Box mt={2}>
-                                    <GameMoveViewer
-                                        gameId={lobby.externalGameId}
-                                        fallbackId={lobby.lobbyId}
-                                        gameType={lobby.gameId}
-                                    />
-                                </Box>
-                            )}
+                            <Box mt={2}>
+                                <GameMoveViewer
+                                    gameId={lobby.lobbyId}
+                                    fallbackId={lobby.lobbyId}
+                                    gameType={lobby.gameId}
+                                />
+                            </Box>
                         </CardContent>
                     </Card>
                 )}

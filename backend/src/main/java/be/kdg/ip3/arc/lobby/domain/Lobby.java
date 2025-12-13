@@ -23,7 +23,6 @@ public class Lobby {
 
     private final LobbyId lobbyId;
     private final GameId gameId;
-    private GameId externalGameId;
     private final List<ProfileId> participantIds;
     private final String name;
     private LobbyStatus status;
@@ -57,7 +56,6 @@ public class Lobby {
 
         this.lobbyId = LobbyId.generate();
         this.gameId = gameId;
-        this.externalGameId = null;
         this.hostUserId = hostUserId;
         this.name = name;
         this.status = LobbyStatus.WAITING;
@@ -72,7 +70,7 @@ public class Lobby {
         this.loserId = null;
     }
 
-    private Lobby(LobbyId lobbyId, GameId gameId, GameId externalGameId, ProfileId hostUserId, String name,
+    private Lobby(LobbyId lobbyId, GameId gameId, ProfileId hostUserId, String name,
                   LobbyStatus status, int minPlayers, int maxPlayers,
                   List<ProfileId> participantIds, List<ProfileId> readyParticipantIds,
                   ArcDateTime createdAt, ArcDateTime startedAt, ArcDateTime endedAt,
@@ -133,7 +131,6 @@ public class Lobby {
         
         this.lobbyId = lobbyId;
         this.gameId = gameId;
-        this.externalGameId = externalGameId;
         this.hostUserId = hostUserId;
         this.name = name;
         this.status = status;
@@ -149,12 +146,12 @@ public class Lobby {
         this.loserId = loserId;
     }
 
-    public static Lobby reconstruct(LobbyId lobbyId, GameId gameId, GameId externalGameId, ProfileId hostUserId, String name,
+    public static Lobby reconstruct(LobbyId lobbyId, GameId gameId, ProfileId hostUserId, String name,
                                     LobbyStatus status, int minPlayers, int maxPlayers,
                                     List<ProfileId> participantIds, List<ProfileId> readyParticipantIds,
                                     ArcDateTime createdAt, ArcDateTime startedAt, ArcDateTime endedAt,
                                     ArcDateTime readyStartTime, ProfileId winnerId, ProfileId loserId) {
-        return new Lobby(lobbyId, gameId, externalGameId, hostUserId, name, status, minPlayers, maxPlayers,
+        return new Lobby(lobbyId, gameId, hostUserId, name, status, minPlayers, maxPlayers,
                 participantIds, readyParticipantIds, createdAt, startedAt, endedAt, readyStartTime, winnerId, loserId);
     }
 
@@ -374,18 +371,12 @@ public class Lobby {
         return false;
     }
 
-    public void updateExternalGameId(GameId externalGameId) {
-        if (externalGameId == null || externalGameId.id().isBlank()) {
-            throw new IllegalArgumentException("External game ID cannot be null or empty");
-        }
-        if (this.externalGameId != null) {
-            throw new IllegalStateException("External game ID has already been set");
-        }
-        if (status != LobbyStatus.IN_PROGRESS && status != LobbyStatus.WAITING && status != LobbyStatus.FULL) {
-            throw new IllegalStateException("Cannot set external game ID with status: " + status);
-        }
-        this.externalGameId = externalGameId;
+    public List<ProfileId> getHumanParticipants() {
+        return participantIds.stream()
+                .filter(ProfileId::isHumanPlayer)
+                .toList();
     }
+
 
     @Override
     public boolean equals(Object o) {

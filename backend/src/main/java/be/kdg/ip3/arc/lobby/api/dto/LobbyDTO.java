@@ -10,7 +10,6 @@ import java.util.List;
 public record LobbyDTO(
         String lobbyId,
         String gameId,
-        String externalGameId,
         String hostUserId,
         String name,
         LobbyStatus status,
@@ -34,7 +33,6 @@ public record LobbyDTO(
         return new LobbyDTO(
                 lobby.getLobbyId().id(),
                 lobby.getGameId().id(),
-                lobby.getExternalGameId().id(),
                 lobby.getHostUserId().id(),
                 lobby.getName(),
                 lobby.getStatus(),
@@ -58,7 +56,7 @@ public record LobbyDTO(
     
     public LobbyDTO withPlayerNames(String winnerName, String loserName) {
         return new LobbyDTO(
-                lobbyId, gameId, externalGameId, hostUserId, name, status, minPlayers, maxPlayers,
+                lobbyId, gameId, hostUserId, name, status, minPlayers, maxPlayers,
                 currentPlayers, participantIds, readyParticipantIds, createdAt,
                 startedAt, endedAt, readyStartTime, allPlayersReady, canAutoStart,
                 winnerId, loserId, winnerName, loserName

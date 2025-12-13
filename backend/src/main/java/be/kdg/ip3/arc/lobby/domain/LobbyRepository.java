@@ -22,8 +22,6 @@ public interface LobbyRepository {
     
     boolean existsById(LobbyId lobbyId);
     
-    Optional<Lobby> findByExternalGameId(GameId externalGameId);
-    
     List<Lobby> findByStatus(LobbyStatus status);
     
     List<Lobby> findByStatusOrderByEndedAtDesc(LobbyStatus status);

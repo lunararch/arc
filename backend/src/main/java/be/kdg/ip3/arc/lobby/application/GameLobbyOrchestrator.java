@@ -44,7 +44,6 @@ public class GameLobbyOrchestrator {
         if (isLobbyBased) {
             Lobby existing = lobbyFacade.getLobbyById(LobbyId.of(event.getGameId()));
             if (existing != null) {
-                lobbyFacade.updateExternalGameId(existing.getLobbyId(), GameId.of(event.getGameId()));
                 catalogMappingService.storeCatalogMapping(GameId.of(event.getGameId()), existing.getGameId());
                 log.info("Stored catalog mapping: {} -> {}", event.getGameId(), existing.getGameId());
                 
@@ -87,7 +86,7 @@ public class GameLobbyOrchestrator {
         }
 
         log.info("Creating rematch lobby with catalog gameId={} for external game={}", gameIdForLobby, event.getGameId());
-        Lobby createdLobby = lobbyCreator.createRematchLobby(gameIdForLobby, event.getGameId(), playerIds);
+        Lobby createdLobby = lobbyCreator.createRematchLobby(gameIdForLobby, GameId.of(event.getGameId()), playerIds);
         catalogMappingService.storeCatalogMapping(GameId.of(event.getGameId()), createdLobby.getGameId());
         log.info("Created lobby {} with gameId={}, stored mapping", createdLobby.getLobbyId().id(), createdLobby.getGameId());
     }

@@ -11,6 +11,7 @@ import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -21,13 +22,16 @@ public class GameEventConsumer {
     private final GameEventTranslator eventTranslator;
     private final AchievementService achievementService;
     private final ProfileService profileService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public GameEventConsumer(GameLobbyOrchestrator orchestrator, GameEventTranslator eventTranslator,
-                             AchievementService achievementService, ProfileService profileService) {
+                             AchievementService achievementService, ProfileService profileService,
+                             ApplicationEventPublisher eventPublisher) {
         this.orchestrator = orchestrator;
         this.eventTranslator = eventTranslator;
         this.achievementService = achievementService;
         this.profileService = profileService;
+        this.eventPublisher = eventPublisher;
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_MOVE_MADE_QUEUE)
@@ -51,6 +55,7 @@ public class GameEventConsumer {
         log.debug("game_started received for gameId={}", event.getGameId());
         try {
             orchestrator.processGameStarted(event);
+            eventPublisher.publishEvent(event);
         } catch (Exception ex) {
             log.error("Failed processing game started for {}: {}", event.getGameId(), ex.getMessage());
         }

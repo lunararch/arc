@@ -172,23 +172,6 @@ public class LobbyService implements LobbyFacade {
     }
 
     @Override
-    public Lobby updateExternalGameId(LobbyId lobbyId, GameId externalGameId) {
-        log.debug("Setting external game ID {} for lobby {}", externalGameId, lobbyId);
-        Lobby lobby = lobbyRepository.findById(lobbyId)
-                .orElseThrow(() -> new LobbyNotFoundException("Lobby with ID " + lobbyId + " not found"));
-        
-        lobby.updateExternalGameId(externalGameId);
-        return lobbyRepository.save(lobby);
-    }
-
-    @Override
-    public Lobby getLobbyByExternalGameId(GameId externalGameId) {
-        log.debug("Fetching lobby by external game ID: {}", externalGameId);
-        return lobbyRepository.findByExternalGameId(externalGameId)
-                .orElse(null);
-    }
-
-    @Override
     public Lobby findRecentCompletedLobbyByPlayers(List<ProfileId> playerIds) {
         if (playerIds == null || playerIds.isEmpty()) {
             log.debug("No player IDs provided for lobby search");

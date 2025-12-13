@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @Getter
 public class PlatformGameEndedEvent extends ApplicationEvent {
 
-    private final GameId externalGameId;
     private final LobbyId lobbyId;
     private final String gameType;
     private final String winnerId;
@@ -20,7 +19,6 @@ public class PlatformGameEndedEvent extends ApplicationEvent {
     private final LocalDateTime eventTimestamp;
 
     public PlatformGameEndedEvent(Object source,
-                                  GameId externalGameId,
                                   LobbyId lobbyId,
                                   String gameType,
                                   String winnerId,
@@ -28,7 +26,6 @@ public class PlatformGameEndedEvent extends ApplicationEvent {
                                   String result,
                                   LocalDateTime eventTimestamp) {
         super(source);
-        this.externalGameId = externalGameId;
         this.lobbyId = lobbyId;
         this.gameType = gameType;
         this.winnerId = winnerId;
@@ -40,8 +37,7 @@ public class PlatformGameEndedEvent extends ApplicationEvent {
     @Override
     public String toString() {
         return "PlatformGameEndedEvent{" +
-                "externalGameId='" + externalGameId + '\'' +
-                ", lobbyId='" + lobbyId + '\'' +
+                "lobbyId='" + lobbyId + '\'' +
                 ", gameType='" + gameType + '\'' +
                 ", winnerId='" + winnerId + '\'' +
                 ", loserId='" + loserId + '\'' +
