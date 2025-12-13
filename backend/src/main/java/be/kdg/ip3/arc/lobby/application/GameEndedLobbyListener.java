@@ -32,8 +32,7 @@ public class GameEndedLobbyListener {
         LobbyId lobbyId = event.getLobbyId();
 
         if (lobbyId == null) {
-            log.debug("No lobbyId available for external game {}, skipping lobby completion",
-                    event.getExternalGameId());
+            log.debug("No lobbyId available, skipping lobby completion");
             return;
         }
 
@@ -50,13 +49,10 @@ public class GameEndedLobbyListener {
 
             ProfileId winnerId = ProfileId.of(event.getWinnerId());
             ProfileId loserId = ProfileId.of(event.getLoserId());
-            GameId extGameId = event.getExternalGameId();
 
             lobbyFacade.completeLobby(lobbyId, winnerId, loserId);
-            catalogMappingService.storeCatalogMapping(extGameId, lobby.getGameId());
 
-            log.info("Lobby {} completed with gameId: {} - cached for rematch",
-                    lobbyId, lobby.getGameId());
+            log.info("Lobby {} completed with gameId: {}", lobbyId, lobby.getGameId());
         } catch (IllegalStateException ise) {
             log.debug("Cannot complete lobby {} - {}", lobbyId, ise.getMessage());
         } catch (Exception e) {

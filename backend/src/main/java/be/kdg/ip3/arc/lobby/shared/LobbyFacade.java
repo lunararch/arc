@@ -21,10 +21,6 @@ public interface LobbyFacade {
 
     Lobby completeLobby(LobbyId lobbyId, ProfileId winnerId, ProfileId loserId);
 
-    Lobby updateExternalGameId(LobbyId lobbyId, GameId externalGameId);
-
-    Lobby getLobbyByExternalGameId(GameId externalGameId);
-
     Lobby findRecentCompletedLobbyByPlayers(List<ProfileId> playerIds);
     
     int countPlayersInGame(GameId gameId);

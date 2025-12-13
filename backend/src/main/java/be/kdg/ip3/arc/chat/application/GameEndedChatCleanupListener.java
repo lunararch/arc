@@ -22,14 +22,13 @@ public class GameEndedChatCleanupListener {
     @EventListener
     public void onPlatformGameEnded(PlatformGameEndedEvent event) {
         LobbyId lobbyId = event.getLobbyId();
-        cleanupChatRoom(lobbyId, event.getExternalGameId());
+        cleanupChatRoom(lobbyId);
     }
 
-    private void cleanupChatRoom(LobbyId lobbyId, GameId externalGameId) {
+    private void cleanupChatRoom(LobbyId lobbyId) {
         try {
             chatFacade.cleanupEmptyGameChatRoom(lobbyId);
-            log.debug("Cleaned up empty chat room for gameSession {} (external: {})",
-                    lobbyId, externalGameId);
+            log.debug("Cleaned up empty chat room for gameSession {}", lobbyId);
         } catch (Exception e) {
             log.warn("Failed to cleanup chat room for gameSession {}: {}",
                     lobbyId, e.getMessage());

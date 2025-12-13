@@ -127,18 +127,8 @@ public class GameInstanceController {
                     return lobby;
                 }
             } catch (Exception e) {
-                logger.debug("No lobby found by ID {}, trying externalGameId lookup", gameInstanceId);
+                logger.debug("No lobby found by ID {}", gameInstanceId);
             }
-        }
-
-        try {
-            Lobby lobby = lobbyFacade.getLobbyByExternalGameId(gameInstanceId);
-            if (lobby != null) {
-                logger.debug("Found lobby by externalGameId: {}", gameInstanceId);
-                return lobby;
-            }
-        } catch (Exception e) {
-            logger.debug("No lobby found by externalGameId: {}", gameInstanceId);
         }
 
         return null;
