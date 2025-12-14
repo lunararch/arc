@@ -3,12 +3,15 @@ package be.kdg.ip3.arc.gamecatalog.domain;
 import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.shared.ArcDateTime;
 import lombok.Getter;
+import org.jmolecules.ddd.annotation.Entity;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 @Getter
+@Entity
 public class Game {
     private final GameId gameId;
     private final String name;
@@ -20,13 +23,18 @@ public class Game {
     private final ArcDateTime registeredAt;
     private ArcDateTime lastHeartbeat;
     private List<AchievementDefinition> achievementDefinitions;
+    public static final BigDecimal DEFAULT_PRICE = new BigDecimal("9.99");
+    public static final String DEFAULT_CURRENCY = "EUR";
 
     public static final int HEARTBEAT_TIMEOUT_MINUTES = 5;
+    private BigDecimal price;
+    private String currency;
 
     private Game(GameId gameId, String name, String description, String version,
                  String iconUrl, String gameUrl, GameStatus status,
                  ArcDateTime registeredAt, ArcDateTime lastHeartbeat,
-                 List<AchievementDefinition> achievementDefinitions) {
+                 List<AchievementDefinition> achievementDefinitions,
+                 BigDecimal price, String currency) {
         this.gameId = gameId;
         this.name = name;
         this.description = description;
@@ -37,10 +45,13 @@ public class Game {
         this.registeredAt = registeredAt;
         this.lastHeartbeat = lastHeartbeat;
         this.achievementDefinitions = achievementDefinitions != null ? new ArrayList<>(achievementDefinitions) : new ArrayList<>();
+        this.price = price != null ? price : DEFAULT_PRICE;
+        this.currency = currency != null ? currency : DEFAULT_CURRENCY;
     }
 
     public static Game create(String name, String description, String version,
-                              String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions) {
+                              String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions,
+                              BigDecimal price, String currency) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Game name cannot be null or empty");
         }
@@ -59,6 +70,9 @@ public class Game {
         if (iconUrl != null && !iconUrl.isBlank() && isInvalidUrl(iconUrl)) {
             throw new IllegalArgumentException("Icon URL must be a valid URL");
         }
+        if (price != null && price.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
 
         return new Game(
                 GameId.generate(),
@@ -70,16 +84,19 @@ public class Game {
                 GameStatus.ACTIVE,
                 ArcDateTime.now(),
                 ArcDateTime.now(),
-                achievementDefinitions
+                achievementDefinitions,
+                price,
+                currency
         );
     }
 
     public static Game reconstruct(GameId gameId, String name, String description, String version,
                                    String iconUrl, String gameUrl, GameStatus status,
                                    ArcDateTime registeredAt, ArcDateTime lastHeartbeat,
-                                   List<AchievementDefinition> achievementDefinitions) {
+                                   List<AchievementDefinition> achievementDefinitions,
+                                   BigDecimal price, String currency) {
         return new Game(gameId, name, description, version, iconUrl, gameUrl,
-                status, registeredAt, lastHeartbeat, achievementDefinitions);
+                status, registeredAt, lastHeartbeat, achievementDefinitions, price, currency);
     }
 
     private static boolean isInvalidUrl(String url) {
@@ -124,5 +141,22 @@ public class Game {
 
     public List<AchievementDefinition> getAchievementDefinitions() {
         return Collections.unmodifiableList(achievementDefinitions);
+    }
+
+    public void updatePrice(BigDecimal price, String currency) {
+        if (price != null && price.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+        this.price = price != null ? price : DEFAULT_PRICE;
+        this.currency = currency != null ? currency : DEFAULT_CURRENCY;
+    }
+
+    public boolean isFree() {
+        return this.price == null || this.price.compareTo(BigDecimal.ZERO) == 0;
+    }
+
+    public long getPriceInCents() {
+        BigDecimal priceToConvert = this.price != null ? this.price : DEFAULT_PRICE;
+        return priceToConvert.multiply(new BigDecimal("100")).longValue();
     }
 }

@@ -1,5 +1,5 @@
 import {getKeycloak} from '../keycloak';
-import type { PlayerStats, GameAchievements, AchievementWithGame } from '../types/statistics';
+import type {AchievementWithGame, GameAchievements, PlayerStats} from '../types/statistics';
 
 const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api/platform';
 
@@ -138,6 +138,8 @@ export interface GameCatalogEntry {
     isOnline: boolean;
     achievements?: AchievementDefinition[];
     currentPlayersCount: number;
+    price?: number;
+    currency?: string;
 }
 
 export const api = {

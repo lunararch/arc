@@ -1,8 +1,10 @@
 package be.kdg.ip3.arc.gamecatalog.api.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
@@ -23,16 +25,24 @@ public class GameRegistrationRequest {
 
     private List<AchievementDefinitionDto> achievements;
 
+    @PositiveOrZero(message = "Price must be zero or positive")
+    private BigDecimal price;
+
+    private String currency;
+
     public GameRegistrationRequest() {
     }
 
     public GameRegistrationRequest(String name, String description, String version,
-                                   String iconUrl, String gameUrl, List<AchievementDefinitionDto> achievements) {
+                                   String iconUrl, String gameUrl, List<AchievementDefinitionDto> achievements,
+                                   BigDecimal price, String currency) {
         this.name = name;
         this.description = description;
         this.version = version;
         this.iconUrl = iconUrl;
         this.gameUrl = gameUrl;
         this.achievements = achievements;
+        this.price = price;
+        this.currency = currency;
     }
 }

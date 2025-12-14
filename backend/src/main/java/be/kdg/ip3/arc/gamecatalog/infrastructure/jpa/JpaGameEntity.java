@@ -8,6 +8,7 @@ import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +45,12 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private LocalDateTime lastHeartbeat;
 
+    @Column(name = "price", precision = 10, scale = 2)
+    private BigDecimal price;
+
+    @Column(name = "currency", length = 3)
+    private String currency;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "game_achievement_definitions", joinColumns = @JoinColumn(name = "game_id"))
     private List<JpaAchievementDefinition> achievementDefinitions = new ArrayList<>();
@@ -54,7 +61,8 @@ public class JpaGameEntity {
     public JpaGameEntity(String id, String name, String description, String version,
                          String iconUrl, String gameUrl, GameStatus status,
                          LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
-                         List<JpaAchievementDefinition> achievementDefinitions) {
+                         List<JpaAchievementDefinition> achievementDefinitions,
+                         BigDecimal price, String currency) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -65,6 +73,8 @@ public class JpaGameEntity {
         this.registeredAt = registeredAt;
         this.lastHeartbeat = lastHeartbeat;
         this.achievementDefinitions = achievementDefinitions != null ? achievementDefinitions : new ArrayList<>();
+        this.price = price;
+        this.currency = currency;
     }
 
     public static JpaGameEntity toEntity(Game game) {
@@ -82,7 +92,9 @@ public class JpaGameEntity {
                 game.getStatus(),
                 game.getRegisteredAt().dateTime(),
                 game.getLastHeartbeat().dateTime(),
-                jpaAchievements
+                jpaAchievements,
+                game.getPrice(),
+                game.getCurrency()
         );
     }
 
@@ -101,7 +113,9 @@ public class JpaGameEntity {
                 entity.getStatus(),
                 ArcDateTime.of(entity.getRegisteredAt()),
                 ArcDateTime.of(entity.getLastHeartbeat()),
-                achievements
+                achievements,
+                entity.getPrice(),
+                entity.getCurrency()
         );
     }
 }

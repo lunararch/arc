@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,12 @@ public class GameCatalogService implements GameCatalogFacade {
 
     public Game registerGame(String name, String description, String version,
                              String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions) {
+        return registerGame(name, description, version, iconUrl, gameUrl, achievementDefinitions, null, null);
+    }
+
+    public Game registerGame(String name, String description, String version,
+                             String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions,
+                             BigDecimal price, String currency) {
         log.info("Registering game: {}", name);
 
         if (gameRepository.existsByName(name)) {
@@ -32,7 +39,7 @@ public class GameCatalogService implements GameCatalogFacade {
             throw new GameAlreadyExistsException(name);
         }
 
-        Game game = Game.create(name, description, version, iconUrl, gameUrl, achievementDefinitions);
+        Game game = Game.create(name, description, version, iconUrl, gameUrl, achievementDefinitions, price, currency);
 
         Game savedGame = gameRepository.save(game);
         log.info("Successfully registered game with ID: {}", savedGame.getGameId());

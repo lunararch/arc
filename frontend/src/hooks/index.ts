@@ -61,3 +61,13 @@ export {
     useAllMyAchievements,
     useAllProfileAchievements,
 } from './useStatistics';
+
+export {
+    useShopGames,
+    useLibrary,
+    useOwnership,
+    usePurchaseHistory,
+    useCreateCheckout,
+    useVerifySession,
+    shopQueryKeys,
+} from './useShop';

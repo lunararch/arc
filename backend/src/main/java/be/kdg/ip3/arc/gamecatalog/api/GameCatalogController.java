@@ -50,7 +50,9 @@ public class GameCatalogController {
                     request.getVersion(),
                     request.getIconUrl(),
                     request.getGameUrl(),
-                    achievementDefinitions
+                    achievementDefinitions,
+                    request.getPrice(),
+                    request.getCurrency()
             );
 
             GameRegistrationResponse response = new GameRegistrationResponse(
@@ -151,7 +153,9 @@ public class GameCatalogController {
                 game.getLastHeartbeat().dateTime(),
                 game.isOnline(),
                 achievementDtos,
-                currentPlayersCount
+                currentPlayersCount,
+                game.getPrice(),
+                game.getCurrency()
         );
     }
 
