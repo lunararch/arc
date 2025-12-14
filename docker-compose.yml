@@ -190,6 +190,12 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/boardgame-realm
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
+      # Stripe Configuration (Test Mode)
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-sk_test_your_key_here}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_your_webhook_secret}
+      STRIPE_ENABLED: ${STRIPE_ENABLED:-true}
+      # Use Stripe's sandbox/test mode permanently
+      STRIPE_TEST_MODE: 'true'
     ports:
       - "8081:8081"
     depends_on:
@@ -574,26 +580,26 @@ services:
 
 
   rolit-frontend:
-      # Production: Pull from registry
-      # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/rolit/frontend:latest
-      # Local development: Build from source
-      build:
-        context: ../rolit/frontend
-        dockerfile: Dockerfile
-        args:
-          - VITE_PLATFORM_URL=http://localhost
-      container_name: rolit_frontend
-      restart: unless-stopped
-      logging:
-        driver: "json-file"
-        options:
-          max-size: "5m"
-          max-file: "2"
-      depends_on:
-        - rolit-backend
-        - platform-frontend
-      networks:
-        - boardgame-network
+    # Production: Pull from registry
+    # image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team19/rolit/frontend:latest
+    # Local development: Build from source
+    build:
+      context: ../rolit/frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_PLATFORM_URL=http://localhost
+    container_name: rolit_frontend
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+    depends_on:
+      - rolit-backend
+      - platform-frontend
+    networks:
+      - boardgame-network
 
 
 volumes:
@@ -655,3 +661,31 @@ networks:
 #   - external_adapter (adapter data, optional)
 #   - go_game (Go game state)
 #   - blokus (Blokus game state)
+#
+# ============================================
+# STRIPE CONFIGURATION
+# ============================================
+#
+# Setup Instructions:
+#   1. Sign up at https://dashboard.stripe.com/register
+#   2. Get your test API keys from https://dashboard.stripe.com/test/apikeys
+#   3. Create a .env file in the same directory as docker-compose.yml:
+#
+#      STRIPE_API_KEY=sk_test_YOUR_TEST_KEY_HERE
+#      STRIPE_WEBHOOK_SECRET=whsec_YOUR_WEBHOOK_SECRET
+#      STRIPE_ENABLED=true
+#
+#   4. IMPORTANT: Add .env to your .gitignore to never commit secrets!
+#   5. Run: docker-compose up -d platform-backend
+#
+# Test Mode:
+#   - STRIPE_TEST_MODE is hardcoded to 'true' for safety
+#   - Only test card numbers will work (no real money)
+#   - Test cards: https://stripe.com/docs/testing
+#   - 4242 4242 4242 4242 (success)
+#   - 4000 0000 0000 9995 (decline)
+#
+# For webhooks (optional, for local testing):
+#   1. Install Stripe CLI: https://stripe.com/docs/stripe-cli
+#   2. Run: stripe listen --forward-to localhost:8081/api/webhooks/stripe
+#   3. Copy the webhook signing secret to your .env file

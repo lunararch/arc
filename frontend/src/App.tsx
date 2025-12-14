@@ -16,12 +16,13 @@ import {
     Toolbar,
     Typography,
 } from '@mui/material';
-import {AddCircleOutline, Chat, Gamepad, People, Person, Store,} from '@mui/icons-material';
+import {AddCircleOutline, Chat, Gamepad, Inventory, People, Person, Store,} from '@mui/icons-material';
 import {useAuth} from './context/AuthContext';
 import {GameCatalog} from './components/gameCatalog/GameCatalog';
 import {GameRegistrationForm} from './components/admin/GameRegistrationForm';
-import {ProfileView} from './components/profile/ProfileView.tsx';
+import {ProfileView} from './components/profile';
 import {FriendsPage} from './components/friends';
+import {LibraryPage, StorePage} from './components/shop';
 import LobbyPage from './pages/Lobby';
 import ChatPage from './pages/ChatPage';
 import {useProfile} from './hooks';
@@ -30,7 +31,7 @@ import {useOverlay} from './context/OverlayContext';
 import {useActiveGame} from './context/ActiveGameContext';
 import {ThemeSwitcher} from './components/common/ThemeSwitcher';
 
-type View = 'games' | 'register' | 'store' | 'friends' | 'lobby' | 'profile' | 'chat';
+type View = 'games' | 'register' | 'store' | 'library' | 'friends' | 'lobby' | 'profile' | 'chat';
 
 const DRAWER_WIDTH = 250;
 
@@ -41,9 +42,20 @@ function App() {
     const {data: profile} = useProfile();
 
   const getInitialView = (): View => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const viewParam = urlParams.get('view');
+      if (viewParam) {
+          const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat'];
+          if (allowed.includes(viewParam as View)) {
+              return viewParam as View;
+          }
+      }
+    
     const path = window.location.pathname;
     if (path.startsWith('/profile')) return 'profile';
-    return 'games';
+      if (path.startsWith('/shop')) return 'store';
+      if (path.startsWith('/library')) return 'library';
+      return 'library';
   };
 
   const [currentView, setCurrentView] = useState<View>(getInitialView);
@@ -53,7 +65,7 @@ function App() {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail as View | undefined;
       if (!detail) return;
-      const allowed: View[] = ['games', 'register', 'store', 'friends', 'lobby', 'profile', 'chat'];
+        const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat'];
       if (allowed.includes(detail)) {
         setCurrentView(detail);
       }
@@ -71,7 +83,7 @@ function App() {
 
   const handleBackToGames = () => {
     setSelectedGameId(null);
-    setCurrentView('games');
+      setCurrentView('library');
   };
 
   if (isGameActive && activeGame) {
@@ -128,9 +140,10 @@ function App() {
   }
 
     const navigationItems = [
+        {id: 'library' as View, label: 'My Library', icon: <Inventory/>, show: true},
+        {id: 'store' as View, label: 'Store', icon: <Store/>, show: true},
         {id: 'games' as View, label: 'Game Catalog', icon: <Gamepad/>, show: true},
         {id: 'register' as View, label: 'Register Game', icon: <AddCircleOutline/>, show: isAdmin()},
-        {id: 'store' as View, label: 'Store', icon: <Store/>, show: true},
         {id: 'friends' as View, label: 'Friends', icon: <People/>, show: true},
         {id: 'chat' as View, label: 'Chat', icon: <Chat/>, show: true},
         {id: 'profile' as View, label: 'Profile', icon: <Person/>, show: true},
@@ -230,21 +243,13 @@ function App() {
               </AppBar>
 
               <Box component="main" sx={{flexGrow: 1, p: 3, overflow: 'auto', bgcolor: 'background.default'}}>
+                  {currentView === 'library' && <LibraryPage onGameSelect={handleGameSelect}/>}
+                  {currentView === 'store' && <StorePage/>}
           {currentView === 'games' && <GameCatalog onGameSelect={handleGameSelect} />}
           {currentView === 'lobby' && selectedGameId && (
             <LobbyPage gameId={selectedGameId} onBack={handleBackToGames} />
           )}
           {currentView === 'register' && isAdmin() && <GameRegistrationForm />}
-          {currentView === 'store' && (
-              <Card>
-                  <CardContent>
-                      <Typography variant="h2" gutterBottom>
-                          Store
-                      </Typography>
-                      <Typography color="text.secondary">Store coming soon...</Typography>
-                  </CardContent>
-              </Card>
-          )}
                   {currentView === 'friends' && <FriendsPage/>}
           {currentView === 'chat' && <ChatPage />}
           {currentView === 'profile' && <ProfileView />}

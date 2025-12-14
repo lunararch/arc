@@ -53,6 +53,17 @@ cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
   allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:}
 
+# Stripe configuration
+# Note: For local development with Docker, success/cancel URLs should point to your frontend
+# Example: http://localhost or http://localhost:3000 depending on your setup
+stripe:
+  api-key: ${STRIPE_API_KEY:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  enabled: ${STRIPE_ENABLED:false}
+  # These URLs must be accessible from your browser after Stripe redirect
+  success-url: ${STRIPE_SUCCESS_URL:http://localhost?view=store&success=true}
+  cancel-url: ${STRIPE_CANCEL_URL:http://localhost?view=store&canceled=true}
+
 management:
   endpoints:
     web:
