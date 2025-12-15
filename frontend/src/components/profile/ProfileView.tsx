@@ -13,17 +13,28 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {useProfile, useUpdateProfile, useMyStatistics, useMyAchievementsByGame} from '../../hooks';
-import { GameAchievementsSection } from './GameAchievementsSection';
-import { PlayerStatsSection } from './PlayerStatsSection';
+import {useCustomization, useMyAchievementsByGame, useMyStatistics, useProfile, useUpdateProfile} from '../../hooks';
+import {GameAchievementsSection} from './GameAchievementsSection';
+import {PlayerStatsSection} from './PlayerStatsSection';
 
 export const ProfileView = () => {
     const {data: profile, isLoading, error} = useProfile();
     const {mutateAsync: updateProfile, isPending: saving} = useUpdateProfile();
     const {data: stats, isLoading: statsLoading, error: statsError} = useMyStatistics();
     const {data: achievementsByGame, isLoading: achievementsLoading, error: achievementsError} = useMyAchievementsByGame();
+    const {data: customization} = useCustomization();
     const [isEditing, setIsEditing] = useState(false);
     const [editData, setEditData] = useState({displayName: '', avatarUrl: '', bio: ''});
+    const [blurBackground, setBlurBackground] = useState(() => {
+        const saved = localStorage.getItem('profile-blur-background');
+        return saved !== null ? saved === 'true' : true;
+    });
+
+    const toggleBlur = () => {
+        const newValue = !blurBackground;
+        setBlurBackground(newValue);
+        localStorage.setItem('profile-blur-background', String(newValue));
+    };
 
     if (isLoading) {
         return (
@@ -94,17 +105,98 @@ export const ProfileView = () => {
     }
 
     return (
-    <>
-        <Card sx={{maxWidth: 800, mx: 'auto'}}>
+        <Box sx={{
+            minHeight: 'calc(100vh - 64px)',
+            position: 'relative',
+        }}>
+            {customization?.backgroundItem?.assetUrl && (
+                <>
+                    {customization.backgroundItem.assetUrl.endsWith('.mp4') ? (
+                        <Box
+                            component="video"
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            src={customization.backgroundItem.assetUrl}
+                            sx={{
+                                position: 'fixed',
+                                top: '64px',
+                                left: 0,
+                                width: '100%',
+                                height: 'calc(100vh - 64px)',
+                                objectFit: 'cover',
+                                zIndex: 0,
+                            }}
+                        />
+                    ) : (
+                        <Box
+                            sx={{
+                                position: 'fixed',
+                                top: '64px',
+                                left: 0,
+                                width: '100%',
+                                height: 'calc(100vh - 64px)',
+                                backgroundImage: `url('${customization.backgroundItem.assetUrl}')`,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
+                                zIndex: 0,
+                            }}
+                        />
+                    )}
+                    {blurBackground && (
+                        <Box
+                            sx={{
+                                position: 'fixed',
+                                top: '64px',
+                                left: 0,
+                                width: '100%',
+                                height: 'calc(100vh - 64px)',
+                                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                                backdropFilter: 'blur(8px)',
+                                zIndex: 1,
+                            }}
+                        />
+                    )}
+                </>
+            )}
+
+            <Box sx={{position: 'relative', zIndex: 2}}>
+                <Card sx={{
+                    maxWidth: 800,
+                    mx: 'auto'
+                }}>
             <CardContent sx={{p: 4}}>
                 <Stack direction={{xs: 'column', sm: 'row'}} spacing={3} alignItems="center" sx={{mb: 4}}>
-                    {profile.avatarUrl ? (
-                        <Avatar src={profile.avatarUrl} sx={{width: 100, height: 100}}/>
-                    ) : (
-                        <Avatar sx={{width: 100, height: 100, fontSize: '2.5rem', bgcolor: 'primary.main'}}>
-                            {profile.username[0].toUpperCase()}
-                        </Avatar>
-                    )}
+                    <Box sx={{position: 'relative'}}>
+                        {profile.avatarUrl ? (
+                            <Avatar src={profile.avatarUrl} sx={{width: 100, height: 100, borderRadius: 1}}/>
+                        ) : (
+                            <Avatar sx={{
+                                width: 100,
+                                height: 100,
+                                fontSize: '2.5rem',
+                                bgcolor: 'primary.main',
+                                borderRadius: 1
+                            }}>
+                                {profile.username[0].toUpperCase()}
+                            </Avatar>
+                        )}
+                        {customization?.frameItem?.assetUrl && (
+                            <Box
+                                component="img"
+                                src={customization.frameItem.assetUrl}
+                                sx={{
+                                    position: 'absolute',
+                                    top: -10,
+                                    left: -10,
+                                    width: 120,
+                                    height: 120,
+                                    pointerEvents: 'none',
+                                }}
+                            />
+                        )}
+                    </Box>
                     <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
                         <Typography variant="h4">{profile.displayName || profile.username}</Typography>
                         <Typography variant="body1" color="text.secondary">
@@ -164,7 +256,15 @@ export const ProfileView = () => {
                     </Grid>
                 </Grid>
 
-                <Box sx={{mt: 4, display: 'flex', justifyContent: 'flex-end'}}>
+                <Box sx={{mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2}}>
+                    {customization?.backgroundItem && (
+                        <Button
+                            variant="outlined"
+                            onClick={toggleBlur}
+                        >
+                            {blurBackground ? '🔲 Disable Blur' : '✨ Enable Blur'}
+                        </Button>
+                    )}
                     <Button
                         variant="contained"
                         onClick={() => {
@@ -182,7 +282,6 @@ export const ProfileView = () => {
             </CardContent>
         </Card>
         
-        {/* Achievements Section - Steam-like display */}
         <Box sx={{ maxWidth: 800, mx: 'auto', mt: 3 }}>
             <GameAchievementsSection 
                 achievementsByGame={achievementsByGame} 
@@ -191,7 +290,6 @@ export const ProfileView = () => {
             />
         </Box>
         
-        {/* Statistics Section */}
         <Box sx={{ maxWidth: 800, mx: 'auto' }}>
             <PlayerStatsSection 
                 stats={stats} 
@@ -199,6 +297,7 @@ export const ProfileView = () => {
                 error={statsError} 
             />
         </Box>
-    </>
+            </Box>
+        </Box>
     );
 };

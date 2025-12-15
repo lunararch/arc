@@ -1,28 +1,29 @@
 import {useEffect, useState} from 'react';
+import {AppBar, Box, Button, Card, CardContent, Chip, Menu, MenuItem, Toolbar, Typography,} from '@mui/material';
 import {
-    AppBar,
-    Avatar,
-    Box,
-    Button,
-    Card,
-    CardContent,
-    Chip,
-    Drawer,
-    List,
-    ListItem,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Toolbar,
-    Typography,
-} from '@mui/material';
-import {AddCircleOutline, Chat, Gamepad, Inventory, People, Person, Store,} from '@mui/icons-material';
+    AddCircleOutline,
+    Chat,
+    EmojiEvents,
+    Gamepad,
+    History,
+    Inventory,
+    People,
+    ShoppingBag,
+    Store,
+} from '@mui/icons-material';
 import {useAuth} from './context/AuthContext';
 import {GameCatalog} from './components/gameCatalog/GameCatalog';
 import {GameRegistrationForm} from './components/admin/GameRegistrationForm';
 import {ProfileView} from './components/profile';
 import {FriendsPage} from './components/friends';
 import {LibraryPage, StorePage} from './components/shop';
+import {
+    AchievementStorePage,
+    MyInventoryPage,
+    TransactionHistoryPage,
+    WalletDisplay
+} from './components/achievementStore';
+import {AvatarWithFrame} from './components/common/AvatarWithFrame';
 import LobbyPage from './pages/Lobby';
 import ChatPage from './pages/ChatPage';
 import {useProfile} from './hooks';
@@ -31,9 +32,18 @@ import {useOverlay} from './context/OverlayContext';
 import {useActiveGame} from './context/ActiveGameContext';
 import {ThemeSwitcher} from './components/common/ThemeSwitcher';
 
-type View = 'games' | 'register' | 'store' | 'library' | 'friends' | 'lobby' | 'profile' | 'chat';
-
-const DRAWER_WIDTH = 250;
+type View =
+    'games'
+    | 'register'
+    | 'store'
+    | 'library'
+    | 'friends'
+    | 'lobby'
+    | 'profile'
+    | 'chat'
+    | 'achievement-store'
+    | 'my-inventory'
+    | 'transactions';
 
 function App() {
     const {authenticated, user, login, logout, isAdmin} = useAuth();
@@ -45,7 +55,7 @@ function App() {
       const urlParams = new URLSearchParams(window.location.search);
       const viewParam = urlParams.get('view');
       if (viewParam) {
-          const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat'];
+          const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat', 'achievement-store', 'my-inventory', 'transactions'];
           if (allowed.includes(viewParam as View)) {
               return viewParam as View;
           }
@@ -60,12 +70,16 @@ function App() {
 
   const [currentView, setCurrentView] = useState<View>(getInitialView);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+    const [anchorLegacy, setAnchorLegacy] = useState<null | HTMLElement>(null);
+    const [anchorBrowse, setAnchorBrowse] = useState<null | HTMLElement>(null);
+    const [anchorRewards, setAnchorRewards] = useState<null | HTMLElement>(null);
+    const [anchorSocial, setAnchorSocial] = useState<null | HTMLElement>(null);
 
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail as View | undefined;
       if (!detail) return;
-        const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat'];
+        const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat', 'achievement-store', 'my-inventory', 'transactions'];
       if (allowed.includes(detail)) {
         setCurrentView(detail);
       }
@@ -139,59 +153,10 @@ function App() {
     );
   }
 
-    const navigationItems = [
-        {id: 'library' as View, label: 'My Library', icon: <Inventory/>, show: true},
-        {id: 'store' as View, label: 'Store', icon: <Store/>, show: true},
-        {id: 'games' as View, label: 'Game Catalog', icon: <Gamepad/>, show: true},
-        {id: 'register' as View, label: 'Register Game', icon: <AddCircleOutline/>, show: isAdmin()},
-        {id: 'friends' as View, label: 'Friends', icon: <People/>, show: true},
-        {id: 'chat' as View, label: 'Chat', icon: <Chat/>, show: true},
-        {id: 'profile' as View, label: 'Profile', icon: <Person/>, show: true},
-    ];
-
   return (
       <Box sx={{display: 'flex', minHeight: '100vh', bgcolor: 'background.default'}}>
       <Overlay />
 
-          <Drawer
-              variant="permanent"
-              sx={{
-                  width: DRAWER_WIDTH,
-                  flexShrink: 0,
-                  '& .MuiDrawer-paper': {
-                      width: DRAWER_WIDTH,
-                      boxSizing: 'border-box',
-                      borderRight: 1,
-                      borderColor: 'divider',
-                  },
-              }}
-          >
-              <Box sx={{p: 2, borderBottom: 1, borderColor: 'divider'}}>
-                  <Typography variant="h4" sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                      My dashboard
-                  </Typography>
-              </Box>
-
-              <List sx={{pt: 1}}>
-                  {navigationItems.map((item) =>
-                      item.show ? (
-                          <ListItem key={item.id} disablePadding>
-                              <ListItemButton
-                                  selected={currentView === item.id}
-                                  onClick={() => setCurrentView(item.id)}
-                                  sx={{
-                                      borderLeft: 3,
-                                      borderColor: currentView === item.id ? 'primary.main' : 'transparent',
-                                  }}
-                              >
-                                  <ListItemIcon sx={{color: 'inherit'}}>{item.icon}</ListItemIcon>
-                                  <ListItemText primary={item.label}/>
-                              </ListItemButton>
-                          </ListItem>
-                      ) : null
-          )}
-              </List>
-          </Drawer>
 
           <Box sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
               <AppBar
@@ -205,7 +170,123 @@ function App() {
                   }}
               >
                   <Toolbar sx={{gap: 2}}>
+                      <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
+                          <Button
+                              onClick={(e) => setAnchorLegacy(e.currentTarget)}
+                              startIcon={<Gamepad/>}
+                              sx={{textTransform: 'none'}}
+                          >
+                              Legacy
+                          </Button>
+                          <Menu
+                              anchorEl={anchorLegacy}
+                              open={Boolean(anchorLegacy)}
+                              onClose={() => setAnchorLegacy(null)}
+                          >
+                              <MenuItem onClick={() => {
+                                  setCurrentView('games');
+                                  setAnchorLegacy(null);
+                              }}>
+                                  <Gamepad sx={{mr: 1}}/> Game Catalog
+                              </MenuItem>
+                              {isAdmin() && (
+                                  <MenuItem onClick={() => {
+                                      setCurrentView('register');
+                                      setAnchorLegacy(null);
+                                  }}>
+                                      <AddCircleOutline sx={{mr: 1}}/> Register Game
+                                  </MenuItem>
+                              )}
+                          </Menu>
+
+                          <Button
+                              onClick={(e) => setAnchorBrowse(e.currentTarget)}
+                              startIcon={<Store/>}
+                              sx={{textTransform: 'none'}}
+                          >
+                              Browse
+                          </Button>
+                          <Menu
+                              anchorEl={anchorBrowse}
+                              open={Boolean(anchorBrowse)}
+                              onClose={() => setAnchorBrowse(null)}
+                          >
+                              <MenuItem onClick={() => {
+                                  setCurrentView('library');
+                                  setAnchorBrowse(null);
+                              }}>
+                                  <Inventory sx={{mr: 1}}/> My Library
+                              </MenuItem>
+                              <MenuItem onClick={() => {
+                                  setCurrentView('store');
+                                  setAnchorBrowse(null);
+                              }}>
+                                  <Store sx={{mr: 1}}/> Store
+                              </MenuItem>
+                          </Menu>
+
+                          <Button
+                              onClick={(e) => setAnchorRewards(e.currentTarget)}
+                              startIcon={<EmojiEvents/>}
+                              sx={{textTransform: 'none'}}
+                          >
+                              Rewards
+                          </Button>
+                          <Menu
+                              anchorEl={anchorRewards}
+                              open={Boolean(anchorRewards)}
+                              onClose={() => setAnchorRewards(null)}
+                          >
+                              <MenuItem onClick={() => {
+                                  setCurrentView('achievement-store');
+                                  setAnchorRewards(null);
+                              }}>
+                                  <EmojiEvents sx={{mr: 1}}/> Achievement Store
+                              </MenuItem>
+                              <MenuItem onClick={() => {
+                                  setCurrentView('my-inventory');
+                                  setAnchorRewards(null);
+                              }}>
+                                  <ShoppingBag sx={{mr: 1}}/> My Inventory
+                              </MenuItem>
+                              <MenuItem onClick={() => {
+                                  setCurrentView('transactions');
+                                  setAnchorRewards(null);
+                              }}>
+                                  <History sx={{mr: 1}}/> Transactions
+                              </MenuItem>
+                          </Menu>
+
+                          <Button
+                              onClick={(e) => setAnchorSocial(e.currentTarget)}
+                              startIcon={<People/>}
+                              sx={{textTransform: 'none'}}
+                          >
+                              Social
+                          </Button>
+                          <Menu
+                              anchorEl={anchorSocial}
+                              open={Boolean(anchorSocial)}
+                              onClose={() => setAnchorSocial(null)}
+                          >
+                              <MenuItem onClick={() => {
+                                  setCurrentView('friends');
+                                  setAnchorSocial(null);
+                              }}>
+                                  <People sx={{mr: 1}}/> Friends
+                              </MenuItem>
+                              <MenuItem onClick={() => {
+                                  setCurrentView('chat');
+                                  setAnchorSocial(null);
+                              }}>
+                                  <Chat sx={{mr: 1}}/> Chat
+                              </MenuItem>
+                          </Menu>
+                      </Box>
+
                       <Box sx={{flexGrow: 1}}/>
+
+                      <WalletDisplay/>
 
                       <Chip
                           label="⌨️ Shift+Tab"
@@ -225,11 +306,11 @@ function App() {
               }}
             >
               {profile?.avatarUrl ? (
-                  <Avatar src={profile.avatarUrl} sx={{width: 32, height: 32}}/>
+                  <AvatarWithFrame src={profile.avatarUrl} size={32}/>
               ) : (
-                  <Avatar sx={{width: 32, height: 32, bgcolor: 'primary.main'}}>
-                  {user?.firstName?.[0] || user?.username?.[0] || 'U'}
-                  </Avatar>
+                  <AvatarWithFrame size={32} sx={{bgcolor: 'primary.main'}}>
+                      {user?.firstName?.[0] || user?.username?.[0] || 'U'}
+                  </AvatarWithFrame>
               )}
                           <Typography variant="body2" fontWeight={600}>
                 {profile?.displayName || user?.firstName || user?.username || 'User'}
@@ -253,6 +334,9 @@ function App() {
                   {currentView === 'friends' && <FriendsPage/>}
           {currentView === 'chat' && <ChatPage />}
           {currentView === 'profile' && <ProfileView />}
+                  {currentView === 'achievement-store' && <AchievementStorePage/>}
+                  {currentView === 'my-inventory' && <MyInventoryPage/>}
+                  {currentView === 'transactions' && <TransactionHistoryPage/>}
               </Box>
           </Box>
       </Box>

@@ -76,6 +76,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/shop/**").hasRole("player")
                         .requestMatchers(HttpMethod.POST, "/api/shop/**").hasRole("player")
 
+                        // Achievement Store endpoints - require 'player' role
+                        .requestMatchers(HttpMethod.POST, "/api/achievement-store/admin/**").hasRole("admin")
+                        .requestMatchers(HttpMethod.GET, "/api/achievement-store/**").hasRole("player")
+                        .requestMatchers(HttpMethod.POST, "/api/achievement-store/**").hasRole("player")
+
                         // Stripe webhook - public (validated via signature)
                         .requestMatchers(HttpMethod.POST, "/api/webhooks/stripe").permitAll()
 
