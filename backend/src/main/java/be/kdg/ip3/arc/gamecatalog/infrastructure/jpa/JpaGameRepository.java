@@ -30,4 +30,11 @@ public interface JpaGameRepository extends JpaRepository<JpaGameEntity, String> 
             "LOWER(g.name) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
             "LOWER(g.description) LIKE LOWER(CONCAT('%', :search, '%')))")
     List<JpaGameEntity> findAllActiveWithSearch(@Param("search") String search);
+
+    @Query("SELECT ad.creditReward FROM JpaGameEntity g " +
+            "JOIN g.achievementDefinitions ad " +
+            "WHERE g.id = :gameId AND LOWER(ad.code) = LOWER(:achievementCode)")
+    Optional<Integer> findCreditRewardByGameIdAndAchievementCode(
+            @Param("gameId") String gameId,
+            @Param("achievementCode") String achievementCode);
 }

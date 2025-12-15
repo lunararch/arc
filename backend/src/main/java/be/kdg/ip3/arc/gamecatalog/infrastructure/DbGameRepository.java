@@ -101,4 +101,9 @@ public class DbGameRepository implements GameRepository {
     public boolean existsByName(String name) {
         return jpaGameRepository.existsByName(name);
     }
+
+    @Override
+    public Optional<Integer> findCreditRewardByGameIdAndAchievementCode(GameId gameId, String achievementCode) {
+        return jpaGameRepository.findCreditRewardByGameIdAndAchievementCode(gameId.id(), achievementCode);
+    }
 }
