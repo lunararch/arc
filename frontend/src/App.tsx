@@ -31,6 +31,7 @@ import {GameHost, Overlay} from './components/overlay';
 import {useOverlay} from './context/OverlayContext';
 import {useActiveGame} from './context/ActiveGameContext';
 import {ThemeSwitcher} from './components/common/ThemeSwitcher';
+import {AIChatbot} from './components/aiChatbot';
 
 type View =
     'games'
@@ -339,6 +340,8 @@ function App() {
                   {currentView === 'transactions' && <TransactionHistoryPage/>}
               </Box>
           </Box>
+
+          <AIChatbot />
       </Box>
   );
 }

@@ -96,6 +96,11 @@ info:
     description: Boardgame Platform Backend
     version: '@project.version@'
   
+# AI Chatbot configuration
+chatbot:
+  url: ${CHATBOT_URL:http://host.docker.internal:3334}
+  team-number: ${CHATBOT_TEAM_NUMBER:19}
+
 logging:
   level:
     root: WARN
