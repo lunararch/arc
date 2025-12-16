@@ -1,5 +1,6 @@
 import {getKeycloak} from '../keycloak';
 import type {AchievementWithGame, GameAchievements, PlayerStats} from '../types/statistics';
+import type {PrivacySettings, PublicProfileDto} from '../types/profile';
 
 const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api/platform';
 
@@ -147,12 +148,24 @@ export const api = {
         return apiCall<UserProfile>('/profile/me');
     },
     getProfileById: (id: string) => {
-        return apiCall<UserProfile>(`/profile/${id}`);
+        return apiCall<PublicProfileDto>(`/profile/${id}`);
+    },
+    getProfileByUsername: (username: string) => {
+        return apiCall<PublicProfileDto>(`/profile/user/${username}`);
     },
     updateProfile: (data: { displayName?: string; avatarUrl?: string; bio?: string }) => {
         return apiCall<UserProfile>('/profile/me', {
             method: 'PUT',
             body: JSON.stringify(data)
+        });
+    },
+    getPrivacySettings: () => {
+        return apiCall<PrivacySettings>('/profile/me/privacy');
+    },
+    updatePrivacySettings: (settings: PrivacySettings) => {
+        return apiCall<PrivacySettings>('/profile/me/privacy', {
+            method: 'PUT',
+            body: JSON.stringify(settings)
         });
     },
 

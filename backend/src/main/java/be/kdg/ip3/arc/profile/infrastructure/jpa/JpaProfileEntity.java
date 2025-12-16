@@ -54,12 +54,22 @@ public class JpaProfileEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "bio_public", nullable = false)
+    private boolean bioPublic = true;
+
+    @Column(name = "statistics_public", nullable = false)
+    private boolean statisticsPublic = true;
+
+    @Column(name = "achievements_public", nullable = false)
+    private boolean achievementsPublic = true;
+
     protected JpaProfileEntity() {
-    }
+    } // for JPA
 
     public JpaProfileEntity(String id, String keycloakId, String username, String email,
                             String displayName, String firstName, String lastName,
-                            String avatarUrl, String bio, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                            String avatarUrl, String bio, LocalDateTime createdAt, LocalDateTime updatedAt,
+                            boolean bioPublic, boolean statisticsPublic, boolean achievementsPublic) {
         this.id = id;
         this.keycloakId = keycloakId;
         this.username = username;
@@ -71,6 +81,9 @@ public class JpaProfileEntity {
         this.bio = bio;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.bioPublic = bioPublic;
+        this.statisticsPublic = statisticsPublic;
+        this.achievementsPublic = achievementsPublic;
     }
 
     public static JpaProfileEntity fromDomain(Profile profile) {
@@ -85,7 +98,10 @@ public class JpaProfileEntity {
                 profile.getAvatarUrl(),
                 profile.getBio(),
                 profile.getCreatedAt().dateTime(),
-                profile.getUpdatedAt().dateTime()
+                profile.getUpdatedAt().dateTime(),
+                profile.isBioPublic(),
+                profile.isStatisticsPublic(),
+                profile.isAchievementsPublic()
         );
     }
 
@@ -101,7 +117,10 @@ public class JpaProfileEntity {
                 this.avatarUrl,
                 this.bio,
                 ArcDateTime.of(this.createdAt),
-                ArcDateTime.of(this.updatedAt)
+                ArcDateTime.of(this.updatedAt),
+                this.bioPublic,
+                this.statisticsPublic,
+                this.achievementsPublic
         );
     }
 }

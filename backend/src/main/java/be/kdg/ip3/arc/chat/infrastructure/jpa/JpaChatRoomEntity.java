@@ -65,7 +65,7 @@ public class JpaChatRoomEntity {
                 chatRoom.getId().id(),
                 chatRoom.getName(),
                 chatRoom.getType(),
-                chatRoom.getGameSessionId().id(),
+                chatRoom.getGameSessionId() != null ? chatRoom.getGameSessionId().id() : null,
                 chatRoom.getParticipantIds().stream().map(ProfileId::id).collect(Collectors.toSet()),
                 chatRoom.getCreatedAt().dateTime(),
                 chatRoom.getLastActivityAt().dateTime()
@@ -77,7 +77,7 @@ public class JpaChatRoomEntity {
                 ChatRoomId.of(this.id),
                 this.name,
                 this.type,
-                LobbyId.of(this.gameSessionId),
+                this.gameSessionId != null ? LobbyId.of(this.gameSessionId) : null,
                 this.participantIds.stream().map(ProfileId::of).collect(Collectors.toSet()),
                 ArcDateTime.of(this.createdAt),
                 ArcDateTime.of(this.lastActivityAt)

@@ -75,11 +75,11 @@ public class ChatController {
     @PostMapping("/rooms/direct")
     public ResponseEntity<ChatRoomDto> createOrGetDirectChat(@Valid @RequestBody CreateDirectChatRequest request) {
         ChatRoom chatRoom;
-        ProfileId playerId = ProfileId.of(request.otherUserId());
 
         if (request.otherUsername() != null && !request.otherUsername().isBlank()) {
             chatRoom = chatService.getOrCreateDirectChatRoomByUsername(request.otherUsername());
         } else if (request.otherUserId() != null && !request.otherUserId().isBlank()) {
+            ProfileId playerId = ProfileId.of(request.otherUserId());
             chatRoom = chatService.getOrCreateDirectChatRoom(playerId);
         } else {
             throw new IllegalArgumentException("Either otherUserId or otherUsername must be provided");

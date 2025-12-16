@@ -1,8 +1,9 @@
-import {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Avatar, Box, Chip, Paper, Stack, Typography} from '@mui/material';
 import type {ChatMessage as ChatMessageType} from '../../types/chat';
 import {useAuth} from '../../context/AuthContext';
 import {useUserProfile} from '../../hooks/useChat.ts';
+import {UserProfilePopup} from '../common/UserProfilePopup';
 
 interface ChatMessageProps {
   message: ChatMessageType;
@@ -12,6 +13,8 @@ interface ChatMessageProps {
 }
 
 export function ChatMessage({ message, isOwn, showMeta }: ChatMessageProps) {
+    const [popupAnchor, setPopupAnchor] = useState<HTMLElement | null>(null);
+  
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleTimeString('nl-BE', {
@@ -24,7 +27,23 @@ export function ChatMessage({ message, isOwn, showMeta }: ChatMessageProps) {
 
   const avatar = profile?.avatarUrl;
 
+    const handleAvatarClick = (event: React.MouseEvent<HTMLElement>) => {
+        if (!isOwn) {
+            event.stopPropagation();
+            setPopupAnchor(event.currentTarget);
+        }
+    };
+
+    const handleClosePopup = () => {
+        setPopupAnchor(null);
+    };
+
+    const handleViewProfile = (profileId: string) => {
+        window.dispatchEvent(new CustomEvent('viewProfile', {detail: profileId}));
+    };
+
   return (
+      <>
       <Box
           sx={{
               display: 'flex',
@@ -37,9 +56,27 @@ export function ChatMessage({ message, isOwn, showMeta }: ChatMessageProps) {
           <Box sx={{width: 32, height: 32, flexShrink: 0}}>
         {showMeta && !isOwn ? (
           avatar ? (
-              <Avatar src={avatar} sx={{width: 32, height: 32}}/>
+              <Avatar
+                  src={avatar}
+                  sx={{
+                      width: 32,
+                      height: 32,
+                      cursor: 'pointer',
+                      '&:hover': {opacity: 0.8}
+                  }}
+                  onClick={handleAvatarClick}
+              />
           ) : (
-              <Avatar sx={{width: 32, height: 32, bgcolor: 'primary.main'}}>
+              <Avatar
+                  sx={{
+                      width: 32,
+                      height: 32,
+                      bgcolor: 'primary.main',
+                      cursor: 'pointer',
+                      '&:hover': {opacity: 0.8}
+                  }}
+                  onClick={handleAvatarClick}
+              >
                   {(profile?.displayName || message.senderUsername || '?').charAt(0).toUpperCase()}
               </Avatar>
           )
@@ -75,6 +112,15 @@ export function ChatMessage({ message, isOwn, showMeta }: ChatMessageProps) {
               </Paper>
           </Box>
       </Box>
+          {!isOwn && message.senderId && (
+              <UserProfilePopup
+                  profileId={message.senderId}
+                  anchorEl={popupAnchor}
+                  onClose={handleClosePopup}
+                  onViewProfile={handleViewProfile}
+              />
+          )}
+      </>
   );
 }
 

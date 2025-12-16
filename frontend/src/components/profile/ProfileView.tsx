@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
     Alert,
     Avatar,
@@ -8,27 +8,56 @@ import {
     CardContent,
     CircularProgress,
     Divider,
+    FormControlLabel,
     Grid,
     Stack,
+    Switch,
     TextField,
     Typography,
 } from '@mui/material';
-import {useCustomization, useMyAchievementsByGame, useMyStatistics, useProfile, useUpdateProfile} from '../../hooks';
+import {Lock, Public} from '@mui/icons-material';
+import {
+    useCustomization,
+    useMyAchievementsByGame,
+    useMyStatistics,
+    usePrivacySettings,
+    useProfile,
+    useUpdatePrivacySettings,
+    useUpdateProfile
+} from '../../hooks';
 import {GameAchievementsSection} from './GameAchievementsSection';
 import {PlayerStatsSection} from './PlayerStatsSection';
+import type {PrivacySettings} from '../../types/profile';
 
 export const ProfileView = () => {
     const {data: profile, isLoading, error} = useProfile();
     const {mutateAsync: updateProfile, isPending: saving} = useUpdateProfile();
     const {data: stats, isLoading: statsLoading, error: statsError} = useMyStatistics();
-    const {data: achievementsByGame, isLoading: achievementsLoading, error: achievementsError} = useMyAchievementsByGame();
+    const {
+        data: achievementsByGame,
+        isLoading: achievementsLoading,
+        error: achievementsError
+    } = useMyAchievementsByGame();
     const {data: customization} = useCustomization();
+    const {data: privacySettings} = usePrivacySettings();
+    const {mutateAsync: updatePrivacySettings} = useUpdatePrivacySettings();
     const [isEditing, setIsEditing] = useState(false);
     const [editData, setEditData] = useState({displayName: '', avatarUrl: '', bio: ''});
+    const [privacyData, setPrivacyData] = useState<PrivacySettings>({
+        bioPublic: true,
+        statisticsPublic: true,
+        achievementsPublic: true,
+    });
     const [blurBackground, setBlurBackground] = useState(() => {
         const saved = localStorage.getItem('profile-blur-background');
         return saved !== null ? saved === 'true' : true;
     });
+
+    useEffect(() => {
+        if (privacySettings) {
+            setPrivacyData(privacySettings);
+        }
+    }, [privacySettings]);
 
     const toggleBlur = () => {
         const newValue = !blurBackground;
@@ -83,6 +112,72 @@ export const ProfileView = () => {
                             value={editData.bio}
                             onChange={(e) => setEditData({...editData, bio: e.target.value})}
                         />
+
+                        <Divider sx={{mt: 2, mb: 2}}>
+                            <Typography variant="caption" color="text.secondary">
+                                Privacy Settings
+                            </Typography>
+                        </Divider>
+
+                        <Stack spacing={1}>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={privacyData.bioPublic}
+                                        onChange={(e) => setPrivacyData({...privacyData, bioPublic: e.target.checked})}
+                                    />
+                                }
+                                label={
+                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                                        {privacyData.bioPublic ? <Public fontSize="small"/> : <Lock fontSize="small"/>}
+                                        <Typography variant="body2">
+                                            Bio {privacyData.bioPublic ? '(Everyone)' : '(Friends only)'}
+                                        </Typography>
+                                    </Box>
+                                }
+                            />
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={privacyData.statisticsPublic}
+                                        onChange={(e) => setPrivacyData({
+                                            ...privacyData,
+                                            statisticsPublic: e.target.checked
+                                        })}
+                                    />
+                                }
+                                label={
+                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                                        {privacyData.statisticsPublic ? <Public fontSize="small"/> :
+                                            <Lock fontSize="small"/>}
+                                        <Typography variant="body2">
+                                            Statistics {privacyData.statisticsPublic ? '(Everyone)' : '(Friends only)'}
+                                        </Typography>
+                                    </Box>
+                                }
+                            />
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={privacyData.achievementsPublic}
+                                        onChange={(e) => setPrivacyData({
+                                            ...privacyData,
+                                            achievementsPublic: e.target.checked
+                                        })}
+                                    />
+                                }
+                                label={
+                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                                        {privacyData.achievementsPublic ? <Public fontSize="small"/> :
+                                            <Lock fontSize="small"/>}
+                                        <Typography variant="body2">
+                                            Achievements {privacyData.achievementsPublic ? '(Everyone)' : '(Friends only)'}
+                                        </Typography>
+                                    </Box>
+                                }
+                            />
+                        </Stack>
+
                         <Stack direction="row" spacing={2} justifyContent="flex-end">
                             <Button onClick={() => setIsEditing(false)} disabled={saving}>
                                 Cancel
@@ -91,6 +186,7 @@ export const ProfileView = () => {
                                 variant="contained"
                                 onClick={async () => {
                                     await updateProfile(editData);
+                                    await updatePrivacySettings(privacyData);
                                     setIsEditing(false);
                                 }}
                                 disabled={saving}
@@ -152,7 +248,7 @@ export const ProfileView = () => {
                                 left: 0,
                                 width: '100%',
                                 height: 'calc(100vh - 64px)',
-                                backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                                backgroundColor: 'rgba(0, 0, 0, 0.35)',
                                 backdropFilter: 'blur(8px)',
                                 zIndex: 1,
                             }}
@@ -166,137 +262,94 @@ export const ProfileView = () => {
                     maxWidth: 800,
                     mx: 'auto'
                 }}>
-            <CardContent sx={{p: 4}}>
-                <Stack direction={{xs: 'column', sm: 'row'}} spacing={3} alignItems="center" sx={{mb: 4}}>
-                    <Box sx={{position: 'relative'}}>
-                        {profile.avatarUrl ? (
-                            <Avatar src={profile.avatarUrl} sx={{width: 100, height: 100, borderRadius: 1}}/>
-                        ) : (
-                            <Avatar sx={{
-                                width: 100,
-                                height: 100,
-                                fontSize: '2.5rem',
-                                bgcolor: 'primary.main',
-                                borderRadius: 1
-                            }}>
-                                {profile.username[0].toUpperCase()}
-                            </Avatar>
-                        )}
-                        {customization?.frameItem?.assetUrl && (
-                            <Box
-                                component="img"
-                                src={customization.frameItem.assetUrl}
-                                sx={{
-                                    position: 'absolute',
-                                    top: -10,
-                                    left: -10,
-                                    width: 120,
-                                    height: 120,
-                                    pointerEvents: 'none',
+                    <CardContent sx={{p: 4}}>
+                        <Stack direction={{xs: 'column', sm: 'row'}} spacing={3} alignItems="center" sx={{mb: 4}}>
+                            <Box sx={{position: 'relative'}}>
+                                {profile.avatarUrl ? (
+                                    <Avatar src={profile.avatarUrl} sx={{width: 100, height: 100, borderRadius: 1}}/>
+                                ) : (
+                                    <Avatar sx={{
+                                        width: 100,
+                                        height: 100,
+                                        fontSize: '2.5rem',
+                                        bgcolor: 'primary.main',
+                                        borderRadius: 1
+                                    }}>
+                                        {profile.username[0].toUpperCase()}
+                                    </Avatar>
+                                )}
+                                {customization?.frameItem?.assetUrl && (
+                                    <Box
+                                        component="img"
+                                        src={customization.frameItem.assetUrl}
+                                        sx={{
+                                            position: 'absolute',
+                                            top: -10,
+                                            left: -10,
+                                            width: 120,
+                                            height: 120,
+                                            pointerEvents: 'none',
+                                        }}
+                                    />
+                                )}
+                            </Box>
+                            <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
+                                <Typography variant="h4">{profile.displayName || profile.username}</Typography>
+                                <Typography variant="body1" color="text.secondary">
+                                    @{profile.username}
+                                </Typography>
+                            </Box>
+                        </Stack>
+
+                        <Divider sx={{mb: 3}}/>
+
+                        <Grid container spacing={2}>
+                            <Grid size={{xs: 12}}>
+                                <Typography variant="body1">{profile.bio || 'No bio'}</Typography>
+                            </Grid>
+                        </Grid>
+
+                        <Box sx={{mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2}}>
+                            {customization?.backgroundItem && (
+                                <Button
+                                    variant="outlined"
+                                    onClick={toggleBlur}
+                                >
+                                    {blurBackground ? '🔲 Disable Blur' : '✨ Enable Blur'}
+                                </Button>
+                            )}
+                            <Button
+                                variant="contained"
+                                onClick={() => {
+                                    setEditData({
+                                        displayName: profile.displayName || '',
+                                        avatarUrl: profile.avatarUrl || '',
+                                        bio: profile.bio || '',
+                                    });
+                                    setIsEditing(true);
                                 }}
-                            />
-                        )}
-                    </Box>
-                    <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
-                        <Typography variant="h4">{profile.displayName || profile.username}</Typography>
-                        <Typography variant="body1" color="text.secondary">
-                            @{profile.username}
-                        </Typography>
-                    </Box>
-                </Stack>
+                            >
+                                Edit Profile
+                            </Button>
+                        </Box>
+                    </CardContent>
+                </Card>
 
-                <Divider sx={{mb: 3}}/>
-
-                <Grid container spacing={2}>
-                    <Grid size={{xs: 12, sm: 6}}>
-                        <Typography variant="caption" color="text.secondary">
-                            Username
-                        </Typography>
-                        <Typography variant="body1">{profile.username}</Typography>
-                    </Grid>
-                    <Grid size={{xs: 12, sm: 6}}>
-                        <Typography variant="caption" color="text.secondary">
-                            Email
-                        </Typography>
-                        <Typography variant="body1">{profile.email}</Typography>
-                    </Grid>
-                    {profile.firstName && (
-                        <Grid size={{xs: 12, sm: 6}}>
-                            <Typography variant="caption" color="text.secondary">
-                                First Name
-                            </Typography>
-                            <Typography variant="body1">{profile.firstName}</Typography>
-                        </Grid>
-                    )}
-                    {profile.lastName && (
-                        <Grid size={{xs: 12, sm: 6}}>
-                            <Typography variant="caption" color="text.secondary">
-                                Last Name
-                            </Typography>
-                            <Typography variant="body1">{profile.lastName}</Typography>
-                        </Grid>
-                    )}
-                    <Grid size={{xs: 12, sm: 6}}>
-                        <Typography variant="caption" color="text.secondary">
-                            Display Name
-                        </Typography>
-                        <Typography variant="body1">{profile.displayName || profile.username}</Typography>
-                    </Grid>
-                    <Grid size={{xs: 12, sm: 6}}>
-                        <Typography variant="caption" color="text.secondary">
-                            Avatar URL
-                        </Typography>
-                        <Typography variant="body1">{profile.avatarUrl || 'Not set'}</Typography>
-                    </Grid>
-                    <Grid size={{xs: 12}}>
-                        <Typography variant="caption" color="text.secondary">
-                            Bio
-                        </Typography>
-                        <Typography variant="body1">{profile.bio || 'No bio'}</Typography>
-                    </Grid>
-                </Grid>
-
-                <Box sx={{mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2}}>
-                    {customization?.backgroundItem && (
-                        <Button
-                            variant="outlined"
-                            onClick={toggleBlur}
-                        >
-                            {blurBackground ? '🔲 Disable Blur' : '✨ Enable Blur'}
-                        </Button>
-                    )}
-                    <Button
-                        variant="contained"
-                        onClick={() => {
-                            setEditData({
-                                displayName: profile.displayName || '',
-                                avatarUrl: profile.avatarUrl || '',
-                                bio: profile.bio || '',
-                            });
-                            setIsEditing(true);
-                        }}
-                    >
-                        Edit Profile
-                    </Button>
+                <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>
+                    <GameAchievementsSection
+                        achievementsByGame={achievementsByGame}
+                        isLoading={achievementsLoading}
+                        error={achievementsError}
+                    />
                 </Box>
-            </CardContent>
-        </Card>
-        
-        <Box sx={{ maxWidth: 800, mx: 'auto', mt: 3 }}>
-            <GameAchievementsSection 
-                achievementsByGame={achievementsByGame} 
-                isLoading={achievementsLoading} 
-                error={achievementsError} 
-            />
-        </Box>
-        
-        <Box sx={{ maxWidth: 800, mx: 'auto' }}>
-            <PlayerStatsSection 
-                stats={stats} 
-                isLoading={statsLoading} 
-                error={statsError} 
-            />
-        </Box>
+
+                <Box sx={{maxWidth: 800, mx: 'auto'}}>
+                    <PlayerStatsSection
+                        stats={stats}
+                        isLoading={statsLoading}
+                        error={statsError}
+                    />
+                </Box>
             </Box>
         </Box>
     );

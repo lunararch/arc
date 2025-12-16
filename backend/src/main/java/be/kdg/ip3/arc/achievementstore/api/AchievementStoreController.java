@@ -9,6 +9,7 @@ import be.kdg.ip3.arc.achievementstore.exceptions.ItemNotOwnedException;
 import be.kdg.ip3.arc.achievementstore.exceptions.StoreItemNotFoundException;
 import be.kdg.ip3.arc.achievementstore.shared.StoreItemId;
 import be.kdg.ip3.arc.profile.application.ProfileService;
+import be.kdg.ip3.arc.profile.domain.Profile;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -205,7 +206,8 @@ public class AchievementStoreController {
 
     @GetMapping("/customization/{profileId}")
     public ResponseEntity<ProfileCustomizationDto> getProfileCustomization(@PathVariable String profileId) {
-        ProfileCustomization customization = storeService.getOrCreateCustomization(ProfileId.of(profileId));
+        Profile profile = profileService.getProfileById(ProfileId.of(profileId));
+        ProfileCustomization customization = storeService.getOrCreateCustomization(profile.getId());
 
         StoreItemDto themeItem = resolveItem(customization.getActiveTheme());
         StoreItemDto backgroundItem = resolveItem(customization.getActiveProfileBackground());
