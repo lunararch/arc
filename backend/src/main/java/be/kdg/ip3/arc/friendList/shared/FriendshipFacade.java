@@ -20,4 +20,6 @@ public interface FriendshipFacade {
     List<Friendship> getPendingReceivedRequests();
 
     List<Friendship> getPendingSentRequests();
+
+    boolean areFriends(ProfileId userId1, ProfileId userId2);
 }

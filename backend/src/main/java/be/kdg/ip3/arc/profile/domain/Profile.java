@@ -25,6 +25,10 @@ public class Profile {
     private final ArcDateTime createdAt;
     private ArcDateTime updatedAt;
 
+    private boolean bioPublic;
+    private boolean statisticsPublic;
+    private boolean achievementsPublic;
+
     public Profile(String keycloakId, String username, String email,
                    String displayName, String firstName, String lastName,
                    String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt) {
@@ -39,11 +43,15 @@ public class Profile {
         this.bio = bio;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.bioPublic = true;
+        this.statisticsPublic = true;
+        this.achievementsPublic = true;
     }
 
     private Profile(ProfileId id, String keycloakId, String username, String email,
                     String displayName, String firstName, String lastName,
-                    String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt) {
+                    String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt,
+                    boolean bioPublic, boolean statisticsPublic, boolean achievementsPublic) {
         this.id = id;
         this.keycloakId = keycloakId;
         this.username = username;
@@ -55,13 +63,18 @@ public class Profile {
         this.bio = bio;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.bioPublic = bioPublic;
+        this.statisticsPublic = statisticsPublic;
+        this.achievementsPublic = achievementsPublic;
     }
 
     public static Profile reconstruct(ProfileId id, String keycloakId, String username, String email,
                                        String displayName, String firstName, String lastName,
-                                      String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt) {
+                                      String avatarUrl, String bio, ArcDateTime createdAt, ArcDateTime updatedAt,
+                                      boolean bioPublic, boolean statisticsPublic, boolean achievementsPublic) {
         return new Profile(id, keycloakId, username, email, displayName, firstName, lastName,
-                avatarUrl, bio, createdAt, updatedAt);
+                avatarUrl, bio, createdAt, updatedAt,
+                bioPublic, statisticsPublic, achievementsPublic);
     }
 
     private static boolean isValidUrl(String url) {
@@ -105,6 +118,22 @@ public class Profile {
 
     public void clearAvatarUrl() {
         this.avatarUrl = null;
+        updatedAt();
+    }
+
+
+    public void makeBioPublic(boolean bioPublic) {
+        this.bioPublic = bioPublic;
+        updatedAt();
+    }
+
+    public void makeStatisticsPublic(boolean statisticsPublic) {
+        this.statisticsPublic = statisticsPublic;
+        updatedAt();
+    }
+
+    public void makeAchievementsPublic(boolean achievementsPublic) {
+        this.achievementsPublic = achievementsPublic;
         updatedAt();
     }
 }

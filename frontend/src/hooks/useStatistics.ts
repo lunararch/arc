@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../services/api';
+import {useQuery} from '@tanstack/react-query';
+import {api} from '../services/api';
 
 const STATISTICS_STALE_TIME = 5 * 60 * 1000;
 
@@ -18,7 +18,7 @@ export const useMyStatistics = () => {
     });
 };
 
-export const useProfileStatistics = (profileId: string | undefined) => {
+export const useProfileStatistics = (profileId: string | null | undefined) => {
     return useQuery({
         queryKey: ['statistics', 'profile', profileId],
         queryFn: async () => {
@@ -50,7 +50,7 @@ export const useMyAchievementsByGame = () => {
     });
 };
 
-export const useProfileAchievementsByGame = (profileId: string | undefined) => {
+export const useProfileAchievementsByGame = (profileId: string | null | undefined) => {
     return useQuery({
         queryKey: ['achievements', 'byGame', 'profile', profileId],
         queryFn: async () => {

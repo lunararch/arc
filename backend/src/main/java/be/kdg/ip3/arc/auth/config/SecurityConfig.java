@@ -78,6 +78,7 @@ public class SecurityConfig {
 
                         // Achievement Store endpoints - require 'player' role
                         .requestMatchers(HttpMethod.POST, "/api/achievement-store/admin/**").hasRole("admin")
+                        .requestMatchers(HttpMethod.GET, "/api/achievement-store/customization/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/achievement-store/**").hasRole("player")
                         .requestMatchers(HttpMethod.POST, "/api/achievement-store/**").hasRole("player")
 

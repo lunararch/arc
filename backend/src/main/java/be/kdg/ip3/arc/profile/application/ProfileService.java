@@ -1,12 +1,14 @@
 package be.kdg.ip3.arc.profile.application;
 
 import be.kdg.ip3.arc.auth.application.AuthenticationFacade;
+import be.kdg.ip3.arc.friendList.shared.FriendshipFacade;
 import be.kdg.ip3.arc.profile.domain.Profile;
 import be.kdg.ip3.arc.profile.domain.ProfileRepository;
 import be.kdg.ip3.arc.profile.exceptions.ProfileNotFoundException;
 import be.kdg.ip3.arc.profile.shared.ProfileFacade;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 import be.kdg.ip3.arc.shared.ArcDateTime;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +20,14 @@ public class ProfileService implements ProfileFacade {
     
     private final ProfileRepository profileRepository;
     private final AuthenticationFacade authenticationFacade;
+    private final FriendshipFacade friendshipFacade;
 
-    public ProfileService(ProfileRepository profileRepository, AuthenticationFacade authenticationFacade) {
+    //TODO lazy wegwerken (dit was voor een loop in dependencies tussen FriendshipService en ProfileService)
+    public ProfileService(ProfileRepository profileRepository, AuthenticationFacade authenticationFacade,
+                          @Lazy FriendshipFacade friendshipFacade) {
         this.profileRepository = profileRepository;
         this.authenticationFacade = authenticationFacade;
+        this.friendshipFacade = friendshipFacade;
     }
 
     public Profile getProfileById(ProfileId id) {
@@ -48,6 +54,24 @@ public class ProfileService implements ProfileFacade {
                     Profile newProfile = createProfileFromToken();
                     return profileRepository.save(newProfile);
                 });
+    }
+
+    public boolean isCurrentUserFriendsWith(ProfileId profileId) {
+        try {
+            Profile currentProfile = getCurrentProfile();
+            return friendshipFacade.areFriends(currentProfile.getId(), profileId);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean isCurrentUserProfile(ProfileId profileId) {
+        try {
+            Profile currentProfile = getCurrentProfile();
+            return currentProfile.getId().equals(profileId);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private Profile createProfileFromToken() {
@@ -93,7 +117,19 @@ public class ProfileService implements ProfileFacade {
         if (bio != null) {
             profile.updateBio(bio);
         }
-        
+
+        return profileRepository.save(profile);
+    }
+
+    public Profile updatePrivacySettings(boolean bioPublic, boolean statisticsPublic, boolean achievementsPublic) {
+        String username = getCurrentUsername();
+        Profile profile = profileRepository.findByUsername(username)
+                .orElseThrow(() -> new ProfileNotFoundException("Profile not found for user " + username));
+
+        profile.makeBioPublic(bioPublic);
+        profile.makeAchievementsPublic(achievementsPublic);
+        profile.makeStatisticsPublic(statisticsPublic);
+
         return profileRepository.save(profile);
     }
 }

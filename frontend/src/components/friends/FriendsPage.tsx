@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     Alert,
     Avatar,
@@ -32,6 +32,7 @@ import {
 } from '../../hooks';
 import {api} from '../../services/api';
 import type {FriendRequest, FriendWithProfile, SentFriendRequest} from '../../types/friends';
+import {UserProfilePopup} from '../common/UserProfilePopup';
 
 type TabType = 'friends' | 'requests' | 'sent' | 'search';
 
@@ -49,6 +50,9 @@ export function FriendsPage() {
     const [searchResults, setSearchResults] = useState<UserSearchResult[]>([]);
     const [isSearching, setIsSearching] = useState(false);
     const [searchError, setSearchError] = useState<string | null>(null);
+
+    const [popupAnchor, setPopupAnchor] = useState<HTMLElement | null>(null);
+    const [popupProfileId, setPopupProfileId] = useState<string | null>(null);
 
     const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
@@ -134,6 +138,21 @@ export function FriendsPage() {
         }
     };
 
+    const handleNameClick = (event: React.MouseEvent<HTMLElement>, profileId: string) => {
+        event.stopPropagation();
+        setPopupAnchor(event.currentTarget);
+        setPopupProfileId(profileId);
+    };
+
+    const handleClosePopup = () => {
+        setPopupAnchor(null);
+        setPopupProfileId(null);
+    };
+
+    const handleViewProfile = (profileId: string) => {
+        window.dispatchEvent(new CustomEvent('viewProfile', {detail: profileId}));
+    };
+
     const renderAvatar = (avatarUrl: string | null | undefined, name: string) => {
         return (
             <Avatar src={avatarUrl || undefined}>
@@ -187,7 +206,18 @@ export function FriendsPage() {
                             {renderAvatar(friend.friend.avatarUrl, friend.friend.displayName || friend.friend.username)}
                         </ListItemAvatar>
                         <ListItemText
-                            primary={friend.friend.displayName || friend.friend.username}
+                            primary={
+                                <Typography
+                                    component="span"
+                                    sx={{
+                                        cursor: 'pointer',
+                                        '&:hover': {textDecoration: 'underline'},
+                                    }}
+                                    onClick={(e) => handleNameClick(e, friend.friend.id)}
+                                >
+                                    {friend.friend.displayName || friend.friend.username}
+                                </Typography>
+                            }
                             secondary={`@${friend.friend.username}`}
                         />
                     </ListItem>
@@ -420,6 +450,15 @@ export function FriendsPage() {
                     {activeTab === 'search' && renderSearch()}
                 </Box>
             </Paper>
+
+            {popupProfileId && (
+                <UserProfilePopup
+                    profileId={popupProfileId}
+                    anchorEl={popupAnchor}
+                    onClose={handleClosePopup}
+                    onViewProfile={handleViewProfile}
+                />
+            )}
         </Box>
     );
 }

@@ -22,7 +22,7 @@ public record ChatRoomDto(
                 chatRoom.getId().id(),
                 chatRoom.getName(),
                 chatRoom.getType(),
-                chatRoom.getGameSessionId().id(),
+                chatRoom.getGameSessionId() != null ? chatRoom.getGameSessionId().id() : null,
                 chatRoom.getParticipantIds().stream().map(ProfileId::id).collect(Collectors.toSet()),
                 chatRoom.getCreatedAt().dateTime(),
                 chatRoom.getLastActivityAt().dateTime()

@@ -15,12 +15,15 @@ import type {ChatRoom} from '../../types/chat';
 import {ChatRoomType} from '../../types/chat';
 import {useLeaveChatRoom, useUserProfile} from "../../hooks/useChat.ts";
 import type {FriendRequest, FriendWithProfile} from '../../types/friends';
+import {UserProfilePopup} from '../common/UserProfilePopup';
 
 export function ChatWindowContent() {
   const { activeChatRoom, setActiveChatRoom, gameChatRoom, isLoadingGameChat, unreadCounts } = useChat();
   const { data: chatRooms, isLoading: isLoadingRooms } = useChatRooms();
   const leaveChatRoom = useLeaveChatRoom();
   const [showRoomList, setShowRoomList] = useState(false);
+    const [popupAnchor, setPopupAnchor] = useState<HTMLElement | null>(null);
+    const [popupProfileId, setPopupProfileId] = useState<string | null>(null);
   const { user } = useAuth();
 
   const otherParticipantId = activeChatRoom && user
@@ -51,8 +54,18 @@ export function ChatWindowContent() {
     }
   };
 
+    const handleClosePopup = () => {
+        setPopupAnchor(null);
+        setPopupProfileId(null);
+    };
+
+    const handleViewProfile = (profileId: string) => {
+        window.dispatchEvent(new CustomEvent('viewProfile', {detail: profileId}));
+    };
+
   if (activeChatRoom && !showRoomList) {
     return (
+        <>
       <div className="overlay-chat">
         <div className="overlay-chat__header">
           <button 
@@ -64,7 +77,17 @@ export function ChatWindowContent() {
           </button>
           {activeChatRoom.type !== ChatRoomType.GAME ? (
             <div className="overlay-chat__header-info">
-              <div className="overlay-chat__header-avatar">
+                <div
+                    className="overlay-chat__header-avatar"
+                    onClick={(e) => {
+                        if (otherParticipantId) {
+                            setPopupAnchor(e.currentTarget);
+                            setPopupProfileId(otherParticipantId);
+                        }
+                    }}
+                    style={{cursor: otherParticipantId ? 'pointer' : 'default'}}
+                    title={otherParticipantId ? 'View profile' : ''}
+                >
                 {otherProfile?.avatarUrl ? (
                     <img
                         src={otherProfile.avatarUrl}
@@ -90,6 +113,17 @@ export function ChatWindowContent() {
         </div>
         <ChatRoomView room={activeChatRoom} compact />
       </div>
+            {popupProfileId && (
+                <div style={{position: 'relative', zIndex: 20000}}>
+                    <UserProfilePopup
+                        profileId={popupProfileId}
+                        anchorEl={popupAnchor}
+                        onClose={handleClosePopup}
+                        onViewProfile={handleViewProfile}
+                    />
+                </div>
+            )}
+        </>
     );
   }
 

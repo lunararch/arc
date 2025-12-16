@@ -28,6 +28,7 @@ import {useAuth} from '../context/AuthContext';
 import type {ChatRoom, UserProfile} from '../types/chat';
 import {ChatRoomType} from '../types/chat';
 import {useLeaveChatRoom, useSearchUsers, useUserProfile} from "../hooks/useChat.ts";
+import {UserProfilePopup} from '../components/common/UserProfilePopup';
 
 export function ChatPage() {
   const { user } = useAuth();
@@ -42,6 +43,8 @@ export function ChatPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [newChatName, setNewChatName] = useState('');
   const [messageInput, setMessageInput] = useState('');
+    const [popupAnchor, setPopupAnchor] = useState<HTMLElement | null>(null);
+    const [popupProfileId, setPopupProfileId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   const { data: searchResults, isLoading: isSearching } = useSearchUsers(searchQuery);
@@ -133,7 +136,12 @@ export function ChatPage() {
     return name?.charAt(0)?.toUpperCase() || '?';
   };
 
-  function SenderAvatar({ userId, username, show }: { userId?: string; username: string; show: boolean }) {
+    function SenderAvatar({userId, username, show, onClick}: {
+        userId?: string;
+        username: string;
+        show: boolean;
+        onClick?: (e: React.MouseEvent<HTMLElement>) => void
+    }) {
     const { data: senderProfile } = useUserProfile(show ? userId : undefined);
     if (!show) return <></>;
     return (
@@ -142,10 +150,19 @@ export function ChatPage() {
               <img
                   src={senderProfile.avatarUrl}
                   alt={username}
-                  style={{width: 32, height: 32, objectFit: 'cover', borderRadius: 8}}
+                  onClick={onClick}
+                  style={{
+                      width: 32,
+                      height: 32,
+                      objectFit: 'cover',
+                      borderRadius: 8,
+                      cursor: onClick ? 'pointer' : 'default'
+                  }}
               />
           ) : (
-              getAvatarInitial(username)
+              <span onClick={onClick} style={{cursor: onClick ? 'pointer' : 'default'}}>
+                {getAvatarInitial(username)}
+              </span>
           )}
       </>
     );
@@ -335,9 +352,33 @@ export function ChatPage() {
                           }}
                         >
                           {!isOwn && (
-                              <Avatar sx={{visibility: isLastOfGroup ? 'visible' : 'hidden', width: 32, height: 32}}>
+                              <Avatar
+                                  sx={{
+                                      visibility: isLastOfGroup ? 'visible' : 'hidden',
+                                      width: 32,
+                                      height: 32,
+                                      cursor: isLastOfGroup && message.senderId ? 'pointer' : 'default'
+                                  }}
+                                  onClick={(e) => {
+                                      if (isLastOfGroup && message.senderId) {
+                                          setPopupAnchor(e.currentTarget);
+                                          setPopupProfileId(message.senderId);
+                                      }
+                                  }}
+                              >
                               {isLastOfGroup && (
-                                <SenderAvatar userId={message.senderId} username={message.senderUsername} show={isLastOfGroup} />
+                                  <SenderAvatar
+                                      userId={message.senderId}
+                                      username={message.senderUsername}
+                                      show={isLastOfGroup}
+                                      onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (message.senderId) {
+                                              setPopupAnchor(e.currentTarget);
+                                              setPopupProfileId(message.senderId);
+                                          }
+                                      }}
+                                  />
                               )}
                               </Avatar>
                           )}
@@ -417,6 +458,20 @@ export function ChatPage() {
             </Box>
         )}
           </Box>
+
+          {popupProfileId && (
+              <UserProfilePopup
+                  profileId={popupProfileId}
+                  anchorEl={popupAnchor}
+                  onClose={() => {
+                      setPopupAnchor(null);
+                      setPopupProfileId(null);
+                  }}
+                  onViewProfile={(profileId) => {
+                      window.dispatchEvent(new CustomEvent('viewProfile', {detail: profileId}));
+                  }}
+              />
+          )}
 
           <Dialog
               open={showNewChatModal}

@@ -65,6 +65,60 @@
       "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/761010/64cf146d58c1371ade55c4ffe4423e76192c3349.png",
       "description": "A stylish tilted avatar frame design.",
       "price": 200
+    },
+    {
+      "name": "White Halo",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/3718530/54209680a7d339f7c055589986117d9222ca0e41.png",
+      "description": "A pristine white halo frame for your avatar.",
+      "price": 180
+    },
+    {
+      "name": "Drawn Cat",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/253230/27ef3d62a0e42bf4ac60d426f2f172e1790ec0fd.png",
+      "description": "A hand-drawn cat-themed avatar frame.",
+      "price": 130
+    },
+    {
+      "name": "Anime Girl",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/2873080/63b449e0031452c69bad10399f8dd96b94f23c2b.png",
+      "description": "Hand drawn anime girl avatar frame.",
+      "price": 220
+    },
+    {
+      "name": "Dark Roses",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1768020/32dc375db841e7da934da0fb037e02686279d399.png",
+      "description": "A gothic frame adorned with red roses.",
+      "price": 140
+    },
+    {
+      "name": "Minimalistic Sparkles",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1192640/fa31067f49d13e655743b6e30fdae347245e7aea.png",
+      "description": "A minimalistic avatar frame with subtle sparkles.",
+      "price": 160
+    },
+    {
+      "name": "Taped Polaroid",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1124660/b19d5808c5d1731453df89e0ea0389d0a8ec5bd7.png",
+      "description": "A square polaroid-style avatar frame with taped corners and subtle film grain",
+      "price": 140
+    },
+    {
+      "name": "Bluebell Keepsake",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1232580/400a2d0836f66c37626071ef8ae10554b481bd80.png",
+      "description": "A delicate bluebell-themed avatar frame.",
+      "price": 170
+    },
+    {
+      "name": "Teal Pulse Border",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/212070/e39b802b3cff406590139dba9de470f31810027c.gif",
+      "description": "A pulsating teal border frame for your avatar.",
+      "price": 100
+    },
+    {
+      "name": "Pinguin",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/216150/0fd1cbdfe8e34966ce22a9741cee2e7ebe87804d.png",
+      "description": "A cute penguin-themed avatar frame.",
+      "price": 110
     }
   ],
   "PROFILE_BACKGROUND": [
@@ -87,12 +141,6 @@
       "price": 20
     },
     {
-      "name": "Gamer Girls",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1213300/8327275912a0249d95de17ed50f19cfef83bb65d.mp4",
-      "description": "A vibrant background",
-      "price": 220
-    },
-    {
       "name": "Shogi",
       "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1492660/70c3ff97957a8a23fdf7a688f2583d5462fd8c4c.mp4",
       "description": "A futuristic cyberpunk cityscape background.",
@@ -109,6 +157,48 @@
       "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/f032ec4916fad9f6f64ecb7a9f083e835f65e362.mp4",
       "description": "A neon-lit Miami nights background for a retro vibe.",
       "price": 40
+    },
+    {
+      "name": "Dark Crow",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1012790/ecaec9741996bd52333b5d0848504d840b1a5206.mp4",
+      "description": "A mysterious dark crow soaring through a moody sky.",
+      "price": 160
+    },
+    {
+      "name": "water",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1263950/5d55e33857c40b4ae57aaba611cf7ce8a2b41c5b.mp4",
+      "description": "A calming water-themed background with gentle waves.",
+      "price": 140
+    },
+    {
+      "name": "Autumn Tree",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/925570/521322a5a1692371c20475b3efba74400038d44c.mp4",
+      "description": "A beautiful autumn tree with falling leaves.",
+      "price": 170
+    },
+    {
+      "name": "Simple Black ",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/2351080/8ce6c567aed34044b56bcaff41ba149a40c8ff71.mp4",
+      "description": "A sleek and simple black background for a minimalist look.",
+      "price": 60
+    },
+    {
+      "name": "Amber Drift",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/579720/060f28cf36a4e37c0822b7a89ceca188eaf36e4f.mp4",
+      "description": "A warm amber drift effect.",
+      "price": 130
+    },
+    {
+      "name": "Sakura Moonlight",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1323470/f8375b0f64db4dd56c6482c65cfcf4edd5d1c0e9.mp4",
+      "description": "An animated moonlit pavilion with glowing lanterns and drifting cherry petals",
+      "price": 240
+    },
+    {
+      "name": "Midnight Reverie",
+      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/782250/02da1ece2344254c0f010b9a37d32d51a526ab95.mp4",
+      "description": "A dreamy midnight scene with soft glowing lights and gentle movements.",
+      "price": 230
     }
   ]
 }

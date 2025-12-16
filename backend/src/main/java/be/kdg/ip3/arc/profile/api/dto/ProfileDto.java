@@ -11,7 +11,10 @@ public record ProfileDto(
         String firstName,
         String lastName,
         String avatarUrl,
-        String bio
+        String bio,
+        boolean bioPublic,
+        boolean statisticsPublic,
+        boolean achievementsPublic
 ) {
     public static ProfileDto from(Profile profile) {
         return new ProfileDto(
@@ -23,7 +26,10 @@ public record ProfileDto(
                 profile.getFirstName(),
                 profile.getLastName(),
                 profile.getAvatarUrl(),
-                profile.getBio()
+                profile.getBio(),
+                profile.isBioPublic(),
+                profile.isStatisticsPublic(),
+                profile.isAchievementsPublic()
         );
     }
 }

@@ -14,7 +14,7 @@ import {
 import {useAuth} from './context/AuthContext';
 import {GameCatalog} from './components/gameCatalog/GameCatalog';
 import {GameRegistrationForm} from './components/admin/GameRegistrationForm';
-import {ProfileView} from './components/profile';
+import {ProfileView, PublicProfileView} from './components/profile';
 import {FriendsPage} from './components/friends';
 import {LibraryPage, StorePage} from './components/shop';
 import {
@@ -41,6 +41,7 @@ type View =
     | 'friends'
     | 'lobby'
     | 'profile'
+    | 'public-profile'
     | 'chat'
     | 'achievement-store'
     | 'my-inventory'
@@ -56,7 +57,7 @@ function App() {
       const urlParams = new URLSearchParams(window.location.search);
       const viewParam = urlParams.get('view');
       if (viewParam) {
-          const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat', 'achievement-store', 'my-inventory', 'transactions'];
+          const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'public-profile', 'chat', 'achievement-store', 'my-inventory', 'transactions'];
           if (allowed.includes(viewParam as View)) {
               return viewParam as View;
           }
@@ -71,6 +72,7 @@ function App() {
 
   const [currentView, setCurrentView] = useState<View>(getInitialView);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+    const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
     const [anchorLegacy, setAnchorLegacy] = useState<null | HTMLElement>(null);
     const [anchorBrowse, setAnchorBrowse] = useState<null | HTMLElement>(null);
     const [anchorRewards, setAnchorRewards] = useState<null | HTMLElement>(null);
@@ -80,15 +82,27 @@ function App() {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent).detail as View | undefined;
       if (!detail) return;
-        const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'chat', 'achievement-store', 'my-inventory', 'transactions'];
+        const allowed: View[] = ['games', 'register', 'store', 'library', 'friends', 'lobby', 'profile', 'public-profile', 'chat', 'achievement-store', 'my-inventory', 'transactions'];
       if (allowed.includes(detail)) {
         setCurrentView(detail);
       }
     };
 
-    window.addEventListener('navigate', handler as EventListener);
+      const viewProfileHandler = (e: Event) => {
+          const profileId = (e as CustomEvent).detail as string | undefined;
+          if (profileId) {
+              setViewingProfileId(profileId);
+              setCurrentView('public-profile');
+          }
+      };
 
-    return () => window.removeEventListener('navigate', handler as EventListener);
+    window.addEventListener('navigate', handler as EventListener);
+      window.addEventListener('viewProfile', viewProfileHandler as EventListener);
+
+      return () => {
+          window.removeEventListener('navigate', handler as EventListener);
+          window.removeEventListener('viewProfile', viewProfileHandler as EventListener);
+      };
   }, []);
 
   const handleGameSelect = (gameId: string) => {
@@ -335,6 +349,15 @@ function App() {
                   {currentView === 'friends' && <FriendsPage/>}
           {currentView === 'chat' && <ChatPage />}
           {currentView === 'profile' && <ProfileView />}
+                  {currentView === 'public-profile' && viewingProfileId && (
+                      <PublicProfileView
+                          profileId={viewingProfileId}
+                          onBack={() => {
+                              setViewingProfileId(null);
+                              setCurrentView('profile');
+                          }}
+                      />
+                  )}
                   {currentView === 'achievement-store' && <AchievementStorePage/>}
                   {currentView === 'my-inventory' && <MyInventoryPage/>}
                   {currentView === 'transactions' && <TransactionHistoryPage/>}

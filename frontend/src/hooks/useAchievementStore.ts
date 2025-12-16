@@ -105,8 +105,18 @@ export const useCustomization = () => {
 export const useProfileCustomization = (profileId: string) => {
     return useQuery({
         queryKey: achievementStoreQueryKeys.profileCustomization(profileId),
-        queryFn: () => achievementStoreApi.getProfileCustomization(profileId),
+        queryFn: async () => {
+            try {
+                return await achievementStoreApi.getProfileCustomization(profileId);
+            } catch (error) {
+                console.error('[useProfileCustomization] Error:', error);
+                throw error;
+            }
+        },
         enabled: !!profileId,
+        staleTime: 1000 * 60 * 5,
+        retry: 3,
+        retryDelay: 1000,
     });
 };
 

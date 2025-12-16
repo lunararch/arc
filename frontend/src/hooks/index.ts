@@ -18,7 +18,14 @@ export {
   useIsReady,
 } from './useLobbyUser';
 
-export { useProfile, useUpdateProfile } from './useProfile';
+export {
+    useProfile,
+    useUpdateProfile,
+    usePublicProfile,
+    usePublicProfileByUsername,
+    usePrivacySettings,
+    useUpdatePrivacySettings
+} from './useProfile';
 
 export { useDebounce } from './useDebounce';
 export { useGameFilters } from './useGameFilters';
