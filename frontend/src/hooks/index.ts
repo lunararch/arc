@@ -27,6 +27,12 @@ export {
     useUpdatePrivacySettings
 } from './useProfile';
 
+export {
+    useUserSettings,
+    useUpdateUserSettings,
+    useUpdateNotificationSettings
+} from './useSettings';
+
 export { useDebounce } from './useDebounce';
 export { useGameFilters } from './useGameFilters';
 export type { GameFilters, GameFiltersActions } from './useGameFilters';
@@ -96,3 +102,10 @@ export {
     useTransactions,
     achievementStoreQueryKeys,
 } from './useAchievementStore';
+
+export {
+    useFriendNotifications,
+    useNotifyFriendRequestAccepted,
+    useGameNotifications,
+    useChatNotifications,
+} from './useNotifications';

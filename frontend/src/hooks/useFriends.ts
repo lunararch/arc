@@ -1,12 +1,13 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {friendsApi} from '../services/friendsApi';
-import {FRIEND_REQUESTS_STALE_TIME, FRIENDS_STALE_TIME} from "../constants";
+import {FRIEND_REQUESTS_STALE_TIME, FRIENDS_STALE_TIME, FRIENDS_REFETCH_INTERVAL, FRIEND_REQUESTS_REFETCH_INTERVAL} from "../constants";
 
 export const useFriends = () => {
     return useQuery({
         queryKey: ['friends'],
         queryFn: () => friendsApi.getFriends(),
         staleTime: FRIENDS_STALE_TIME,
+        refetchInterval: FRIENDS_REFETCH_INTERVAL,
     });
 };
 
@@ -15,6 +16,7 @@ export const usePendingRequests = () => {
         queryKey: ['friendRequests', 'pending'],
         queryFn: () => friendsApi.getPendingRequests(),
         staleTime: FRIEND_REQUESTS_STALE_TIME,
+        refetchInterval: FRIEND_REQUESTS_REFETCH_INTERVAL,
     });
 };
 
@@ -23,6 +25,7 @@ export const useSentRequests = () => {
         queryKey: ['friendRequests', 'sent'],
         queryFn: () => friendsApi.getSentRequests(),
         staleTime: FRIEND_REQUESTS_STALE_TIME,
+        refetchInterval: FRIEND_REQUESTS_REFETCH_INTERVAL,
     });
 };
 

@@ -29,6 +29,7 @@ import {
     useRemoveFriend,
     useSendFriendRequestByUsername,
     useSentRequests,
+    useNotifyFriendRequestAccepted,
 } from '../../hooks';
 import {api} from '../../services/api';
 import type {FriendRequest, FriendWithProfile, SentFriendRequest} from '../../types/friends';
@@ -65,6 +66,7 @@ export function FriendsPage() {
     const declineRequest = useDeclineFriendRequest();
     const cancelRequest = useCancelFriendRequest();
     const removeFriend = useRemoveFriend();
+    const notifyFriendAccepted = useNotifyFriendRequestAccepted();
 
     useEffect(() => {
         const searchUsers = async () => {
@@ -103,9 +105,12 @@ export function FriendsPage() {
         }
     };
 
-    const handleAccept = async (friendshipId: string) => {
+    const handleAccept = async (friendshipId: string, requesterUsername?: string, requesterAvatarUrl?: string) => {
         try {
             await acceptRequest.mutateAsync(friendshipId);
+            if (requesterUsername) {
+                notifyFriendAccepted(requesterUsername, requesterAvatarUrl);
+            }
         } catch (error) {
             console.error('Failed to accept friend request:', error);
         }
@@ -254,7 +259,11 @@ export function FriendsPage() {
                                 <Button
                                     variant="contained"
                                     size="small"
-                                    onClick={() => handleAccept(request.friendshipId)}
+                                    onClick={() => handleAccept(
+                                        request.friendshipId,
+                                        request.requester.displayName || request.requester.username,
+                                        request.requester.avatarUrl || undefined
+                                    )}
                                     disabled={acceptRequest.isPending}
                                 >
                                     Accept

@@ -151,19 +151,27 @@ export function ChatProvider({ children }: ChatProviderProps) {
       const currentRoom = activeChatRoomRef.current;
       const currentTime = lastMessageTimeRef.current;
       
-      if (!currentRoom || !currentTime) {
+      if (!currentRoom) {
         return;
       }
 
       try {
-        const newMessages = await chatApi.getMessagesSince(currentRoom.id, currentTime);
-        if (newMessages.length > 0) {
-          setMessages((prev) => {
-            const existingIds = new Set(prev.map((m) => m.id));
-            const uniqueNewMessages = newMessages.filter((m) => !existingIds.has(m.id));
-            return [...prev, ...uniqueNewMessages];
-          });
-          setLastMessageTime(newMessages[newMessages.length - 1].sentAt);
+        if (currentTime) {
+          const newMessages = await chatApi.getMessagesSince(currentRoom.id, currentTime);
+          if (newMessages.length > 0) {
+            setMessages((prev) => {
+              const existingIds = new Set(prev.map((m) => m.id));
+              const uniqueNewMessages = newMessages.filter((m) => !existingIds.has(m.id));
+              return [...prev, ...uniqueNewMessages];
+            });
+            setLastMessageTime(newMessages[newMessages.length - 1].sentAt);
+          }
+        } else {
+          const latestMessages = await chatApi.getMessages(currentRoom.id, 10, 0);
+          if (latestMessages.length > 0) {
+            setMessages(latestMessages);
+            setLastMessageTime(latestMessages[latestMessages.length - 1].sentAt);
+          }
         }
       } catch (error) {
         console.error('Failed to poll for new messages:', error);

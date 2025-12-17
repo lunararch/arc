@@ -27,6 +27,7 @@ import {
 } from '../../hooks';
 import {GameAchievementsSection} from './GameAchievementsSection';
 import {PlayerStatsSection} from './PlayerStatsSection';
+import {NotificationSettingsSection} from './NotificationSettingsSection';
 import type {PrivacySettings} from '../../types/profile';
 
 export const ProfileView = () => {
@@ -177,6 +178,14 @@ export const ProfileView = () => {
                                 }
                             />
                         </Stack>
+
+                        <Divider sx={{mt: 2, mb: 2}}>
+                            <Typography variant="caption" color="text.secondary">
+                                Notification Settings
+                            </Typography>
+                        </Divider>
+
+                        <NotificationSettingsSection />
 
                         <Stack direction="row" spacing={2} justifyContent="flex-end">
                             <Button onClick={() => setIsEditing(false)} disabled={saving}>

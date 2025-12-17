@@ -1,9 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
 import {useOverlay} from '../../context/OverlayContext';
+import {useNotifications} from '../../context/NotificationContext';
 import {Overlay} from './Overlay';
 import {useOverlayBridge} from './OverlayBridge';
 import {getKeycloak} from '../../keycloak';
 import {friendsApi} from '../../services/friendsApi';
+import {NotificationPopupContainer} from '../notifications';
 
 export interface GameHostProps {
   gameUrl: string;
@@ -31,6 +33,7 @@ export function GameHost({
   const [loadError, setLoadError] = useState<string | null>(null);
   
   const { isOverlayVisible, toggleOverlay, closeOverlay, showAchievementNotification, setCurrentGameId } = useOverlay();
+  const { showNotification } = useNotifications();
   
   useEffect(() => {
     setCurrentGameId(_gameId);
@@ -89,6 +92,12 @@ export function GameHost({
         description: undefined,
         points: undefined,
       });
+      showNotification(
+        'ACHIEVEMENT_UNLOCKED',
+        'Achievement Unlocked!',
+        name,
+        { achievementId, achievementName: name, gameName }
+      );
     },
     onChatMessageSend: (message, recipientId) => {
       console.log(`[GameHost] Chat message: ${message} to ${recipientId ?? 'all'}`);
@@ -96,10 +105,35 @@ export function GameHost({
     },
     onGameStateChanged: (state) => {
       console.log(`[GameHost] Game state changed: ${state}`);
+      if (state === 'YOUR_TURN') {
+        showNotification(
+          'YOUR_TURN',
+          'Your Turn!',
+          `It's your turn in ${gameName}`,
+          { gameName, lobbyId }
+        );
+      }
     },
     onGameEnded: (winnerId, isDraw) => {
       console.log(`[GameHost] Game ended. Winner: ${winnerId}, Draw: ${isDraw}`);
-      // TODO: Handle game end, possibly return to lobby
+      const keycloak = getKeycloak();
+      const myId = keycloak.tokenParsed?.sub || keycloak.subject;
+      
+      let message: string;
+      if (isDraw) {
+        message = `The game ended in a draw!`;
+      } else if (winnerId === myId) {
+        message = `Congratulations! You won!`;
+      } else {
+        message = `Game over. Better luck next time!`;
+      }
+      
+      showNotification(
+        'GAME_ENDED',
+        'Game Ended',
+        message,
+        { gameName, lobbyId, winnerId, isDraw }
+      );
     },
     onExitGame: () => {
       console.log(`[GameHost] Game requested exit`);
@@ -235,6 +269,8 @@ export function GameHost({
         onError={handleIframeError}
         allow="fullscreen; autoplay"
       />
+
+      {!isOverlayVisible && <NotificationPopupContainer />}
     </div>
   );
 }

@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { getKeycloak, initKeycloak } from '../keycloak';
 import { type KeycloakInstance, type KeycloakProfile } from 'keycloak-js';
 
+const STRIPE_AUTH_STORAGE_KEY = 'stripe_redirect_auth';
+const STRIPE_AUTH_MAX_AGE = 5 * 60 * 1000;
+
 interface AuthContextType {
     keycloak: KeycloakInstance;
     authenticated: boolean;
@@ -94,6 +97,107 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     }
 
                     return;
+                }
+
+                const urlParams2 = new URLSearchParams(window.location.search);
+                const isStripeReturn = urlParams2.get('success') === 'true' || urlParams2.get('canceled') === 'true';
+                const savedAuthStr = sessionStorage.getItem(STRIPE_AUTH_STORAGE_KEY);
+                
+                if (isStripeReturn && savedAuthStr) {
+                    console.log('[AuthContext] Detected return from Stripe, checking saved auth state');
+                    try {
+                        const savedAuth = JSON.parse(savedAuthStr);
+                        const authAge = Date.now() - savedAuth.timestamp;
+                        
+                        if (authAge < STRIPE_AUTH_MAX_AGE && savedAuth.token && savedAuth.refreshToken) {
+                            console.log('[AuthContext] Restoring auth state from before Stripe redirect');
+                            
+                            await initKeycloak({
+                                onLoad: 'check-sso',
+                                checkLoginIframe: false
+                            });
+                            
+                            const kcInternal = keycloak as KeycloakInstance & {
+                                token?: string;
+                                refreshToken?: string;
+                                idToken?: string;
+                                authenticated?: boolean;
+                                tokenParsed?: Record<string, unknown>;
+                                subject?: string;
+                                realmAccess?: { roles: string[] };
+                                resourceAccess?: Record<string, unknown>;
+                            };
+                            
+                            kcInternal.refreshToken = savedAuth.refreshToken;
+                            
+                            try {
+                                await keycloak.updateToken(-1);
+                                
+                                if (keycloak.authenticated && keycloak.token) {
+                                    console.log('[AuthContext] Successfully restored session after Stripe redirect');
+                                    sessionStorage.removeItem(STRIPE_AUTH_STORAGE_KEY);
+                                    
+                                    if (!isMounted) return;
+                                    setAuthenticated(true);
+                                    
+                                    const profile = await keycloak.loadUserProfile();
+                                    if (isMounted) setUser(profile);
+                                    setInitialized(true);
+                                    
+                                    intervalId = window.setInterval(() => {
+                                        keycloak.updateToken(70).catch(() => {
+                                            console.error('Failed to refresh token');
+                                        });
+                                    }, 60000);
+                                    
+                                    return;
+                                }
+                            } catch (refreshError) {
+                                console.log('[AuthContext] Could not refresh with saved token, trying direct restore');
+                                
+                                const tokenPayload = JSON.parse(atob(savedAuth.token.split('.')[1]));
+                                const tokenExp = tokenPayload.exp * 1000;
+                                
+                                if (tokenExp > Date.now()) {
+                                    kcInternal.token = savedAuth.token;
+                                    kcInternal.refreshToken = savedAuth.refreshToken;
+                                    kcInternal.idToken = savedAuth.idToken;
+                                    kcInternal.authenticated = true;
+                                    kcInternal.tokenParsed = tokenPayload;
+                                    kcInternal.subject = tokenPayload.sub || '';
+                                    kcInternal.realmAccess = tokenPayload.realm_access || { roles: [] };
+                                    kcInternal.resourceAccess = tokenPayload.resource_access || {};
+                                    
+                                    sessionStorage.removeItem(STRIPE_AUTH_STORAGE_KEY);
+                                    
+                                    if (!isMounted) return;
+                                    setAuthenticated(true);
+                                    
+                                    try {
+                                        const profile = await keycloak.loadUserProfile();
+                                        if (isMounted) setUser(profile);
+                                    } catch (profileError) {
+                                        console.warn('[AuthContext] Could not load profile, but session restored');
+                                    }
+                                    
+                                    setInitialized(true);
+                                    
+                                    intervalId = window.setInterval(() => {
+                                        keycloak.updateToken(70).catch(() => {
+                                            console.error('Failed to refresh token');
+                                        });
+                                    }, 60000);
+                                    
+                                    return;
+                                }
+                            }
+                        }
+                        
+                        sessionStorage.removeItem(STRIPE_AUTH_STORAGE_KEY);
+                    } catch (parseError) {
+                        console.error('[AuthContext] Error parsing saved auth state:', parseError);
+                        sessionStorage.removeItem(STRIPE_AUTH_STORAGE_KEY);
+                    }
                 }
 
                 const kcAny = keycloak as KeycloakInstance & { didInitialize?: boolean };
