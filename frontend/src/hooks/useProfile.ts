@@ -90,6 +90,7 @@ export const useUpdatePrivacySettings = () => {
         onSuccess: async () => {
             await queryClient.invalidateQueries({queryKey: ['privacySettings']});
             await queryClient.invalidateQueries({queryKey: ['profile']});
+            await queryClient.invalidateQueries({queryKey: ['userSettings']});
         },
     });
 };

@@ -1,6 +1,9 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {shopApi} from '../services/shopApi';
 import type {LibraryGame, Purchase, ShopGame} from '../types/shop';
+import {getKeycloak} from '../keycloak';
+
+const STRIPE_AUTH_STORAGE_KEY = 'stripe_redirect_auth';
 
 export const shopQueryKeys = {
     all: ['shop'] as const,
@@ -48,6 +51,17 @@ export function useCreateCheckout() {
         mutationFn: (gameId: string) => shopApi.createCheckout(gameId),
         onSuccess: (data) => {
             if (data.checkoutUrl) {
+                const keycloak = getKeycloak();
+                if (keycloak.token && keycloak.refreshToken) {
+                    const authState = {
+                        token: keycloak.token,
+                        refreshToken: keycloak.refreshToken,
+                        idToken: keycloak.idToken,
+                        timestamp: Date.now()
+                    };
+                    sessionStorage.setItem(STRIPE_AUTH_STORAGE_KEY, JSON.stringify(authState));
+                    console.log('[useCreateCheckout] Saved auth state before Stripe redirect');
+                }
                 window.location.href = data.checkoutUrl;
             }
         },

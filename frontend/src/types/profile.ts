@@ -1,21 +1,3 @@
-// export interface ProfileDto {
-//     id: string;
-//     keycloakId: string;
-//     username: string;
-//     email: string;
-//     displayName: string | null;
-//     firstName: string | null;
-//     lastName: string | null;
-//     avatarUrl: string | null;
-//     bio: string | null;
-//     emailPublic?: boolean;
-//     firstNamePublic?: boolean;
-//     lastNamePublic?: boolean;
-//     bioPublic?: boolean;
-//     statisticsPublic?: boolean;
-//     achievementsPublic?: boolean;
-// }
-
 export interface PublicProfileDto {
     id: string;
     username: string;
@@ -41,8 +23,49 @@ export interface PrivacySettings {
     achievementsPublic: boolean;
 }
 
-// export interface UpdateProfileRequest {
-//     displayName?: string;
-//     avatarUrl?: string;
-//     bio?: string;
-// }
+export interface NotificationSettings {
+    enabled: boolean;
+    gameNotifications: boolean;
+    achievementNotifications: boolean;
+    socialNotifications: boolean;
+    chatNotifications: boolean;
+    gameStarted: boolean;
+    gameEnded: boolean;
+    yourTurn: boolean;
+    friendRequests: boolean;
+    friendAccepted: boolean;
+}
+
+export interface UserSettings {
+    id: string;
+    profileId: string;
+    bioPublic: boolean;
+    statisticsPublic: boolean;
+    achievementsPublic: boolean;
+    notificationsEnabled: boolean;
+    gameNotifications: boolean;
+    achievementNotifications: boolean;
+    socialNotifications: boolean;
+    chatNotifications: boolean;
+    notifyGameStarted: boolean;
+    notifyGameEnded: boolean;
+    notifyYourTurn: boolean;
+    notifyFriendRequests: boolean;
+    notifyFriendAccepted: boolean;
+}
+
+export const defaultUserSettings: Omit<UserSettings, 'id' | 'profileId'> = {
+    bioPublic: true,
+    statisticsPublic: true,
+    achievementsPublic: true,
+    notificationsEnabled: true,
+    gameNotifications: true,
+    achievementNotifications: true,
+    socialNotifications: true,
+    chatNotifications: true,
+    notifyGameStarted: true,
+    notifyGameEnded: true,
+    notifyYourTurn: true,
+    notifyFriendRequests: true,
+    notifyFriendAccepted: true,
+};

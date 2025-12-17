@@ -14,6 +14,7 @@ import {
 import {useAuth} from './context/AuthContext';
 import {GameCatalog} from './components/gameCatalog/GameCatalog';
 import {GameRegistrationForm} from './components/admin/GameRegistrationForm';
+import {NotificationBell, NotificationDropdown, NotificationPopupContainer} from './components/notifications';
 import {ProfileView, PublicProfileView} from './components/profile';
 import {FriendsPage} from './components/friends';
 import {LibraryPage, StorePage} from './components/shop';
@@ -26,7 +27,7 @@ import {
 import {AvatarWithFrame} from './components/common/AvatarWithFrame';
 import LobbyPage from './pages/Lobby';
 import ChatPage from './pages/ChatPage';
-import {useProfile} from './hooks';
+import {useProfile, useFriendNotifications} from './hooks';
 import {GameHost, Overlay} from './components/overlay';
 import {useOverlay} from './context/OverlayContext';
 import {useActiveGame} from './context/ActiveGameContext';
@@ -52,6 +53,8 @@ function App() {
     const {openOverlay} = useOverlay();
     const {activeGame, isGameActive, exitGame} = useActiveGame();
     const {data: profile} = useProfile();
+    
+    useFriendNotifications();
 
   const getInitialView = (): View => {
       const urlParams = new URLSearchParams(window.location.search);
@@ -303,6 +306,11 @@ function App() {
 
                       <WalletDisplay/>
 
+                      <Box sx={{ position: 'relative' }}>
+                          <NotificationBell />
+                          <NotificationDropdown />
+                      </Box>
+
                       <Chip
                           label="⌨️ Shift+Tab"
               onClick={openOverlay}
@@ -365,6 +373,7 @@ function App() {
           </Box>
 
           <AIChatbot />
+          <NotificationPopupContainer />
       </Box>
   );
 }
