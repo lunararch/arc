@@ -11,9 +11,11 @@ import {
     Grid,
     Skeleton,
     Snackbar,
+    
     Typography,
 } from '@mui/material';
 import {CheckCircle, Cloud, CloudOff, ShoppingCart,} from '@mui/icons-material';
+import { GameRulesButton } from '../gameCatalog/GameRulesButton';
 import {useCreateCheckout, useShopGames, useVerifySession} from '../../hooks';
 import type {ShopGame} from '../../types/shop';
 
@@ -24,6 +26,7 @@ interface ShopGameCardProps {
 }
 
 const ShopGameCard = ({game, onPurchase, isPurchasing}: ShopGameCardProps) => {
+    
     const formatPrice = (price: number, currency: string) => {
         return new Intl.NumberFormat('en-EU', {
             style: 'currency',
@@ -84,8 +87,9 @@ const ShopGameCard = ({game, onPurchase, isPurchasing}: ShopGameCardProps) => {
                 />
             </CardMedia>
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
-                <Typography variant="h6" component="h3" gutterBottom noWrap>
-                    {game.name}
+                <Typography variant="h6" component="h3" gutterBottom noWrap sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+                    <Box sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', pr: 1}}>{game.name}</Box>
+                    <GameRulesButton gameId={game.gameId} gameName={game.name} />
                 </Typography>
                 <Typography
                     variant="body2"
@@ -124,6 +128,7 @@ const ShopGameCard = ({game, onPurchase, isPurchasing}: ShopGameCardProps) => {
                         </Button>
                     )}
                 </Box>
+                
             </CardContent>
         </Card>
     );

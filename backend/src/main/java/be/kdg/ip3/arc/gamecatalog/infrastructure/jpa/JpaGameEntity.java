@@ -55,6 +55,9 @@ public class JpaGameEntity {
     @CollectionTable(name = "game_achievement_definitions", joinColumns = @JoinColumn(name = "game_id"))
     private List<JpaAchievementDefinition> achievementDefinitions = new ArrayList<>();
 
+    @Column(columnDefinition = "text")
+    private String rules;
+
     public JpaGameEntity() {
     } // for JPA
 
@@ -62,7 +65,7 @@ public class JpaGameEntity {
                          String iconUrl, String gameUrl, GameStatus status,
                          LocalDateTime registeredAt, LocalDateTime lastHeartbeat,
                          List<JpaAchievementDefinition> achievementDefinitions,
-                         BigDecimal price, String currency) {
+                         BigDecimal price, String currency, String rules) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -75,13 +78,14 @@ public class JpaGameEntity {
         this.achievementDefinitions = achievementDefinitions != null ? achievementDefinitions : new ArrayList<>();
         this.price = price;
         this.currency = currency;
+        this.rules = rules;
     }
 
     public static JpaGameEntity toEntity(Game game) {
         List<JpaAchievementDefinition> jpaAchievements = game.getAchievementDefinitions().stream()
                 .map(JpaAchievementDefinition::fromDomain)
                 .collect(Collectors.toList());
-        
+
         return new JpaGameEntity(
                 game.getGameId().id(),
                 game.getName(),
@@ -94,7 +98,8 @@ public class JpaGameEntity {
                 game.getLastHeartbeat().dateTime(),
                 jpaAchievements,
                 game.getPrice(),
-                game.getCurrency()
+                game.getCurrency(),
+                game.getRules()
         );
     }
 
@@ -102,7 +107,7 @@ public class JpaGameEntity {
         List<AchievementDefinition> achievements = entity.getAchievementDefinitions().stream()
                 .map(JpaAchievementDefinition::toDomain)
                 .collect(Collectors.toList());
-        
+
         return Game.reconstruct(
                 new GameId(entity.getId()),
                 entity.getName(),
@@ -115,7 +120,8 @@ public class JpaGameEntity {
                 ArcDateTime.of(entity.getLastHeartbeat()),
                 achievements,
                 entity.getPrice(),
-                entity.getCurrency()
+                entity.getCurrency(),
+                entity.getRules()
         );
     }
 }

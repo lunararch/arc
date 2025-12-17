@@ -20,6 +20,7 @@ public record GameDTO(
     List<AchievementDefinitionDto> achievements,
     int currentPlayersCount,
     BigDecimal price,
-    String currency
+    String currency,
+    String rules
 ) {
 }

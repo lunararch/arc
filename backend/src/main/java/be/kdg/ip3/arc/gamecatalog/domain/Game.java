@@ -6,6 +6,7 @@ import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +26,7 @@ public class Game {
     private List<AchievementDefinition> achievementDefinitions;
     public static final BigDecimal DEFAULT_PRICE = new BigDecimal("9.99");
     public static final String DEFAULT_CURRENCY = "EUR";
+    private String rules;
 
     public static final int HEARTBEAT_TIMEOUT_MINUTES = 5;
     private BigDecimal price;
@@ -34,7 +36,7 @@ public class Game {
                  String iconUrl, String gameUrl, GameStatus status,
                  ArcDateTime registeredAt, ArcDateTime lastHeartbeat,
                  List<AchievementDefinition> achievementDefinitions,
-                 BigDecimal price, String currency) {
+                 BigDecimal price, String currency, String rules) {
         this.gameId = gameId;
         this.name = name;
         this.description = description;
@@ -47,11 +49,13 @@ public class Game {
         this.achievementDefinitions = achievementDefinitions != null ? new ArrayList<>(achievementDefinitions) : new ArrayList<>();
         this.price = price != null ? price : DEFAULT_PRICE;
         this.currency = currency != null ? currency : DEFAULT_CURRENCY;
+        this.rules = rules;
     }
 
     public static Game create(String name, String description, String version,
                               String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions,
                               BigDecimal price, String currency) {
+
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Game name cannot be null or empty");
         }
@@ -73,7 +77,6 @@ public class Game {
         if (price != null && price.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Price cannot be negative");
         }
-
         return new Game(
                 GameId.generate(),
                 name.trim(),
@@ -86,7 +89,8 @@ public class Game {
                 ArcDateTime.now(),
                 achievementDefinitions,
                 price,
-                currency
+                currency,
+                null
         );
     }
 
@@ -94,9 +98,9 @@ public class Game {
                                    String iconUrl, String gameUrl, GameStatus status,
                                    ArcDateTime registeredAt, ArcDateTime lastHeartbeat,
                                    List<AchievementDefinition> achievementDefinitions,
-                                   BigDecimal price, String currency) {
+                                   BigDecimal price, String currency, String rules) {
         return new Game(gameId, name, description, version, iconUrl, gameUrl,
-                status, registeredAt, lastHeartbeat, achievementDefinitions, price, currency);
+                status, registeredAt, lastHeartbeat, achievementDefinitions, price, currency, rules);
     }
 
     private static boolean isInvalidUrl(String url) {
@@ -158,5 +162,12 @@ public class Game {
     public long getPriceInCents() {
         BigDecimal priceToConvert = this.price != null ? this.price : DEFAULT_PRICE;
         return priceToConvert.multiply(new BigDecimal("100")).longValue();
+    }
+
+    public Game updateRules(String rules) {
+        if (rules == null || rules.equals(this.rules)) return this; //no change 
+        this.rules = rules;
+        this.lastHeartbeat = ArcDateTime.now();
+        return this;
     }
 }

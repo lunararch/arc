@@ -207,6 +207,19 @@ export const api = {
         const query = queryParams.toString();
         return apiCall<GameCatalogEntry[]>(`/games/active${query ? `?${query}` : ''}`);
     },
+    getGameRules: async (gameId: string): Promise<string | null> => {
+        try {
+            const res = await fetch(`${PLATFORM_API_URL}/games/${gameId}/rules`, { headers: getAuthHeaders() });
+            if (!res.ok) {
+                if (res.status === 401) { const kc = getKeycloak(); if (kc?.login) await kc.login({ redirectUri: window.location.origin }); }
+                return null;
+            }
+            const text = (await res.text()).trim();
+            return text || null;
+        } catch {
+            return null;
+        }
+    },
     getGameById: (gameId: string) => {
         return apiCall<GameCatalogEntry>(`/games/${gameId}`);
     },
@@ -252,7 +265,7 @@ export const api = {
     getAchievements: () => {
         return apiCall<Achievement[]>('/achievements/me');
     },
-    
+
     getAchievementsForGame: (gameId: string) => {
         return apiCall<{
             unlocked: Achievement[];
@@ -267,23 +280,23 @@ export const api = {
     getMyStatistics: () => {
         return apiCall<PlayerStats>('/statistics/me');
     },
-    
+
     getProfileStatistics: (profileId: string) => {
         return apiCall<PlayerStats>(`/statistics/profile/${profileId}`);
     },
-    
+
     getMyAchievementsByGame: () => {
         return apiCall<GameAchievements[]>('/statistics/me/achievements');
     },
-    
+
     getProfileAchievementsByGame: (profileId: string) => {
         return apiCall<GameAchievements[]>(`/statistics/profile/${profileId}/achievements`);
     },
-    
+
     getAllMyAchievements: () => {
         return apiCall<AchievementWithGame[]>('/statistics/me/achievements/all');
     },
-    
+
     getAllProfileAchievements: (profileId: string) => {
         return apiCall<AchievementWithGame[]>(`/statistics/profile/${profileId}/achievements/all`);
     }

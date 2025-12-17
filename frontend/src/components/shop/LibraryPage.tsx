@@ -1,5 +1,6 @@
-import {Alert, Box, Button, Card, CardContent, CardMedia, Chip, Grid, Skeleton, Typography,} from '@mui/material';
+import {Alert, Box, Button, Card, CardContent, CardMedia, Chip, Grid, Skeleton, Typography} from '@mui/material';
 import {Cloud, CloudOff, Inventory, PlayArrow,} from '@mui/icons-material';
+import { GameRulesButton } from '../gameCatalog/GameRulesButton';
 import {useLibrary} from '../../hooks';
 import type {LibraryGame} from '../../types/shop';
 
@@ -9,6 +10,7 @@ interface LibraryGameCardProps {
 }
 
 const LibraryGameCard = ({game, onPlay}: LibraryGameCardProps) => {
+    
     return (
         <Card
             sx={{
@@ -62,8 +64,9 @@ const LibraryGameCard = ({game, onPlay}: LibraryGameCardProps) => {
                 />
             </CardMedia>
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
-                <Typography variant="h6" component="h3" gutterBottom noWrap>
-                    {game.name}
+                <Typography variant="h6" component="h3" gutterBottom noWrap sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+                    <Box sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', pr: 1}}>{game.name}</Box>
+                    <GameRulesButton gameId={game.gameId} gameName={game.name} />
                 </Typography>
                 <Typography
                     variant="body2"
@@ -95,6 +98,7 @@ const LibraryGameCard = ({game, onPlay}: LibraryGameCardProps) => {
                 >
                     {game.isOnline ? 'Play Now' : 'Game Offline'}
                 </Button>
+                
             </CardContent>
         </Card>
     );

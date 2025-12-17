@@ -26,12 +26,12 @@ public class GameCatalogService implements GameCatalogFacade {
 
     public Game registerGame(String name, String description, String version,
                              String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions) {
-        return registerGame(name, description, version, iconUrl, gameUrl, achievementDefinitions, null, null);
+        return registerGame(name, description, version, iconUrl, gameUrl, achievementDefinitions, null, null,null);
     }
 
     public Game registerGame(String name, String description, String version,
                              String iconUrl, String gameUrl, List<AchievementDefinition> achievementDefinitions,
-                             BigDecimal price, String currency) {
+                             BigDecimal price, String currency, String rules) {
         log.info("Registering game: {}", name);
 
         if (gameRepository.existsByName(name)) {
@@ -43,6 +43,8 @@ public class GameCatalogService implements GameCatalogFacade {
 
         Game savedGame = gameRepository.save(game);
         log.info("Successfully registered game with ID: {}", savedGame.getGameId());
+        savedGame.updateRules(rules);
+        gameRepository.save(savedGame);
 
         return savedGame;
     }
