@@ -52,7 +52,8 @@ public class GameCatalogController {
                     request.getGameUrl(),
                     achievementDefinitions,
                     request.getPrice(),
-                    request.getCurrency()
+                    request.getCurrency(),
+                    request.getRules()
             );
 
             GameRegistrationResponse response = new GameRegistrationResponse(
@@ -109,6 +110,19 @@ public class GameCatalogController {
         }
     }
 
+    @GetMapping("/{gameId}/rules")
+    public ResponseEntity<String> getRules(@PathVariable String gameId) {
+        try {
+            Game game = gameCatalogService.getGameById(GameId.of(gameId));
+            String rules = game.getRules();
+            if (rules == null) return ResponseEntity.notFound().build();
+            return ResponseEntity.ok(rules);
+        } catch (GameNotFoundException e) {
+            log.warn("Game not found for rules: {}", gameId);
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @PostMapping("/{gameId}/heartbeat")
     public ResponseEntity<Void> updateHeartbeat(@PathVariable String gameId) {
         try {
@@ -135,12 +149,12 @@ public class GameCatalogController {
         var achievementDtos = game.getAchievementDefinitions().stream()
                 .map(AchievementDefinitionDto::from)
                 .toList();
-        
+
         int currentPlayersCount = 0;
         if (game.isOnline()) {
             currentPlayersCount = lobbyFacade.countPlayersInGame(game.getGameId());
         }
-        
+
         return new GameDTO(
                 game.getGameId().toString(),
                 game.getName(),
@@ -155,7 +169,8 @@ public class GameCatalogController {
                 achievementDtos,
                 currentPlayersCount,
                 game.getPrice(),
-                game.getCurrency()
+                game.getCurrency(),
+                game.getRules()
         );
     }
 

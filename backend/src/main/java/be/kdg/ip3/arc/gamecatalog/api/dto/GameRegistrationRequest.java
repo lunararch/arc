@@ -30,12 +30,15 @@ public class GameRegistrationRequest {
 
     private String currency;
 
+    private String rules;
+
+
     public GameRegistrationRequest() {
     }
 
     public GameRegistrationRequest(String name, String description, String version,
                                    String iconUrl, String gameUrl, List<AchievementDefinitionDto> achievements,
-                                   BigDecimal price, String currency) {
+                                   BigDecimal price, String currency, String rules) {
         this.name = name;
         this.description = description;
         this.version = version;
@@ -44,5 +47,6 @@ public class GameRegistrationRequest {
         this.achievements = achievements;
         this.price = price;
         this.currency = currency;
+        this.rules = rules;
     }
 }

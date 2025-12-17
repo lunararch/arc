@@ -2,6 +2,7 @@ import {Box, Card, CardContent, CardMedia, Chip, Typography} from '@mui/material
 import PeopleIcon from '@mui/icons-material/People';
 import type {GameCatalogEntry} from '../../services/api';
 import {alpha, useTheme} from '@mui/material/styles';
+import React from 'react';
 
 interface GameCardProps {
     game: GameCatalogEntry;
@@ -145,8 +146,10 @@ export const GameCard = ({ game, onSelect }: GameCardProps) => {
             </Box>
 
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 1}}>
-                <Typography variant="h6" className="game-card-title" sx={{transition: 'all 0.3s ease'}}>
-                    {game.name}
+                <Typography variant="h6" className="game-card-title" sx={{transition: 'all 0.3s ease', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+                        {game.name}
+                    </Box>
                 </Typography>
                 {!game.isOnline && (
                     <Typography variant="body2" color="error">
