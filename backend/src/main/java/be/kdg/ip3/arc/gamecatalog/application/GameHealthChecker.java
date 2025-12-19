@@ -75,10 +75,17 @@ public class GameHealthChecker {
             // This prevents checking arbitrary or malformed URLs
             //TODO linkjes voor health check
             boolean isValidHost = gameHost.equals("localhost")
+                    || gameHost.equals("ip14")
                     || gameHost.equals("tictactoe.localhost")
                     || gameHost.equals("showcase.localhost")
                     || gameHost.equals("go.localhost")
-                    || gameHost.equals("blokus.localhost");
+                    || gameHost.equals("rolit.localhost")
+                    || gameHost.equals("blokus.localhost")
+                    || gameHost.equals("tictactoe.ip14")
+                    || gameHost.equals("showcase.ip14")
+                    || gameHost.equals("go.ip14")
+                    || gameHost.equals("blokus.ip14")
+                    || gameHost.equals("rolit.ip14");
 
             if (!isValidHost) {
                 log.info("Game '{}' health check failed: Unknown host '{}' (expected localhost, tictactoe.localhost, or showcase.localhost)",
