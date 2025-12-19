@@ -1,7 +1,7 @@
 import type { ChatbotRequest, ChatbotResponse } from '../types/aiChatbot';
 import { getAuthHeaders } from './api';
 
-const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api/platform';
+const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export const aiChatbotApi = {
     chat: async (

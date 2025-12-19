@@ -96,6 +96,7 @@ services:
       KC_HEALTH_ENABLED: true
     ports:
       - "8080:8080"
+      - "9000:9000"
     volumes:
       - ./realm-export-arc.json:/opt/keycloak/data/import/realm-export-arc.json
     command:

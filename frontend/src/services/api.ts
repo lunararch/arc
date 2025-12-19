@@ -2,7 +2,7 @@ import {getKeycloak} from '../keycloak';
 import type {AchievementWithGame, GameAchievements, PlayerStats} from '../types/statistics';
 import type {PrivacySettings, PublicProfileDto, UserSettings, NotificationSettings} from '../types/profile';
 
-const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api/platform';
+const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export function getAuthHeaders(): HeadersInit {
     const headers: HeadersInit = {
