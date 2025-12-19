@@ -146,7 +146,7 @@ public class SecurityConfig {
                 configuration.setAllowedOrigins(origins);
             }
         }
-        configuration.setAllowedOrigins(List.of(allowedOrigins));
+        //configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
