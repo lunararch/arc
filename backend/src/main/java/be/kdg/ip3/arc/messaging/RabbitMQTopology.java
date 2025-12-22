@@ -28,6 +28,8 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_BLOKUS_GAME_STARTED = "game.blokus.game_started";
     public static final String ROUTING_KEY_BLOKUS_ACHIEVEMENT_ACQUIRED = "game.blokus.achievement_acquired";
 
+    public static final String ROUTING_KEY_TICTACTOE_ACHIEVEMENT_ACQUIRED = "game.tic-tac-toe.achievement_acquired";
+
     public static final String ROUTING_KEY_GO_MOVE_MADE = "game.go.move_made";
     public static final String ROUTING_KEY_GO_GAME_ENDED = "game.go.game_ended";
     public static final String ROUTING_KEY_GO_GAME_STARTED = "game.go.game_started";
@@ -275,6 +277,14 @@ public class RabbitMQTopology {
                 .bind(platformAchievementQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_BLOKUS_ACHIEVEMENT_ACQUIRED);
+    }
+
+    @Bean
+    public Binding bindTicTacToeAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_TICTACTOE_ACHIEVEMENT_ACQUIRED);
     }
 
     @Bean
