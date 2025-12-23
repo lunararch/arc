@@ -62,8 +62,8 @@ services:
       RABBITMQ_DEFAULT_USER: 'user'
       RABBITMQ_DEFAULT_PASS: 'password'
     ports:
-      - "5672:5672"   # AMQP
-      - "15672:15672" # Management UI
+      - "5673:5672"
+      - "15673:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
@@ -95,7 +95,7 @@ services:
       KC_HTTP_ENABLED: true
       KC_HEALTH_ENABLED: true
     ports:
-      - "8080:8080"
+      - "8642:8642"
       - "9000:9000"
     volumes:
       - ./realm-export-arc.json:/opt/keycloak/data/import/realm-export-arc.json
@@ -387,6 +387,12 @@ services:
       RABBITMQ_PORT: '5672'
       RABBITMQ_USER: 'user'
       RABBITMQ_PASSWORD: 'password'
+      EXTERNAL_RABBITMQ_HOST: 'app_rabbitmq'
+      EXTERNAL_RABBITMQ_PORT: '5672'
+      EXTERNAL_RABBITMQ_USER: 'user'
+      EXTERNAL_RABBITMQ_PASSWORD: 'password'
+      #     TODO deze mag weg denk ik maar not sure en too lazy to test
+      CHESS_REGISTRATION_ID: '8496c496-a884-48ed-9bb3-7c3aa50fb8ca'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       ARC_PLATFORM_URL: http://platform-backend:8081
     ports:
@@ -400,6 +406,7 @@ services:
         condition: service_healthy
     networks:
       - boardgame-network
+      - kdg-back-network
 
   go-backend:
     # Production: Pull from registry
@@ -615,6 +622,10 @@ networks:
   boardgame-network:
     name: boardgame-network
     driver: bridge
+  kdg-back-network:
+    name: kdg-back-network
+    driver: bridge
+    external: true
 
 # ============================================
 # QUICK START GUIDE

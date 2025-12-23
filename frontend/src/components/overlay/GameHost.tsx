@@ -53,8 +53,10 @@ export function GameHost({
     const keycloak = getKeycloak();
     const myId = keycloak.tokenParsed?.sub || keycloak.subject || null;
 
+        const gameInstanceId = lobbyId.startsWith('lobby-') ? lobbyId.substring(6) : lobbyId;
+
     const baseUrl = gameUrl.endsWith('/') ? gameUrl : `${gameUrl}/`;
-    const url = new URL(`game/${lobbyId}`, baseUrl);
+        const url = new URL(`game/${gameInstanceId}`, baseUrl);
     
     url.searchParams.set('embedded', 'true');
 

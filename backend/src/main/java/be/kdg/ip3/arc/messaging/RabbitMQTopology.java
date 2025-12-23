@@ -36,6 +36,11 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_GO_PASS_MADE = "game.go.pass_made";
     public static final String ROUTING_KEY_GO_ACHIEVEMENT_ACQUIRED = "game.go.achievement_acquired";
 
+    public static final String ROUTING_KEY_CHESS_MOVE_MADE = "game.chess.move_made";
+    public static final String ROUTING_KEY_CHESS_GAME_ENDED = "game.chess.game_ended";
+    public static final String ROUTING_KEY_CHESS_GAME_STARTED = "game.chess.game_started";
+    public static final String ROUTING_KEY_CHESS_ACHIEVEMENT_ACQUIRED = "game.chess.achievement_acquired";
+
     public static final String ROUTING_KEY_ACHIEVEMENT_ACQUIRED = "achievement.acquired";
     
     // Game Registration
@@ -252,6 +257,47 @@ public class RabbitMQTopology {
                 .bind(platformStatisticsQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_GO_GAME_ENDED);
+    }
+
+    //BINDINGS - Chess Events (External Game via ACL) to Platform
+    @Bean
+    public Binding bindChessMoveMadeToPlatform() {
+        return BindingBuilder
+                .bind(platformMoveMadeQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CHESS_MOVE_MADE);
+    }
+
+    @Bean
+    public Binding bindChessGameEndedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEndedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CHESS_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindChessGameStartedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameStartedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CHESS_GAME_STARTED);
+    }
+
+    @Bean
+    public Binding bindChessGameEndedToStatistics() {
+        return BindingBuilder
+                .bind(platformStatisticsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CHESS_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindChessAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CHESS_ACHIEVEMENT_ACQUIRED);
     }
 
     //BINDINGS - All Events to Analytics (Fanout)
