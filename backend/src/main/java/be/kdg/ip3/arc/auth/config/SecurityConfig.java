@@ -40,6 +40,10 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Public endpoints - Static Resources
+                        .requestMatchers(HttpMethod.GET, "/videos/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
+                        
                         // Public endpoints - Health and Monitoring
                         .requestMatchers(HttpMethod.GET, "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/info").permitAll()

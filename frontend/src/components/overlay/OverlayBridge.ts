@@ -5,7 +5,7 @@ import {
     isGameToArcMessage,
     OVERLAY_PROTOCOL
 } from '../../types/overlay-protocol';
-import {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 export interface OverlayBridgeConfig {
   gameIframe: HTMLIFrameElement | null;
@@ -43,7 +43,6 @@ export class OverlayBridge {
     };
 
     window.addEventListener('message', this.messageHandler);
-    console.log('[OverlayBridge] Connected and listening for game messages');
   }
 
   disconnect(): void {
@@ -53,7 +52,6 @@ export class OverlayBridge {
     }
     this.connection = null;
     this.pendingMessages = [];
-    console.log('[OverlayBridge] Disconnected');
   }
 
   updateIframe(iframe: HTMLIFrameElement | null): void {
@@ -66,13 +64,11 @@ export class OverlayBridge {
     const iframe = this.config.gameIframe;
     
     if (!iframe?.contentWindow) {
-      console.warn('[OverlayBridge] No iframe available, queuing message');
       this.pendingMessages.push(message);
       return false;
     }
 
     if (!this.connection?.isReady) {
-      console.warn('[OverlayBridge] Game not ready, queuing message');
       this.pendingMessages.push(message);
       return false;
     }
@@ -140,14 +136,6 @@ export class OverlayBridge {
         );
     }
 
-  getConnection(): GameConnection | null {
-    return this.connection;
-  }
-
-  isConnected(): boolean {
-    return this.connection?.isReady ?? false;
-  }
-
   private handleMessage(event: MessageEvent): void {
     if (!this.isAllowedOrigin(event.origin)) {
       return;
@@ -158,11 +146,8 @@ export class OverlayBridge {
     if (data.source !== OVERLAY_PROTOCOL.MESSAGE_SOURCE) return;
 
     if (!isGameToArcMessage(data)) {
-      console.warn('[OverlayBridge] Invalid message format:', data);
       return;
     }
-
-    console.log('[OverlayBridge] Received message:', data.type);
 
     switch (data.type) {
       case 'OVERLAY_READY':
@@ -191,8 +176,6 @@ export class OverlayBridge {
       connectedAt: Date.now(),
     };
 
-    console.log(`[OverlayBridge] Game connected: ${payload.gameName} (${payload.gameId})`);
-
     this.sendToGame(
       createOverlayMessage('OVERLAY_INITIALIZED', {
         success: true,
@@ -216,7 +199,7 @@ export class OverlayBridge {
 
   //TODO hardcoded localhost/ip
   private isAllowedOrigin(origin: string): boolean {
-    if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
+      if (origin.includes('localhost') || origin.includes('ip14')) {
       return true;
     }
     return this.config.allowedOrigins.some(

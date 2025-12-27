@@ -29,7 +29,6 @@ export interface ArcOverlaySDKConfig {
 
 export class ArcOverlaySDK {
     private config: ArcOverlaySDKConfig;
-    private isConnected = false;
     private isEmbedded = false;
     private parentOrigin: string | null = null;
     private messageHandler: ((event: MessageEvent) => void) | null = null;
@@ -53,7 +52,6 @@ export class ArcOverlaySDK {
 
     connect(): void {
         if (!this.isEmbedded) {
-            console.log('[ArcOverlaySDK] Not embedded in Arc platform, running standalone');
             return;
         }
 
@@ -72,8 +70,6 @@ export class ArcOverlaySDK {
             gameName: this.config.gameName,
             version: this.config.version,
         });
-
-        console.log('[ArcOverlaySDK] Connected and waiting for platform response');
     }
 
     disconnect(): void {
@@ -81,24 +77,15 @@ export class ArcOverlaySDK {
             window.removeEventListener('message', this.messageHandler);
             this.messageHandler = null;
         }
-        this.isConnected = false;
         this.parentOrigin = null;
     }
 
-    isReady(): boolean {
-        return this.isConnected;
-    }
-
-    isInPlatform(): boolean {
-        return this.isEmbedded;
-    }
-
     openOverlay(reason?: string): void {
-        this.sendToParent('OVERLAY_OPEN', { reason });
+        this.sendToParent('OVERLAY_OPEN', {reason});
     }
 
     closeOverlay(reason?: string): void {
-        this.sendToParent('OVERLAY_CLOSE', { reason });
+        this.sendToParent('OVERLAY_CLOSE', {reason});
     }
 
     unlockAchievement(
@@ -138,16 +125,6 @@ export class ArcOverlaySDK {
         });
     }
 
-    updatePlayerStatus(
-        playerId: string,
-        status: 'active' | 'idle' | 'disconnected'
-    ): void {
-        this.sendToParent('PLAYER_STATUS_UPDATE', {
-            playerId,
-            status,
-        });
-    }
-
     endGame(
         options: {
             winnerId?: string;
@@ -165,7 +142,7 @@ export class ArcOverlaySDK {
     }
 
     exitGame(reason?: string): void {
-        this.sendToParent('EXIT_GAME', { reason });
+        this.sendToParent('EXIT_GAME', {reason});
     }
 
     sendFriendRequest(username: string): void {
@@ -174,7 +151,6 @@ export class ArcOverlaySDK {
 
     private sendToParent(type: string, payload: unknown): void {
         if (!this.isEmbedded) {
-            console.log(`[ArcOverlaySDK] Would send ${type}:`, payload);
             return;
         }
 
@@ -197,8 +173,6 @@ export class ArcOverlaySDK {
 
         if (typeof data !== 'object' || data === null) return;
         if (data.source !== OVERLAY_PROTOCOL.MESSAGE_SOURCE) return;
-
-        console.log('[ArcOverlaySDK] Received message:', data.type);
 
         if (!this.parentOrigin) {
             this.parentOrigin = event.origin;
@@ -244,8 +218,6 @@ export class ArcOverlaySDK {
         username: string;
     }): void {
         if (payload.success) {
-            this.isConnected = true;
-            console.log(`[ArcOverlaySDK] Initialized for user: ${payload.username}`);
             this.config.onInitialized?.(payload.userId, payload.username);
         }
     }
@@ -307,30 +279,33 @@ export function useArcOverlay(config: UseArcOverlayConfig): UseArcOverlayResult 
     const [isConnected, setIsConnected] = useState(false);
     const [isOverlayVisible, setIsOverlayVisible] = useState(false);
     const [userInfo, setUserInfo] = useState<{ userId: string; username: string } | null>(null);
-    const [isEmbedded, setIsEmbedded] = useState<boolean>(() => detectEmbedded());
+    const isEmbedded = detectEmbedded();
+
+
+    const configRef = useRef(config);
+    configRef.current = config;
 
     useEffect(() => {
         const sdk = new ArcOverlaySDK({
-            ...config,
+            gameId: configRef.current.gameId,
+            gameName: configRef.current.gameName,
+            version: configRef.current.version,
             onOverlayVisibilityChange: setIsOverlayVisible,
             onInitialized: (userId, username) => {
                 setIsConnected(true);
                 setUserInfo({ userId, username });
             },
+            onPlatformCommand: configRef.current.onPlatformCommand,
         });
 
         sdkRef.current = sdk;
-        const embeddedNow = sdk.isInPlatform();
-        if (embeddedNow !== isEmbedded) {
-            Promise.resolve().then(() => setIsEmbedded(embeddedNow));
-        }
         sdk.connect();
 
         return () => {
             sdk.disconnect();
             sdkRef.current = null;
         };
-    }, [config, config.gameId, config.gameName, config.version, isEmbedded]);
+    }, []);
 
     const openOverlay = (reason?: string) => {
         sdkRef.current?.openOverlay(reason);
@@ -392,17 +367,17 @@ export function useArcOverlay(config: UseArcOverlayConfig): UseArcOverlayResult 
     };
 }
 
-let globalSdkInstance: ArcOverlaySDK | null = null;
-
-export function initArcOverlay(config: ArcOverlaySDKConfig): ArcOverlaySDK {
-    if (globalSdkInstance) {
-        globalSdkInstance.disconnect();
-    }
-    globalSdkInstance = new ArcOverlaySDK(config);
-    globalSdkInstance.connect();
-    return globalSdkInstance;
-}
-
-export function getArcOverlay(): ArcOverlaySDK | null {
-    return globalSdkInstance;
-}
+// let globalSdkInstance: ArcOverlaySDK | null = null;
+//
+// export function initArcOverlay(config: ArcOverlaySDKConfig): ArcOverlaySDK {
+//     if (globalSdkInstance) {
+//         globalSdkInstance.disconnect();
+//     }
+//     globalSdkInstance = new ArcOverlaySDK(config);
+//     globalSdkInstance.connect();
+//     return globalSdkInstance;
+// }
+//
+// export function getArcOverlay(): ArcOverlaySDK | null {
+//     return globalSdkInstance;
+// }
