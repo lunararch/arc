@@ -2,203 +2,210 @@
   "AVATAR_FRAME": [
     {
       "name": "Christmas Frame",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1595290/435a85833de34235501c81d0a557aa25d643b224.png",
+      "link": "/videos/AVATAR_FRAME_Christmas_Frame.png",
       "description": "A festive frame to celebrate the holiday season.",
       "price": 100
     },
     {
       "name": "China Style Frame",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1880140/e97bbb7c4d2e8578df6ba10918e38a4d648e75cd.png",
+      "link": "/videos/AVATAR_FRAME_China_Style_Frame.png",
       "description": "A frame inspired by traditional Chinese art and culture.",
       "price": 150
     },
     {
       "name": "Pink Bunny Frame",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/400910/27736cefed1a3045712b562d6af8ca8c5a746a55.png",
+      "link": "/videos/AVATAR_FRAME_Pink_Bunny_Frame.png",
       "description": "A cute pink bunny-themed avatar frame.",
       "price": 120
     },
     {
       "name": "Glitching Cat",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1069740/85030942387d8c7803922f84c31e82bc42728279.png",
+      "link": "/videos/AVATAR_FRAME_Glitching_Cat.png",
       "description": "A futuristic frame featuring a glitching cat design.",
       "price": 120
     },
     {
       "name": "Neon Glitch",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/601220/4957cc68eec4c2d9ee1df6de65f073951d1e94ee.png",
+      "link": "/videos/AVATAR_FRAME_Neon_Glitch.png",
       "description": "A vibrant neon-themed avatar frame with glitch effects.",
       "price": 250
     },
     {
       "name": "Dark Flames",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/322330/46461aaea39b18a4a3da2e6d3cf253006f2d6193.png",
+      "link": "/videos/AVATAR_FRAME_Dark_Flames.png",
       "description": "A fiery frame with dark flame motifs.",
       "price": 100
     },
     {
       "name": "Upvote",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/3099240/b3646c59c6a05ce8cdd1b879c691e1b95fd79bf0.png",
+      "link": "/videos/AVATAR_FRAME_Upvote.png",
       "description": "An avatar frame featuring an upvote design.",
       "price": 300
     },
     {
       "name": "Purple Effect",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/212070/9b6b26c7a03046da283408d72319f9eec932c80a.gif",
+      "link": "/videos/AVATAR_FRAME_Purple_Effect.png",
       "description": "A dynamic purple effect frame for your avatar.",
       "price": 80
     },
     {
       "name": "Miami Nights",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/191009a5294dbd4e5a3e31e852bff4995a73d20f.png",
+      "link": "/videos/AVATAR_FRAME_Miami_Nights.png",
       "description": "A sleek neon-themed avatar frame inspired by Miami nights.",
       "price": 50
     },
     {
       "name": "Green Glitch",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1451190/c54be80ce1cf1f688875aa72d4f026f1e78b8f70.png",
+      "link": "/videos/AVATAR_FRAME_Green_Glitch.png",
       "description": "A vibrant green glitch-themed avatar frame.",
       "price": 150
     },
     {
       "name": "Tilted",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/761010/64cf146d58c1371ade55c4ffe4423e76192c3349.png",
+      "link": "/videos/AVATAR_FRAME_Tilted.png",
       "description": "A stylish tilted avatar frame design.",
       "price": 200
     },
     {
       "name": "White Halo",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/3718530/54209680a7d339f7c055589986117d9222ca0e41.png",
+      "link": "/videos/AVATAR_FRAME_White_Halo.png",
       "description": "A pristine white halo frame for your avatar.",
       "price": 180
     },
     {
       "name": "Drawn Cat",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/253230/27ef3d62a0e42bf4ac60d426f2f172e1790ec0fd.png",
+      "link": "/videos/AVATAR_FRAME_Drawn_Cat.png",
       "description": "A hand-drawn cat-themed avatar frame.",
       "price": 130
     },
     {
       "name": "Anime Girl",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/2873080/63b449e0031452c69bad10399f8dd96b94f23c2b.png",
+      "link": "/videos/AVATAR_FRAME_Anime_Girl.png",
       "description": "Hand drawn anime girl avatar frame.",
       "price": 220
     },
     {
       "name": "Dark Roses",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1768020/32dc375db841e7da934da0fb037e02686279d399.png",
+      "link": "/videos/AVATAR_FRAME_Dark_Roses.png",
       "description": "A gothic frame adorned with red roses.",
       "price": 140
     },
     {
       "name": "Minimalistic Sparkles",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1192640/fa31067f49d13e655743b6e30fdae347245e7aea.png",
+      "link": "/videos/AVATAR_FRAME_Minimalistic_Sparkles.png",
       "description": "A minimalistic avatar frame with subtle sparkles.",
       "price": 160
     },
     {
       "name": "Taped Polaroid",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1124660/b19d5808c5d1731453df89e0ea0389d0a8ec5bd7.png",
+      "link": "/videos/AVATAR_FRAME_Taped_Polaroid.png",
       "description": "A square polaroid-style avatar frame with taped corners and subtle film grain",
       "price": 140
     },
     {
       "name": "Bluebell Keepsake",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1232580/400a2d0836f66c37626071ef8ae10554b481bd80.png",
+      "link": "/videos/AVATAR_FRAME_Bluebell_Keepsake.png",
       "description": "A delicate bluebell-themed avatar frame.",
       "price": 170
     },
     {
       "name": "Teal Pulse Border",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/212070/e39b802b3cff406590139dba9de470f31810027c.gif",
+      "link": "/videos/AVATAR_FRAME_Teal_Pulse_Border.png",
       "description": "A pulsating teal border frame for your avatar.",
       "price": 100
     },
     {
       "name": "Pinguin",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/216150/0fd1cbdfe8e34966ce22a9741cee2e7ebe87804d.png",
+      "link": "/videos/AVATAR_FRAME_Pinguin.png",
       "description": "A cute penguin-themed avatar frame.",
       "price": 110
     }
   ],
+
   "PROFILE_BACKGROUND": [
     {
       "name": "Cozy Winter City",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/2640280/63cf57a8817e2942f2aceb1d4c13ab180cf02cc4.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Cozy_Winter_City.mp4",
       "description": "A warm and cozy winter cityscape to brighten up your profile.",
       "price": 200
     },
     {
       "name": "Celestial Purple",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/874400/2fda5d3781c6d198d70775f53809db245151928d.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Celestial_Purple.mp4",
       "description": "A mystical purple-themed background with celestial elements.",
       "price": 180
     },
     {
       "name": "Hades II",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1145350/0c524ccac22b6d2744e95fc117b6c9f0fcad9654.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Hades_II.mp4",
       "description": "A dark and fiery background inspired by the underworld.",
       "price": 20
     },
     {
       "name": "Shogi",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1492660/70c3ff97957a8a23fdf7a688f2583d5462fd8c4c.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Shogi.mp4",
       "description": "A futuristic cyberpunk cityscape background.",
       "price": 150
     },
     {
       "name": "Purple Whirl",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/262060/5388ca47f8c7382467638194ba9688537d476226.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Purple_Whirl.mp4",
       "description": "A mesmerizing purple whirl effect for your profile background.",
       "price": 90
     },
     {
       "name": "Miami Nights",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/f032ec4916fad9f6f64ecb7a9f083e835f65e362.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Miami_Nights.mp4",
       "description": "A neon-lit Miami nights background for a retro vibe.",
       "price": 40
     },
     {
       "name": "Dark Crow",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1012790/ecaec9741996bd52333b5d0848504d840b1a5206.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Dark_Crow.mp4",
       "description": "A mysterious dark crow soaring through a moody sky.",
       "price": 160
     },
     {
       "name": "water",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1263950/5d55e33857c40b4ae57aaba611cf7ce8a2b41c5b.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_water.mp4",
       "description": "A calming water-themed background with gentle waves.",
       "price": 140
     },
     {
       "name": "Autumn Tree",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/925570/521322a5a1692371c20475b3efba74400038d44c.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Autumn_Tree.mp4",
       "description": "A beautiful autumn tree with falling leaves.",
       "price": 170
     },
     {
       "name": "Simple Black ",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/2351080/8ce6c567aed34044b56bcaff41ba149a40c8ff71.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Simple_Black.mp4",
       "description": "A sleek and simple black background for a minimalist look.",
       "price": 60
     },
     {
       "name": "Amber Drift",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/579720/060f28cf36a4e37c0822b7a89ceca188eaf36e4f.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Amber_Drift.mp4",
       "description": "A warm amber drift effect.",
       "price": 130
     },
     {
       "name": "Sakura Moonlight",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/1323470/f8375b0f64db4dd56c6482c65cfcf4edd5d1c0e9.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Sakura_Moonlight.mp4",
       "description": "An animated moonlit pavilion with glowing lanterns and drifting cherry petals",
       "price": 240
     },
     {
       "name": "Midnight Reverie",
-      "link": "https://shared.fastly.steamstatic.com/community_assets/images/items/782250/02da1ece2344254c0f010b9a37d32d51a526ab95.mp4",
+      "link": "/videos/PROFILE_BACKGROUND_Midnight_Reverie.mp4",
       "description": "A dreamy midnight scene with soft glowing lights and gentle movements.",
       "price": 230
+    },
+    {
+      "name": "Anime Cat Girls",
+      "link": "/videos/PROFILE_BACKGROUND_Anime_Cat_Girls.mp4",
+      "description": "An anime-style background featuring cat girls in a vibrant setting.",
+      "price": 1000
     }
   ]
 }

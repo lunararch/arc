@@ -7,6 +7,8 @@ import {getKeycloak} from '../../keycloak';
 import {friendsApi} from '../../services/friendsApi';
 import {NotificationPopupContainer} from '../notifications';
 
+let lastVisibilityState: boolean | null = null;
+
 export interface GameHostProps {
   gameUrl: string;
   lobbyId: string;
@@ -87,7 +89,6 @@ export function GameHost({
     iframeRef,
     allowedOrigins: computedAllowedOrigins,
     onAchievementUnlocked: (achievementId, name) => {
-      console.log(`[GameHost] Achievement unlocked: ${name} (${achievementId})`);
       showAchievementNotification({
         achievementId,
         achievementName: name,
@@ -101,12 +102,10 @@ export function GameHost({
         { achievementId, achievementName: name, gameName }
       );
     },
-    onChatMessageSend: (message, recipientId) => {
-      console.log(`[GameHost] Chat message: ${message} to ${recipientId ?? 'all'}`);
-      // TODO: Send via chat service
+      onChatMessageSend: (_message, _recipientId) => {
+
     },
     onGameStateChanged: (state) => {
-      console.log(`[GameHost] Game state changed: ${state}`);
       if (state === 'YOUR_TURN') {
         showNotification(
           'YOUR_TURN',
@@ -117,7 +116,6 @@ export function GameHost({
       }
     },
     onGameEnded: (winnerId, isDraw) => {
-      console.log(`[GameHost] Game ended. Winner: ${winnerId}, Draw: ${isDraw}`);
       const keycloak = getKeycloak();
       const myId = keycloak.tokenParsed?.sub || keycloak.subject;
       
@@ -138,11 +136,9 @@ export function GameHost({
       );
     },
     onExitGame: () => {
-      console.log(`[GameHost] Game requested exit`);
       handleExit();
     },
       onFriendRequestSend: async (username) => {
-          console.log(`[GameHost] Friend request send to: ${username}`);
           try {
               await friendsApi.sendFriendRequestByUsername(username);
               notifyFriendRequestResult(true, username);
@@ -154,7 +150,10 @@ export function GameHost({
   });
 
   useEffect(() => {
-    notifyOverlayVisibility(isOverlayVisible);
+      if (lastVisibilityState !== isOverlayVisible) {
+          lastVisibilityState = isOverlayVisible;
+          notifyOverlayVisibility(isOverlayVisible);
+      }
   }, [isOverlayVisible, notifyOverlayVisibility]);
 
     useEffect(() => {
@@ -163,7 +162,6 @@ export function GameHost({
 
         const handleGameReady = (event: MessageEvent) => {
             if (!computedAllowedOrigins.includes(event.origin)) {
-                console.warn(`[GameHost] Ignoring message from unauthorized origin: ${event.origin}`);
                 return;
             }
 
@@ -172,7 +170,6 @@ export function GameHost({
                 const token = keycloak.token;
 
                 if (token && iframe.contentWindow) {
-                    console.log('[GameHost] Game ready, sending token via postMessage');
                     iframe.contentWindow.postMessage(
                         {type: 'AUTH_TOKEN', token},
                         event.origin
@@ -188,13 +185,11 @@ export function GameHost({
     const handleIframeLoad = () => {
     setIsLoading(false);
     setLoadError(null);
-    console.log(`[GameHost] Game iframe loaded: ${gameName}`);
     };
 
     const handleIframeError = () => {
     setIsLoading(false);
     setLoadError('Failed to load game. Please try again.');
-    console.error(`[GameHost] Failed to load game: ${gameName}`);
     };
 
   const fullGameUrl = buildGameUrl();

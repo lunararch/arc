@@ -121,11 +121,15 @@ export function OverlayProvider({ children, config = defaultConfig }: OverlayPro
   const toggleModifier = config.toggleModifier ?? 'shift';
 
   useEffect(() => {
+      if (!isOverlayVisible) return;
+
+      setCurrentTime(new Date());
+    
     const interval = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isOverlayVisible]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
