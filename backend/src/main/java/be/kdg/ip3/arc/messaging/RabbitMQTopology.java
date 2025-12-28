@@ -17,11 +17,12 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_TICTACTOE_GAME_ENDED = "game.tictactoe.game_ended";
     public static final String ROUTING_KEY_TICTACTOE_GAME_STARTED = "game.tictactoe.game_started";
     public static final String ROUTING_KEY_TICTACTOE_PLAYER_JOINED = "game.tictactoe.player_joined";
-    
-    public static final String ROUTING_KEY_CONNECTFOUR_MOVE_MADE = "game.connectfour.move_made";
-    public static final String ROUTING_KEY_CONNECTFOUR_GAME_ENDED = "game.connectfour.game_ended";
-    public static final String ROUTING_KEY_CONNECTFOUR_GAME_STARTED = "game.connectfour.game_started";
-    public static final String ROUTING_KEY_CONNECTFOUR_PLAYER_JOINED = "game.connectfour.player_joined";
+
+    public static final String ROUTING_KEY_CONNECTFOUR_MOVE_MADE = "game.connect_four.move_made";
+    public static final String ROUTING_KEY_CONNECTFOUR_GAME_ENDED = "game.connect_four.game_ended";
+    public static final String ROUTING_KEY_CONNECTFOUR_GAME_STARTED = "game.connect_four.game_started";
+    public static final String ROUTING_KEY_CONNECTFOUR_PLAYER_JOINED = "game.connect_four.player_joined";
+    public static final String ROUTING_KEY_CONNECTFOUR_ACHIEVEMENT_ACQUIRED = "game.connect_four.achievement_acquired";
     
     public static final String ROUTING_KEY_BLOKUS_MOVE_MADE = "game.blokus.move_made";
     public static final String ROUTING_KEY_BLOKUS_GAME_ENDED = "game.blokus.game_ended";
@@ -339,6 +340,14 @@ public class RabbitMQTopology {
                 .bind(platformAchievementQueue())
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_GO_ACHIEVEMENT_ACQUIRED);
+    }
+
+    @Bean
+    public Binding bindConnectFourAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_CONNECTFOUR_ACHIEVEMENT_ACQUIRED);
     }
 
     // Game Registration Queue and Binding
