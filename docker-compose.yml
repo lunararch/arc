@@ -191,6 +191,8 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/boardgame-realm
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
+      # Local development flag - set in .env file
+      LOCAL_DEVELOPMENT: ${LOCAL_DEVELOPMENT:-}
       # Stripe Configuration (Test Mode)
       STRIPE_API_KEY: ${STRIPE_API_KEY:-sk_test_your_key_here}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_your_webhook_secret}
@@ -263,6 +265,8 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
       PLATFORM_URL: http://platform-backend:8081
+      # Local development flag - set in .env file
+      LOCAL_DEVELOPMENT: ${LOCAL_DEVELOPMENT:-}
       AI_SERVICE_URL: ${AI_SERVICE_URL:-http://localhost:9000}
       AI_SERVICE_MOVE_ENDPOINT: ${AI_SERVICE_MOVE_ENDPOINT:-/api/move}
       AI_SERVICE_ENABLED: ${AI_SERVICE_ENABLED:-true}
@@ -331,6 +335,8 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/boardgame-realm
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
       PLATFORM_URL: http://platform-backend:8081
+      # Local development flag - set in .env file
+      LOCAL_DEVELOPMENT: ${LOCAL_DEVELOPMENT:-}
     ports:
       - "8083:8083"
     depends_on:
@@ -437,6 +443,8 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
       PLATFORM_URL: http://platform-backend:8081
+      # Local development flag - set in .env file
+      LOCAL_DEVELOPMENT: ${LOCAL_DEVELOPMENT:-}
     ports:
       - "8085:8085"
     depends_on:
@@ -503,7 +511,8 @@ services:
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
       PLATFORM_URL: http://platform-backend:8081
       ARC_PLATFORM_BASE_URL: http://platform-backend:8081
-      GAME_FRONTEND_URL: http://blokus.localhost
+      # Local development flag - set in .env file
+      LOCAL_DEVELOPMENT: ${LOCAL_DEVELOPMENT:-}
       GAME_REGISTRATION_ENABLED: 'true'
     ports:
       - "8086:8086"
@@ -568,6 +577,8 @@ services:
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/boardgame-realm/protocol/openid-connect/certs
       PLATFORM_URL: http://platform-backend:8081
+      # Local development flag - set in .env file
+      LOCAL_DEVELOPMENT: ${LOCAL_DEVELOPMENT:-}
       AI_SERVICE_URL: ${AI_SERVICE_URL:-http://localhost:9000}
       AI_SERVICE_MOVE_ENDPOINT: ${AI_SERVICE_MOVE_ENDPOINT:-/api/move}
       AI_SERVICE_ENABLED: ${AI_SERVICE_ENABLED:-true}

@@ -136,6 +136,16 @@ public class GameHealthChecker {
                 log.debug("Using public URL for health check: {}", healthCheckUrl);
             }
 
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+            var response = restTemplate.exchange(healthCheckUrl, HttpMethod.GET, entity, String.class);
+
+            // Verify we got a successful response
+            if (response.getStatusCode().is2xxSuccessful()) {
+                gameCatalogService.updateHeartbeat(game.getGameId());
+                log.info("Game '{}' is healthy (via {})", game.getName(), gameHost);
+            } else {
+                log.info("Game '{}' health check failed: HTTP {}", game.getName(), response.getStatusCode());
+            }
         } catch (Exception e) {
             log.info("Game '{}' health check failed: {}", game.getName(), e.getMessage());
         }

@@ -38,3 +38,7 @@ out/
 /infrastructure/idp_mysql_data/
 /infrastructure/postgresql/
 /infrastructure/rabbitmq/
+
+### Local environment ###
+local.env
+docker-compose.override.yml
