@@ -9,7 +9,6 @@ import java.util.Optional;
 public interface GameRepository {
     Game save(Game game);
     Optional<Game> findById(GameId gameId);
-    Optional<Game> findByName(String name);
     Optional<Game> findByNameIgnoreCase(String name);
     List<Game> findAll();
     List<Game> findAllActive();
@@ -17,6 +16,7 @@ public interface GameRepository {
     List<Game> findAllActiveWithFilters(String search, String sortBy, String sortOrder);
     void delete(GameId gameId);
     boolean existsByName(String name);
-
     Optional<Integer> findCreditRewardByGameIdAndAchievementCode(GameId gameId, String achievementCode);
+
+    List<Game> findAllByIds(List<GameId> gameIds);
 }

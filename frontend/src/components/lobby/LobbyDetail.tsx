@@ -12,10 +12,12 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
+import {PersonAdd} from '@mui/icons-material';
 import {useQueryClient} from '@tanstack/react-query';
 import {lobbyApi} from '../../services/lobbyApi';
 import {LobbyStatus} from '../../types/lobby';
 import LobbyCountdown from './LobbyCountdown';
+import InviteFriendDialog from './InviteFriendDialog';
 import {
     useAutoStartCheck,
     useGameRedirect,
@@ -42,6 +44,7 @@ interface LobbyDetailProps {
 export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
     const queryClient = useQueryClient();
     const [autoRefresh, setAutoRefresh] = useState(true);
+    const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
     const { startGame } = useActiveGame();
 
     const {data: lobby, isLoading, error} = useLobby(lobbyId, autoRefresh ? 2000 : undefined);
@@ -92,6 +95,10 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
         [LobbyStatus.COMPLETED]: 'success',
     } as const;
 
+    const canInvite = isParticipant &&
+        (lobby.status === LobbyStatus.WAITING || lobby.status === LobbyStatus.FULL) &&
+        participants.length < lobby.maxPlayers;
+
     return (
         <Box>
             <Stack direction="row" spacing={2} alignItems="center" mb={3}>
@@ -101,6 +108,16 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                 <Typography variant="h4" flexGrow={1}>
                     {formatLobbyTitle(lobby)}
                 </Typography>
+                {canInvite && (
+                    <Button
+                        variant="contained"
+                        color="secondary"
+                        startIcon={<PersonAdd/>}
+                        onClick={() => setInviteDialogOpen(true)}
+                    >
+                        Invite Friends
+                    </Button>
+                )}
                 <Chip label={lobby.status} color={statusColors[lobby.status]}/>
             </Stack>
 
@@ -280,6 +297,12 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                     </Card>
                 )}
             </Stack>
+
+            <InviteFriendDialog
+                open={inviteDialogOpen}
+                onClose={() => setInviteDialogOpen(false)}
+                lobby={lobby}
+            />
         </Box>
     );
 }

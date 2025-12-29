@@ -109,3 +109,23 @@ export {
     useGameNotifications,
     useChatNotifications,
 } from './useNotifications';
+
+export {
+    useMyFavorites,
+    useMyFavoriteIds,
+    useProfileFavorites,
+    useAddFavorite,
+    useRemoveFavorite,
+    useToggleFavorite,
+    favoritesQueryKeys,
+} from './useFavorites';
+
+export {
+    useMyPendingInvites,
+    usePendingInviteCount,
+    useLobbyInvites,
+    useSendInvite,
+    useAcceptInvite,
+    useDeclineInvite,
+    useCancelInvite,
+} from './useLobbyInvites';

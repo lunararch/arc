@@ -23,6 +23,7 @@ import CreateLobbyModal from '../components/lobby/CreateLobbyModal';
 import LobbyCard from '../components/lobby/LobbyCard';
 import LobbyDetail from '../components/lobby/LobbyDetail';
 import PlayerName from '../components/lobby/PlayerName';
+import PendingLobbyInvites from '../components/lobby/PendingLobbyInvites';
 import {useCreateLobby, useCurrentUserId, useJoinLobby, useLobbies} from '../hooks';
 import type {CreateLobbyRequest} from '../types/lobby';
 import {LobbyStatus} from '../types/lobby';
@@ -99,6 +100,10 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
     );
   }
 
+    const handleInviteAccepted = (lobbyId: string) => {
+        setSelectedLobbyId(lobbyId);
+    };
+
     const tabCounts = {
         available: lobbies.filter(l => l.status === LobbyStatus.WAITING || l.status === LobbyStatus.FULL).length,
         inProgress: lobbies.filter(l => l.status === LobbyStatus.IN_PROGRESS).length,
@@ -127,6 +132,10 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
               >
                   Create Lobby
               </Button>
+          </Box>
+
+          <Box sx={{mb: 3}}>
+              <PendingLobbyInvites onAccepted={handleInviteAccepted}/>
           </Box>
 
           <Tabs

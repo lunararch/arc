@@ -35,12 +35,6 @@ public class DbGameRepository implements GameRepository {
     }
 
     @Override
-    public Optional<Game> findByName(String name) {
-        return jpaGameRepository.findByName(name)
-                .map(JpaGameEntity::toDomain);
-    }
-
-    @Override
     public Optional<Game> findByNameIgnoreCase(String name) {
         return jpaGameRepository.findByNameIgnoreCase(name)
                 .map(JpaGameEntity::toDomain);
@@ -95,6 +89,19 @@ public class DbGameRepository implements GameRepository {
     @Override
     public void delete(GameId gameId) {
         jpaGameRepository.deleteById(gameId.id());
+    }
+
+    @Override
+    public List<Game> findAllByIds(List<GameId> gameIds) {
+        if (gameIds == null || gameIds.isEmpty()) {
+            return List.of();
+        }
+        List<String> ids = gameIds.stream()
+                .map(GameId::id)
+                .collect(Collectors.toList());
+        return jpaGameRepository.findAllById(ids).stream()
+                .map(JpaGameEntity::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Override

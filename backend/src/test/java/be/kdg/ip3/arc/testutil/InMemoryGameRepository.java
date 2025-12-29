@@ -1,5 +1,6 @@
 package be.kdg.ip3.arc.testutil;
 
+import be.kdg.ip3.arc.gamecatalog.domain.AchievementDefinition;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.domain.GameRepository;
 import be.kdg.ip3.arc.gamecatalog.shared.GameId;
@@ -21,13 +22,6 @@ public class InMemoryGameRepository implements GameRepository {
     @Override
     public Optional<Game> findById(GameId gameId) {
         return Optional.ofNullable(games.get(gameId.id()));
-    }
-
-    @Override
-    public Optional<Game> findByName(String name) {
-        return games.values().stream()
-                .filter(g -> g.getName().equals(name))
-                .findFirst();
     }
 
     @Override
@@ -101,8 +95,13 @@ public class InMemoryGameRepository implements GameRepository {
         return findById(gameId)
                 .flatMap(game -> game.getAchievementDefinitions().stream()
                         .filter(ad -> ad.getCode().equals(achievementCode))
-                        .map(ad -> ad.getCreditReward())
+                        .map(AchievementDefinition::getCreditReward)
                         .findFirst());
+    }
+
+    @Override
+    public List<Game> findAllByIds(List<GameId> gameIds) {
+        return List.of();
     }
 
     public void clear() {
