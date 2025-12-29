@@ -1,16 +1,38 @@
-import {Alert, Box, Button, Card, CardContent, CardMedia, Chip, Grid, Skeleton, Typography} from '@mui/material';
-import {Cloud, CloudOff, Inventory, PlayArrow,} from '@mui/icons-material';
-import { GameRulesButton } from '../gameCatalog/GameRulesButton';
-import {useLibrary} from '../../hooks';
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    CardMedia,
+    Chip,
+    Grid,
+    IconButton,
+    Skeleton,
+    Tooltip,
+    Typography
+} from '@mui/material';
+import {Cloud, CloudOff, Inventory, PlayArrow, Star, StarBorder} from '@mui/icons-material';
+import {GameRulesButton} from '../gameCatalog/GameRulesButton';
+import {useLibrary, useMyFavoriteIds, useToggleFavorite} from '../../hooks';
 import type {LibraryGame} from '../../types/shop';
+import React from "react";
 
 interface LibraryGameCardProps {
     game: LibraryGame;
     onPlay: (gameId: string) => void;
+    isFavorite: boolean;
+    onToggleFavorite: (gameId: string, isFavorite: boolean) => void;
+    isTogglingFavorite: boolean;
 }
 
-const LibraryGameCard = ({game, onPlay}: LibraryGameCardProps) => {
-    
+const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isTogglingFavorite}: LibraryGameCardProps) => {
+
+    const handleFavoriteClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        onToggleFavorite(game.gameId, isFavorite);
+    };
+
     return (
         <Card
             sx={{
@@ -64,10 +86,35 @@ const LibraryGameCard = ({game, onPlay}: LibraryGameCardProps) => {
                 />
             </CardMedia>
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
-                <Typography variant="h6" component="h3" gutterBottom noWrap sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-                    <Box sx={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', pr: 1}}>{game.name}</Box>
-                    <GameRulesButton gameId={game.gameId} gameName={game.name} />
-                </Typography>
+                <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1}}>
+                    <Typography variant="h6" component="h3" noWrap sx={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        pr: 1,
+                        flex: 1
+                    }}>
+                        {game.name}
+                    </Typography>
+                    <Box sx={{display: 'flex', alignItems: 'center', gap: 0.5}}>
+                        <Tooltip title={isFavorite ? 'Remove from favorites' : 'Add to favorites (max 10)'}>
+                            <IconButton
+                                size="small"
+                                onClick={handleFavoriteClick}
+                                disabled={isTogglingFavorite}
+                                sx={{
+                                    color: isFavorite ? 'warning.main' : 'action.disabled',
+                                    '&:hover': {
+                                        color: isFavorite ? 'warning.dark' : 'warning.light',
+                                    },
+                                }}
+                            >
+                                {isFavorite ? <Star/> : <StarBorder/>}
+                            </IconButton>
+                        </Tooltip>
+                        <GameRulesButton gameId={game.gameId} gameName={game.name}/>
+                    </Box>
+                </Box>
                 <Typography
                     variant="body2"
                     color="text.secondary"
@@ -122,6 +169,16 @@ interface LibraryPageProps {
 
 export const LibraryPage = ({onGameSelect}: LibraryPageProps) => {
     const {data: games, isLoading, error, refetch} = useLibrary();
+    const {data: favoriteIds = new Set<string>()} = useMyFavoriteIds();
+    const {toggle: toggleFavorite, isLoading: isTogglingFavorite} = useToggleFavorite();
+
+    const handleToggleFavorite = async (gameId: string, isFavorite: boolean) => {
+        try {
+            await toggleFavorite(gameId, isFavorite);
+        } catch (error) {
+            console.error('Failed to toggle favorite:', error);
+        }
+    };
 
     if (isLoading) {
         return (
@@ -201,7 +258,13 @@ export const LibraryPage = ({onGameSelect}: LibraryPageProps) => {
                 <Grid container spacing={3}>
                     {games.map((game) => (
                         <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={game.gameId}>
-                            <LibraryGameCard game={game} onPlay={handlePlay}/>
+                            <LibraryGameCard
+                                game={game}
+                                onPlay={handlePlay}
+                                isFavorite={favoriteIds.has(game.gameId)}
+                                onToggleFavorite={handleToggleFavorite}
+                                isTogglingFavorite={isTogglingFavorite}
+                            />
                         </Grid>
                     ))}
                 </Grid>

@@ -27,6 +27,7 @@ import {
 } from '../../hooks';
 import {GameAchievementsSection} from './GameAchievementsSection';
 import {PlayerStatsSection} from './PlayerStatsSection';
+import {FavoriteGamesSection} from './FavoriteGamesSection';
 import {friendsApi} from '../../services/friendsApi';
 import {useQuery} from '@tanstack/react-query';
 
@@ -295,6 +296,10 @@ export const PublicProfileView = ({profileId, onBack}: PublicProfileViewProps) =
                         </Grid>
                     </CardContent>
                 </Card>
+
+                <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>
+                    <FavoriteGamesSection profileId={profileId} isOwnProfile={false}/>
+                </Box>
 
                 {profile.canViewAchievements ? (
                     <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>

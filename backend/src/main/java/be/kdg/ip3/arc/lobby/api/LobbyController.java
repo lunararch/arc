@@ -8,14 +8,13 @@ import be.kdg.ip3.arc.lobby.application.LobbyService;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
 import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
-import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.profile.domain.Profile;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,23 +26,24 @@ public class LobbyController {
 
     private final LobbyService lobbyService;
     private final LobbyQueryService lobbyQueryService;
+    private final ProfileFacade profileFacade;
     private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
 
-    public LobbyController(LobbyService lobbyService, LobbyQueryService lobbyQueryService) {
+    public LobbyController(LobbyService lobbyService, LobbyQueryService lobbyQueryService, ProfileFacade profileFacade) {
         this.lobbyService = lobbyService;
         this.lobbyQueryService = lobbyQueryService;
+        this.profileFacade = profileFacade;
     }
 
     @PostMapping
     public ResponseEntity<LobbyDTO> createLobby(
-            @Valid @RequestBody CreateLobbyRequest request,
-            @AuthenticationPrincipal Jwt jwt) {
+            @Valid @RequestBody CreateLobbyRequest request) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("Creating lobby for game {} by user {}", request.gameId(), userId);
+        Profile currentUser = profileFacade.getCurrentProfile();
+        log.info("Creating lobby for game {} by user {}", request.gameId(), currentUser.getId().id());
 
         Lobby lobby = lobbyService.createLobby(
-                ProfileId.of(userId),
+                currentUser.getId(),
                 GameId.of(request.gameId()),
                 request.name(),
                 request.minPlayers(),
@@ -55,25 +55,23 @@ public class LobbyController {
 
     @PostMapping("/{lobbyId}/join")
     public ResponseEntity<LobbyDTO> joinLobby(
-            @PathVariable String lobbyId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @PathVariable String lobbyId) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("User {} joining lobby {}", userId, lobbyId);
+        Profile currentUser = profileFacade.getCurrentProfile();
+        log.info("User {} joining lobby {}", currentUser.getId().id(), lobbyId);
 
-        Lobby lobby = lobbyService.joinLobby(LobbyId.of(lobbyId), ProfileId.of(userId));
+        Lobby lobby = lobbyService.joinLobby(LobbyId.of(lobbyId), currentUser.getId());
         return ResponseEntity.ok(LobbyDTO.from(lobby));
     }
 
     @PutMapping("/{lobbyId}/leave")
     public ResponseEntity<?> leaveLobby(
-            @PathVariable String lobbyId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @PathVariable String lobbyId) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("User {} leaving lobby {}", userId, lobbyId);
+        Profile currentUser = profileFacade.getCurrentProfile();
+        log.info("User {} leaving lobby {}", currentUser.getId().id(), lobbyId);
 
-        Lobby lobby = lobbyService.leaveLobby(LobbyId.of(lobbyId), ProfileId.of(userId));
+        Lobby lobby = lobbyService.leaveLobby(LobbyId.of(lobbyId), currentUser.getId());
 
         if (lobby == null) {
             return ResponseEntity.ok(Map.of("message", "Lobby deleted as it became empty"));
@@ -85,13 +83,12 @@ public class LobbyController {
     @PostMapping("/{lobbyId}/ready")
     public ResponseEntity<LobbyDTO> setReady(
             @PathVariable String lobbyId,
-            @RequestParam(defaultValue = "true") boolean ready,
-            @AuthenticationPrincipal Jwt jwt) {
+            @RequestParam(defaultValue = "true") boolean ready) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("User {} setting ready={} in lobby {}", userId, ready, lobbyId);
+        Profile currentUser = profileFacade.getCurrentProfile();
+        log.info("User {} setting ready={} in lobby {}", currentUser.getId().id(), ready, lobbyId);
 
-        Lobby lobby = lobbyService.markPlayerReady(LobbyId.of(lobbyId), ProfileId.of(userId), ready);
+        Lobby lobby = lobbyService.markPlayerReady(LobbyId.of(lobbyId), currentUser.getId(), ready);
         return ResponseEntity.ok(LobbyDTO.from(lobby));
     }
 
@@ -110,13 +107,12 @@ public class LobbyController {
 
     @PutMapping("/{lobbyId}/start")
     public ResponseEntity<LobbyDTO> startGame(
-            @PathVariable String lobbyId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @PathVariable String lobbyId) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("User {} starting game in lobby {}", userId, lobbyId);
+        Profile currentUser = profileFacade.getCurrentProfile();
+        log.info("User {} starting game in lobby {}", currentUser.getId().id(), lobbyId);
 
-        Lobby lobby = lobbyService.startGame(LobbyId.of(lobbyId), ProfileId.of(userId));
+        Lobby lobby = lobbyService.startGame(LobbyId.of(lobbyId), currentUser.getId());
         return ResponseEntity.ok(LobbyDTO.from(lobby));
     }
 
@@ -153,13 +149,12 @@ public class LobbyController {
 
     @DeleteMapping("/{lobbyId}")
     public ResponseEntity<Void> deleteLobby(
-            @PathVariable String lobbyId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @PathVariable String lobbyId) {
 
-        String userId = jwt.getClaimAsString("sub");
-        log.info("User {} deleting lobby {}", userId, lobbyId);
+        Profile currentUser = profileFacade.getCurrentProfile();
+        log.info("User {} deleting lobby {}", currentUser.getId().id(), lobbyId);
 
-        lobbyService.deleteLobby(LobbyId.of(lobbyId), ProfileId.of(userId));
+        lobbyService.deleteLobby(LobbyId.of(lobbyId), currentUser.getId());
         return ResponseEntity.noContent().build();
     }
 

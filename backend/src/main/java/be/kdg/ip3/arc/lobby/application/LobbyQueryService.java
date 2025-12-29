@@ -61,7 +61,6 @@ public class LobbyQueryService {
             return null;
         }
         
-        // Handle AI players specially - they don't have profiles
         if (playerId.id().equalsIgnoreCase("AI")) {
             return "AI";
         }

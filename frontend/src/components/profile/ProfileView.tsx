@@ -28,6 +28,7 @@ import {
 import {GameAchievementsSection} from './GameAchievementsSection';
 import {PlayerStatsSection} from './PlayerStatsSection';
 import {NotificationSettingsSection} from './NotificationSettingsSection';
+import {FavoriteGamesSection} from './FavoriteGamesSection';
 import type {PrivacySettings} from '../../types/profile';
 
 export const ProfileView = () => {
@@ -343,6 +344,10 @@ export const ProfileView = () => {
                         </Box>
                     </CardContent>
                 </Card>
+
+                <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>
+                    <FavoriteGamesSection profileId={profile.id} isOwnProfile={true}/>
+                </Box>
 
                 <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>
                     <GameAchievementsSection

@@ -1,10 +1,10 @@
-import { useAuth } from '../context/AuthContext';
+import {useProfile} from './useProfile';
 
 
 export function useCurrentUserId() {
-  const { user, keycloak } = useAuth();
-  
-  return keycloak?.subject || user?.id || 'unknown';
+    const {data: profile} = useProfile();
+
+    return profile?.id || 'unknown';
 }
 
 export function useIsHost(hostUserId: string | undefined) {

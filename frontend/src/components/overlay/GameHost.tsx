@@ -6,6 +6,7 @@ import {useOverlayBridge} from './OverlayBridge';
 import {getKeycloak} from '../../keycloak';
 import {friendsApi} from '../../services/friendsApi';
 import {NotificationPopupContainer} from '../notifications';
+import {useProfile} from '../../hooks/useProfile';
 
 let lastVisibilityState: boolean | null = null;
 
@@ -33,7 +34,8 @@ export function GameHost({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  
+
+    const {data: profile} = useProfile();
   const { isOverlayVisible, toggleOverlay, closeOverlay, showAchievementNotification, setCurrentGameId } = useOverlay();
   const { showNotification } = useNotifications();
   
@@ -52,15 +54,29 @@ export function GameHost({
   })();
 
     const buildGameUrl = () => {
-    const keycloak = getKeycloak();
-    const myId = keycloak.tokenParsed?.sub || keycloak.subject || null;
+        const myId = profile?.id || null;
 
-        const gameInstanceId = lobbyId.startsWith('lobby-') ? lobbyId.substring(6) : lobbyId;
+
+        let gameInstanceId = lobbyId;
+
+        if (gameInstanceId.startsWith('lobby-')) {
+            gameInstanceId = gameInstanceId.substring(6);
+        }
+
+        const prefixPatterns = ['game-', 'session-', 'room-'];
+        for (const prefix of prefixPatterns) {
+            if (gameInstanceId.startsWith(prefix)) {
+                gameInstanceId = gameInstanceId.substring(prefix.length);
+                break;
+            }
+        }
 
     const baseUrl = gameUrl.endsWith('/') ? gameUrl : `${gameUrl}/`;
         const url = new URL(`game/${gameInstanceId}`, baseUrl);
     
     url.searchParams.set('embedded', 'true');
+
+        url.searchParams.set('lobbyId', lobbyId);
 
     if (participantIds.length > 0) {
       url.searchParams.set('participants', participantIds.join(','));
@@ -116,13 +132,12 @@ export function GameHost({
       }
     },
     onGameEnded: (winnerId, isDraw) => {
-      const keycloak = getKeycloak();
-      const myId = keycloak.tokenParsed?.sub || keycloak.subject;
+        const myProfileId = profile?.id;
       
       let message: string;
       if (isDraw) {
         message = `The game ended in a draw!`;
-      } else if (winnerId === myId) {
+      } else if (winnerId === myProfileId) {
         message = `Congratulations! You won!`;
       } else {
         message = `Game over. Better luck next time!`;
