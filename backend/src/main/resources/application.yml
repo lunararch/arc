@@ -101,6 +101,12 @@ chatbot:
   url: ${CHATBOT_URL:http://host.docker.internal:3334}
   team-number: ${CHATBOT_TEAM_NUMBER:19}
 
+# Health Check configuration
+# When LOCAL_DEVELOPMENT is set, health checks go through nginx-proxy
+# When LOCAL_DEVELOPMENT is not set (deployed), health checks call services directly
+healthcheck:
+  proxy-url: ${HEALTHCHECK_PROXY_URL:http://nginx-proxy:80}
+
 logging:
   level:
     root: WARN
