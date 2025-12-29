@@ -33,14 +33,14 @@ public class GameHealthChecker {
             "blokus.localhost"
     );
 
-    // Valid hosts for deployed environment (*.ip14)
+    // Valid hosts for deployed environment (*.ip14.be)
     private static final Set<String> DEPLOYED_HOSTS = Set.of(
-            "ip14",
-            "tictactoe.ip14",
-            "showcase.ip14",
-            "go.ip14",
-            "rolit.ip14",
-            "blokus.ip14"
+            "ip14.be",
+            "tictactoe.ip14.be",
+            "showcase.ip14.be",
+            "go.ip14.be",
+            "rolit.ip14.be",
+            "blokus.ip14.be"
     );
 
     private final GameCatalogService gameCatalogService;
@@ -106,7 +106,7 @@ public class GameHealthChecker {
             boolean isValidHost = LOCAL_HOSTS.contains(gameHost) || DEPLOYED_HOSTS.contains(gameHost);
 
             if (!isValidHost) {
-                log.info("Game '{}' health check failed: Unknown host '{}' (expected localhost/*.localhost or ip14/*.ip14)",
+                log.info("Game '{}' health check failed: Unknown host '{}' (expected *.localhost or *.ip14.be)",
                         game.getName(), gameHost);
                 return;
             }
@@ -121,7 +121,7 @@ public class GameHealthChecker {
             // Determine health check URL and method based on configuration
             String healthCheckUrl;
             HttpHeaders headers = new HttpHeaders();
-            
+
             if (isLocalDevelopment()) {
                 // For Docker local development: route through nginx-proxy
                 // Use nginx-proxy:80 as the actual target, but set Host header to route correctly
@@ -129,59 +129,16 @@ public class GameHealthChecker {
                 headers.set("Host", gameHost);
                 log.debug("Using proxy for health check: {} with Host header: {}", healthCheckUrl, gameHost);
             } else {
-                // For Kubernetes deployment: call the service directly
-                // Convert hostname to Kubernetes service name (e.g., tictactoe.ip14 -> tictactoe-backend:808x)
-                String serviceName = getKubernetesServiceName(gameHost);
-                int servicePort = getServicePort(gameHost);
-                healthCheckUrl = String.format("http://%s:%d/actuator/health", serviceName, servicePort);
-                log.debug("Using direct service call for health check: {}", healthCheckUrl);
-            }
-
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-            var response = restTemplate.exchange(healthCheckUrl, HttpMethod.GET, entity, String.class);
-
-            // Verify we got a successful response
-            if (response.getStatusCode().is2xxSuccessful()) {
-                gameCatalogService.updateHeartbeat(game.getGameId());
-                log.info("Game '{}' is healthy (via {})", game.getName(), gameHost);
-            } else {
-                log.info("Game '{}' health check failed: HTTP {}", game.getName(), response.getStatusCode());
+                // For Kubernetes deployment: use the game's public URL directly via ingress
+                // The game URL is already the public URL (e.g., https://go.ip14.be)
+                // Just append /actuator/health to it
+                healthCheckUrl = gameUrl + "/actuator/health";
+                log.debug("Using public URL for health check: {}", healthCheckUrl);
             }
 
         } catch (Exception e) {
             log.info("Game '{}' health check failed: {}", game.getName(), e.getMessage());
         }
     }
-
-    private String getKubernetesServiceName(String gameHost) {
-        String gameName;
-        if (gameHost.endsWith(".ip14")) {
-            gameName = gameHost.replace(".ip14", "");
-        } else if (gameHost.endsWith(".localhost")) {
-            gameName = gameHost.replace(".localhost", "");
-        } else {
-            gameName = gameHost;
-        }
-        return gameName + "-backend";
-    }
-
-    private int getServicePort(String gameHost) {
-        String gameName;
-        if (gameHost.endsWith(".ip14")) {
-            gameName = gameHost.replace(".ip14", "");
-        } else if (gameHost.endsWith(".localhost")) {
-            gameName = gameHost.replace(".localhost", "");
-        } else {
-            gameName = gameHost;
-        }
-        
-        return switch (gameName) {
-            case "tictactoe" -> 8082;
-            case "showcase" -> 8083;
-            case "go" -> 8085;
-            case "blokus" -> 8086;
-            case "rolit" -> 8087;
-            default -> 8080; // default port
-        };
-    }
 }
+
