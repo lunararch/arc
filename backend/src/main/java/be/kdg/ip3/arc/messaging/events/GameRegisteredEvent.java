@@ -2,7 +2,6 @@ package be.kdg.ip3.arc.messaging.events;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,6 +16,7 @@ public class GameRegisteredEvent {
     private String gameName;
     private String description;
     private String version;
+    private String rules;
 
     @JsonProperty("availableAchievements")
     private List<AchievementInfo> availableAchievements;
@@ -26,7 +26,8 @@ public class GameRegisteredEvent {
 
     public GameRegisteredEvent(String eventType, LocalDateTime timestamp, String registrationId,
                                String frontendUrl, String pictureUrl, String gameName,
-                               String description, String version, List<AchievementInfo> availableAchievements) {
+                               String description, String version, List<AchievementInfo> availableAchievements,
+                               String rules) {
         this.eventType = eventType;
         this.timestamp = timestamp;
         this.registrationId = registrationId;
@@ -36,6 +37,7 @@ public class GameRegisteredEvent {
         this.description = description;
         this.version = version;
         this.availableAchievements = availableAchievements;
+        this.rules = rules;
     }
 
     @Getter
