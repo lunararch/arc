@@ -4,6 +4,7 @@ import be.kdg.ip3.arc.lobby.domain.Lobby;
 import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.messaging.events.GameStartedEvent;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +13,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 
 @Component
@@ -22,10 +22,12 @@ public class GameStartedChatListener {
 
     private final ChatFacade chatFacade;
     private final LobbyFacade lobbyFacade;
+    private final ProfileFacade profileFacade;
 
-    public GameStartedChatListener(ChatFacade chatFacade, LobbyFacade lobbyFacade) {
+    public GameStartedChatListener(ChatFacade chatFacade, LobbyFacade lobbyFacade, ProfileFacade profileFacade) {
         this.chatFacade = chatFacade;
         this.lobbyFacade = lobbyFacade;
+        this.profileFacade = profileFacade;
     }
 
     @EventListener
@@ -39,11 +41,11 @@ public class GameStartedChatListener {
 
         if (gameId.startsWith("lobby-")) {
             LobbyId lobbyId = LobbyId.of(gameId);
-            createChatRoomForLobby(lobbyId, event);
+            createChatRoomForLobby(lobbyId);
         }
     }
 
-    private void createChatRoomForLobby(LobbyId lobbyId, GameStartedEvent event) {
+    private void createChatRoomForLobby(LobbyId lobbyId) {
         try {
             Lobby lobby = lobbyFacade.getLobbyById(lobbyId);
             if (lobby == null) {
@@ -51,19 +53,37 @@ public class GameStartedChatListener {
                 return;
             }
 
-            Set<ProfileId> participantIds = new HashSet<>(lobby.getHumanParticipants());
+            Set<ProfileId> lobbyParticipantIds = new HashSet<>(lobby.getHumanParticipants());
 
-            if (participantIds.size() <= 1) {
+            if (lobbyParticipantIds.size() <= 1) {
                 log.debug("Lobby {} has {} or fewer human participants, skipping chat room creation",
-                        lobbyId, participantIds.size());
+                        lobbyId, lobbyParticipantIds.size());
+                return;
+            }
+
+            Set<ProfileId> keycloakIds = new HashSet<>();
+            for (ProfileId profileId : lobbyParticipantIds) {
+                try {
+                    var profile = profileFacade.getProfileById(profileId);
+                    if (profile != null && profile.getKeycloakId() != null) {
+                        keycloakIds.add(ProfileId.of(profile.getKeycloakId()));
+                    }
+                } catch (Exception e) {
+                    log.warn("Failed to get profile for participant {}: {}", profileId, e.getMessage());
+                }
+            }
+
+            if (keycloakIds.size() <= 1) {
+                log.debug("Lobby {} has {} or fewer valid participants after profile lookup",
+                        lobbyId, keycloakIds.size());
                 return;
             }
 
             String chatRoomName = lobby.getName() + " Chat";
-            chatFacade.createGameChatRoom(lobbyId, chatRoomName, participantIds);
+            chatFacade.createGameChatRoom(lobbyId, chatRoomName, keycloakIds);
 
-            log.info("Created chat room for lobby {} with {} participants",
-                    lobbyId, participantIds.size());
+            log.info("Created chat room for lobby {} with {} participants (Keycloak IDs)",
+                    lobbyId, keycloakIds.size());
         } catch (Exception e) {
             log.warn("Failed to create chat room for lobby {}: {}",
                     lobbyId, e.getMessage());
