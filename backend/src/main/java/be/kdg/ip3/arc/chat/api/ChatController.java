@@ -6,6 +6,8 @@ import be.kdg.ip3.arc.chat.domain.ChatMessage;
 import be.kdg.ip3.arc.chat.domain.ChatRoom;
 import be.kdg.ip3.arc.chat.shared.ChatRoomId;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.profile.domain.Profile;
+import be.kdg.ip3.arc.profile.shared.ProfileFacade;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 import be.kdg.ip3.arc.shared.ArcDateTime;
 import jakarta.validation.Valid;
@@ -24,9 +26,11 @@ import java.util.stream.Collectors;
 public class ChatController {
     
     private final ChatService chatService;
+    private final ProfileFacade profileFacade;
 
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatService chatService, ProfileFacade profileFacade) {
         this.chatService = chatService;
+        this.profileFacade = profileFacade;
     }
 
     @GetMapping("/rooms")
@@ -54,15 +58,24 @@ public class ChatController {
 
     @PostMapping("/rooms/game")
     public ResponseEntity<ChatRoomDto> createGameChatRoom(@Valid @RequestBody CreateGameChatRequest request) {
-        Set<ProfileId> playerIds = request.playerIds().stream()
-                .map(ProfileId::of)
+        Set<ProfileId> keycloakIds = request.playerIds().stream()
+                .map(profileIdString -> {
+                    try {
+                        ProfileId providedId = ProfileId.of(profileIdString);
+                        Profile profile = profileFacade.getProfileById(providedId);
+                        return ProfileId.of(profile.getKeycloakId());
+                    } catch (Exception e) {
+                        return ProfileId.of(profileIdString);
+                    }
+                })
                 .collect(Collectors.toSet());
+
         LobbyId gameSessionId = LobbyId.of(request.gameSessionId());
 
         ChatRoom chatRoom = chatService.createGameChatRoom(
                 gameSessionId,
                 request.gameName(),
-                playerIds
+                keycloakIds
         );
         
         if (chatRoom == null) {
