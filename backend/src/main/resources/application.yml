@@ -63,6 +63,11 @@ stripe:
   # These URLs must be accessible from your browser after Stripe redirect
   success-url: ${STRIPE_SUCCESS_URL:http://localhost?view=store&success=true}
   cancel-url: ${STRIPE_CANCEL_URL:http://localhost?view=store&canceled=true}
+  # Deployed environment configuration
+  deployed:
+    webhook-secret: ${STRIPE_DEPLOYED_WEBHOOK_SECRET:}
+    success-url: ${STRIPE_DEPLOYED_SUCCESS_URL:https://ip14.be?view=store&success=true}
+    cancel-url: ${STRIPE_DEPLOYED_CANCEL_URL:https://ip14.be?view=store&canceled=true}
 
 management:
   endpoints:
