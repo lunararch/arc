@@ -6,6 +6,7 @@ const PLATFORM_API_URL = import.meta.env.VITE_API_URL || '/api';
 export const aiChatbotApi = {
     chat: async (
         question: string,
+        userId: string,
         gameName: string = 'go',
         teamNumber: number = 19
     ): Promise<ChatbotResponse> => {
@@ -13,9 +14,10 @@ export const aiChatbotApi = {
             question,
             team_number: teamNumber,
             game_name: gameName.toUpperCase(),
+            user_id: userId,
         };
 
-        const response = await fetch(`${PLATFORM_API_URL}/chatbot/chat`, {
+        const response = await fetch(`${PLATFORM_API_URL}/chatbot/chat/stream`, {
             method: 'POST',
             headers: {
                 ...getAuthHeaders(),
@@ -28,6 +30,6 @@ export const aiChatbotApi = {
             throw new Error(`Chatbot request failed: ${response.status} - ${errorText}`);
         }
 
-        return response.json();
+        return response.text();
     },
 };

@@ -16,13 +16,18 @@ public class ChatbotRequest {
     @JsonProperty("game_name")
     private String gameName;
     
+    @NotBlank(message = "User ID is required")
+    @JsonProperty("user_id")
+    private String userId;
+    
     public ChatbotRequest() {
     }
     
-    public ChatbotRequest(String question, int teamNumber, String gameName) {
+    public ChatbotRequest(String question, int teamNumber, String gameName, String userId) {
         this.question = question;
         this.teamNumber = teamNumber;
         this.gameName = gameName;
+        this.userId = userId;
     }
     
     public String getQuestion() {
@@ -47,5 +52,13 @@ public class ChatbotRequest {
     
     public void setGameName(String gameName) {
         this.gameName = gameName;
+    }
+    
+    public String getUserId() {
+        return userId;
+    }
+    
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 }

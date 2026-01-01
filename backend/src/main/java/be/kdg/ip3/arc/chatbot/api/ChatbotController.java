@@ -1,7 +1,7 @@
 package be.kdg.ip3.arc.chatbot.api;
 
+import be.kdg.ip3.arc.auth.application.AuthenticationFacade;
 import be.kdg.ip3.arc.chatbot.api.dto.ChatbotRequest;
-import be.kdg.ip3.arc.chatbot.api.dto.ChatbotResponse;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,16 +26,21 @@ public class ChatbotController {
     private int teamNumber;
     
     private final RestTemplate restTemplate;
+    private final AuthenticationFacade authenticationFacade;
     
-    public ChatbotController() {
+    public ChatbotController(AuthenticationFacade authenticationFacade) {
         this.restTemplate = new RestTemplate();
+        this.authenticationFacade = authenticationFacade;
     }
     
-    @PostMapping("/chat")
-    public ResponseEntity<ChatbotResponse> chat(@Valid @RequestBody ChatbotRequest request) {
+    @PostMapping("/chat/stream")
+    public ResponseEntity<String> chat(@Valid @RequestBody ChatbotRequest request) {
         try {
-            log.info("Proxying chatbot request for game: {}, question: {}", 
-                    request.getGameName(), request.getQuestion());
+            String currentUserId = authenticationFacade.getCurrentUserId();
+            request.setUserId(currentUserId);
+            
+            log.info("Proxying chatbot request for game: {}, question: {}, user: {}", 
+                    request.getGameName(), request.getQuestion(), currentUserId);
             
             if (request.getTeamNumber() == 0) {
                 request.setTeamNumber(teamNumber);
@@ -46,14 +51,20 @@ public class ChatbotController {
             
             HttpEntity<ChatbotRequest> entity = new HttpEntity<>(request, headers);
             
-            ResponseEntity<ChatbotResponse> response = restTemplate.postForEntity(
-                    chatbotUrl + "/chat",
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                    chatbotUrl + "/chat/stream",
                     entity,
-                    ChatbotResponse.class
+                    String.class
             );
             
             log.info("Chatbot responded with status: {}", response.getStatusCode());
-            return response;
+            
+            HttpHeaders responseHeaders = new HttpHeaders();
+            responseHeaders.setContentType(MediaType.TEXT_PLAIN);
+            
+            return ResponseEntity.ok()
+                    .headers(responseHeaders)
+                    .body(response.getBody());
             
         } catch (Exception e) {
             log.error("Error communicating with chatbot service: {}", e.getMessage(), e);
