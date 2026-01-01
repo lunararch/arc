@@ -89,4 +89,13 @@ public class GameCatalogService implements GameCatalogFacade {
                 .map(game -> game.getGameId().toString());
     }
 
+    public void updateGameRules(String name, String rules) {
+        gameRepository.findByNameIgnoreCase(name)
+                .ifPresent(game -> {
+                    game.updateRules(rules);
+                    gameRepository.save(game);
+                    log.info("Updated rules for game: {}", game.getName());
+                });
+    }
+
 }

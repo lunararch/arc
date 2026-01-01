@@ -48,16 +48,24 @@ public class GameRegistrationConsumer {
                     event.getVersion(),
                     event.getPictureUrl(),
                     event.getFrontendUrl(),
-                    achievementDefinitions
+                    achievementDefinitions,
+                    null,
+                    null,
+                    event.getRules()
             );
 
-            log.info("✅ Game '{}' registered successfully with ID: {} and {} achievements", 
-                    game.getName(), game.getGameId(), achievementDefinitions.size());
+            log.info("✅ Game '{}' registered successfully with ID: {}, {} achievements, rules: {}",
+                    game.getName(), game.getGameId(), achievementDefinitions.size(),
+                    event.getRules() != null ? "yes" : "no");
 
             sendConfirmation(event, game, "Game registered successfully");
 
         } catch (GameAlreadyExistsException e) {
-            log.warn("⚠️ Game '{}' already exists, sending confirmation with existing game ID", event.getGameName());
+            log.warn("⚠️ Game '{}' already exists, updating rules and sending confirmation with existing game ID", event.getGameName());
+
+            if (event.getRules() != null) {
+                gameCatalogService.updateGameRules(event.getGameName(), event.getRules());
+            }
             
             gameCatalogService.findGameIdByNameIgnoreCase(event.getGameName())
                     .ifPresent(gameId -> {
