@@ -29,7 +29,7 @@ public class StripeConfig {
     @Value("${stripe.cancel-url:http://localhost?view=store&canceled=true}")
     private String localCancelUrl;
 
-    @Value("${stripe.deployed.webhook-secret:}")
+    @Value("${stripe.deployed.webhook-secret:whsec_EwiX9p8m36EyIebf2UnBBnaRBlLicPva}")
     private String deployedWebhookSecret;
 
     @Value("${stripe.deployed.success-url:https://ip14.be?view=store&success=true}")
