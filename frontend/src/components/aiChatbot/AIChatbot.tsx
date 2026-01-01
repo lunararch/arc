@@ -32,12 +32,14 @@ import {
 import { aiChatbotApi } from '../../services/aiChatbotApi';
 import { api, type GameCatalogEntry } from '../../services/api';
 import type { ChatbotMessage, ChatbotSource } from '../../types/aiChatbot';
+import { useAuth } from '../../context/AuthContext';
 
 interface AIChatbotProps {
     teamNumber?: number;
 }
 
 export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
+    const { user } = useAuth();
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<ChatbotMessage[]>([]);
     const [inputValue, setInputValue] = useState('');
@@ -88,7 +90,7 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
 
     const handleSendMessage = async () => {
         const question = inputValue.trim();
-        if (!question || isLoading) return;
+        if (!question || isLoading || !user?.id) return;
 
         const userMessage: ChatbotMessage = {
             id: `user-${Date.now()}`,
@@ -114,15 +116,14 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
         ]);
 
         try {
-            const response = await aiChatbotApi.chat(question, selectedGame, teamNumber);
+            const response = await aiChatbotApi.chat(question, user.id, selectedGame, teamNumber);
             
             setMessages(prev =>
                 prev.map(msg =>
                     msg.id === loadingMessageId
                         ? {
                               ...msg,
-                              content: response.answer,
-                              sources: response.sources,
+                              content: response,
                               isLoading: false,
                           }
                         : msg

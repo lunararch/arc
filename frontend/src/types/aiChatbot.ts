@@ -2,6 +2,7 @@ export interface ChatbotRequest {
     question: string;
     team_number: number;
     game_name: string;
+    user_id: string;
 }
 
 export interface ChatbotSource {
@@ -10,10 +11,7 @@ export interface ChatbotSource {
     content: string;
 }
 
-export interface ChatbotResponse {
-    answer: string;
-    sources: ChatbotSource[];
-}
+export type ChatbotResponse = string;
 
 export interface ChatbotMessage {
     id: string;
