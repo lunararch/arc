@@ -46,13 +46,20 @@ const StatBox = ({
         sx={{ 
             p: 2, 
             textAlign: 'center',
-            bgcolor: 'background.default',
+            background: 'linear-gradient(135deg, rgba(40, 167, 69, 0.08) 0%, rgba(192, 132, 252, 0.08) 100%)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid',
+            borderColor: 'rgba(40, 167, 69, 0.2)',
             borderRadius: 2,
             height: '100%',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            alignItems: 'center'
+            alignItems: 'center',
+            transition: 'transform 0.2s ease',
+            '&:hover': {
+                transform: 'translateY(-2px)',
+            }
         }}
     >
         <Box sx={{ color, mb: 1 }}>
@@ -176,7 +183,7 @@ export const PlayerStatsSection = ({
     if (isLoading) {
         return (
             <Box sx={{ mt: 4 }}>
-                <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h5" gutterBottom fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <WinRateIcon color="primary" />
                     Statistics
                 </Typography>
@@ -259,9 +266,15 @@ export const PlayerStatsSection = ({
 
             {/* Per-Game Stats */}
             {stats.gameStats && stats.gameStats.length > 0 && (
-                <Card>
+                <Card sx={{
+                    background: 'linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%)',
+                    backdropFilter: 'blur(10px)',
+                    bgcolor: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid',
+                    borderColor: 'rgba(40, 167, 69, 0.3)',
+                }}>
                     <CardContent>
-                        <Typography variant="h6" gutterBottom>
+                        <Typography variant="h6" gutterBottom fontWeight={600}>
                             Stats by Game
                         </Typography>
                         <Divider sx={{ mb: 2 }} />
@@ -276,7 +289,15 @@ export const PlayerStatsSection = ({
 
             {/* Empty State */}
             {(!stats.gameStats || stats.gameStats.length === 0) && stats.totalGamesPlayed === 0 && (
-                <Card sx={{ p: 4, textAlign: 'center' }}>
+                <Card sx={{ 
+                    p: 4, 
+                    textAlign: 'center',
+                    background: 'linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%)',
+                    backdropFilter: 'blur(10px)',
+                    bgcolor: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid',
+                    borderColor: 'rgba(40, 167, 69, 0.3)',
+                }}>
                     <GamesIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
                     <Typography color="text.secondary">
                         No games played yet. Start playing to see your statistics!

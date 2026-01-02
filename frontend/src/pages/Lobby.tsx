@@ -194,7 +194,6 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
                               <TableCell>Ended</TableCell>
                               <TableCell>Winner</TableCell>
                               <TableCell>Loser</TableCell>
-                              <TableCell>Actions</TableCell>
                           </TableRow>
                       </TableHead>
                       <TableBody>
@@ -224,14 +223,6 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
                         {lobby.loserId ? (
                           <PlayerName id={lobby.loserId} name={lobby.loserName} />
                         ) : (lobby.winnerId ? '-' : 'Draw')}
-                          </TableCell>
-                          <TableCell>
-                              <Button
-                                  onClick={() => handleViewLobby(lobby.lobbyId)}
-                                  size="small"
-                        >
-                          View Details
-                              </Button>
                           </TableCell>
                       </TableRow>
                   ))}

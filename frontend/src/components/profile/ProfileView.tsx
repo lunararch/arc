@@ -9,7 +9,6 @@ import {
     CircularProgress,
     Divider,
     FormControlLabel,
-    Grid,
     Stack,
     Switch,
     TextField,
@@ -269,21 +268,40 @@ export const ProfileView = () => {
 
             <Box sx={{position: 'relative', zIndex: 2}}>
                 <Card sx={{
-                    maxWidth: 800,
-                    mx: 'auto'
+                    maxWidth: 1000,
+                    mx: 'auto',
+                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.1) 0%, rgba(255, 135, 192, 0.1) 100%)',
+                    backdropFilter: 'blur(10px)',
+                    bgcolor: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid',
+                    borderColor: 'rgba(192, 132, 252, 0.3)',
+                    boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
                 }}>
                     <CardContent sx={{p: 4}}>
-                        <Stack direction={{xs: 'column', sm: 'row'}} spacing={3} alignItems="center" sx={{mb: 4}}>
-                            <Box sx={{position: 'relative'}}>
+                        <Stack direction={{xs: 'column', md: 'row'}} spacing={4} alignItems="flex-start" sx={{mb: 4}}>
+                            <Box sx={{position: 'relative', flexShrink: 0}}>
                                 {profile.avatarUrl ? (
-                                    <Avatar src={profile.avatarUrl} sx={{width: 100, height: 100, borderRadius: 1}}/>
+                                    <Avatar 
+                                        src={profile.avatarUrl} 
+                                        sx={{
+                                            width: 120, 
+                                            height: 120, 
+                                            borderRadius: 3,
+                                            border: '3px solid',
+                                            borderColor: 'primary.main',
+                                            boxShadow: '0 4px 20px rgba(192, 132, 252, 0.5)',
+                                        }}
+                                    />
                                 ) : (
                                     <Avatar sx={{
-                                        width: 100,
-                                        height: 100,
-                                        fontSize: '2.5rem',
+                                        width: 120,
+                                        height: 120,
+                                        fontSize: '3rem',
                                         bgcolor: 'primary.main',
-                                        borderRadius: 1
+                                        borderRadius: 3,
+                                        border: '3px solid',
+                                        borderColor: 'primary.light',
+                                        boxShadow: '0 4px 20px rgba(192, 132, 252, 0.5)',
                                     }}>
                                         {profile.username[0].toUpperCase()}
                                     </Avatar>
@@ -294,36 +312,73 @@ export const ProfileView = () => {
                                         src={customization.frameItem.assetUrl}
                                         sx={{
                                             position: 'absolute',
-                                            top: -10,
-                                            left: -10,
-                                            width: 120,
-                                            height: 120,
+                                            top: -15,
+                                            left: -15,
+                                            width: 150,
+                                            height: 150,
                                             pointerEvents: 'none',
                                         }}
                                     />
                                 )}
                             </Box>
-                            <Box sx={{textAlign: {xs: 'center', sm: 'left'}}}>
-                                <Typography variant="h4">{profile.displayName || profile.username}</Typography>
-                                <Typography variant="body1" color="text.secondary">
-                                    @{profile.username}
-                                </Typography>
+                            <Box sx={{flex: 1, minWidth: 0}}>
+                                <Box sx={{
+                                    bgcolor: 'rgba(192, 132, 252, 0.15)',
+                                    borderRadius: 2,
+                                    p: 2.5,
+                                    border: '1px solid',
+                                    borderColor: 'rgba(192, 132, 252, 0.3)',
+                                }}>
+                                    <Typography 
+                                        variant="h3" 
+                                        sx={{
+                                            background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                                            backgroundClip: 'text',
+                                            WebkitBackgroundClip: 'text',
+                                            WebkitTextFillColor: 'transparent',
+                                            fontWeight: 700,
+                                            mb: 0.5,
+                                        }}
+                                    >
+                                        {profile.displayName || profile.username}
+                                    </Typography>
+                                    <Typography 
+                                        variant="body1" 
+                                        sx={{
+                                            color: 'primary.light',
+                                            fontWeight: 500,
+                                            mb: 2,
+                                        }}
+                                    >
+                                        @{profile.username}
+                                    </Typography>
+                                    <Typography 
+                                        variant="body1" 
+                                        sx={{
+                                            color: 'text.primary',
+                                            fontStyle: profile.bio ? 'normal' : 'italic',
+                                            opacity: profile.bio ? 1 : 0.6,
+                                        }}
+                                    >
+                                        {profile.bio || 'No bio set'}
+                                    </Typography>
+                                </Box>
                             </Box>
                         </Stack>
 
-                        <Divider sx={{mb: 3}}/>
-
-                        <Grid container spacing={2}>
-                            <Grid size={{xs: 12}}>
-                                <Typography variant="body1">{profile.bio || 'No bio'}</Typography>
-                            </Grid>
-                        </Grid>
-
-                        <Box sx={{mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2}}>
+                        <Box sx={{mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 2, flexWrap: 'wrap'}}>
                             {customization?.backgroundItem && (
                                 <Button
                                     variant="outlined"
                                     onClick={toggleBlur}
+                                    sx={{
+                                        borderColor: 'primary.main',
+                                        color: 'primary.main',
+                                        '&:hover': {
+                                            borderColor: 'primary.light',
+                                            bgcolor: 'rgba(192, 132, 252, 0.1)',
+                                        }
+                                    }}
                                 >
                                     {blurBackground ? '🔲 Disable Blur' : '✨ Enable Blur'}
                                 </Button>
@@ -338,31 +393,73 @@ export const ProfileView = () => {
                                     });
                                     setIsEditing(true);
                                 }}
+                                sx={{
+                                    background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                                    color: 'white',
+                                    fontWeight: 600,
+                                    px: 3,
+                                    '&:hover': {
+                                        background: 'linear-gradient(135deg, #7C3AED 0%, #D63384 100%)',
+                                        transform: 'translateY(-2px)',
+                                        boxShadow: '0 4px 20px rgba(192, 132, 252, 0.4)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
-                                Edit Profile
+                                ✏️ Edit Profile
                             </Button>
                         </Box>
                     </CardContent>
                 </Card>
 
-                <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>
-                    <FavoriteGamesSection profileId={profile.id} isOwnProfile={true}/>
+                <Box sx={{maxWidth: 1000, mx: 'auto', mt: 3}}>
+                    <Box sx={{
+                        background: 'linear-gradient(135deg, rgba(255, 135, 192, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%)',
+                        backdropFilter: 'blur(10px)',
+                        bgcolor: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid',
+                        borderColor: 'rgba(255, 135, 192, 0.3)',
+                        borderRadius: 2,
+                        p: 0.5,
+                    }}>
+                        <FavoriteGamesSection profileId={profile.id} isOwnProfile={true}/>
+                    </Box>
                 </Box>
 
-                <Box sx={{maxWidth: 800, mx: 'auto', mt: 3}}>
-                    <GameAchievementsSection
-                        achievementsByGame={achievementsByGame}
-                        isLoading={achievementsLoading}
-                        error={achievementsError}
-                    />
+                <Box sx={{maxWidth: 1000, mx: 'auto', mt: 3}}>
+                    <Box sx={{
+                        background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.1) 0%, rgba(255, 176, 32, 0.1) 100%)',
+                        backdropFilter: 'blur(10px)',
+                        bgcolor: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid',
+                        borderColor: 'rgba(255, 176, 32, 0.3)',
+                        borderRadius: 2,
+                        p: 0.5,
+                    }}>
+                        <GameAchievementsSection
+                            achievementsByGame={achievementsByGame}
+                            isLoading={achievementsLoading}
+                            error={achievementsError}
+                        />
+                    </Box>
                 </Box>
 
-                <Box sx={{maxWidth: 800, mx: 'auto'}}>
-                    <PlayerStatsSection
-                        stats={stats}
-                        isLoading={statsLoading}
-                        error={statsError}
-                    />
+                <Box sx={{maxWidth: 1000, mx: 'auto', mt: 3, mb: 3}}>
+                    <Box sx={{
+                        background: 'linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%)',
+                        backdropFilter: 'blur(10px)',
+                        bgcolor: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid',
+                        borderColor: 'rgba(40, 167, 69, 0.3)',
+                        borderRadius: 2,
+                        p: 0.5,
+                    }}>
+                        <PlayerStatsSection
+                            stats={stats}
+                            isLoading={statsLoading}
+                            error={statsError}
+                        />
+                    </Box>
                 </Box>
             </Box>
         </Box>

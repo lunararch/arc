@@ -22,6 +22,12 @@ public class GameEndedChatCleanupListener {
     @EventListener
     public void onPlatformGameEnded(PlatformGameEndedEvent event) {
         LobbyId lobbyId = event.getLobbyId();
+        
+        if (lobbyId == null) {
+            log.debug("Skipping chat cleanup for game ended event with null lobbyId");
+            return;
+        }
+        
         cleanupChatRoom(lobbyId);
     }
 

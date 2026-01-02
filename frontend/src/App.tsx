@@ -11,6 +11,7 @@ import {
     People,
     ShoppingBag,
     Store,
+    KeyboardArrowDown,
 } from '@mui/icons-material';
 import {useAuth} from './context/AuthContext';
 import {GameCatalog} from './components/gameCatalog/GameCatalog';
@@ -94,9 +95,7 @@ function App() {
     useFriendNotifications();
 
     const [anchorLegacy, setAnchorLegacy] = useState<null | HTMLElement>(null);
-    const [anchorBrowse, setAnchorBrowse] = useState<null | HTMLElement>(null);
     const [anchorRewards, setAnchorRewards] = useState<null | HTMLElement>(null);
-    const [anchorSocial, setAnchorSocial] = useState<null | HTMLElement>(null);
 
     useEffect(() => {
         const handler = (e: Event) => {
@@ -206,17 +205,32 @@ function App() {
                     color="default"
                     elevation={0}
                     sx={{
-                        borderBottom: 1,
-                        borderColor: 'divider',
-                        bgcolor: 'background.paper',
+                        borderBottom: 2,
+                        borderColor: 'primary.main',
+                        background: (theme) => theme.palette.mode === 'dark' 
+                            ? 'linear-gradient(90deg, rgba(18, 3, 26, 0.95) 0%, rgba(11, 2, 18, 0.95) 100%)'
+                            : 'linear-gradient(90deg, rgba(255, 248, 255, 0.98) 0%, rgba(237, 233, 254, 0.98) 100%)',
+                        backdropFilter: 'blur(10px)',
                     }}
                 >
-                    <Toolbar sx={{gap: 2}}>
+                    <Toolbar sx={{gap: 2, px: 3}}>
                         <Box sx={{display: 'flex', gap: 1, alignItems: 'center'}}>
                             <Button
                                 onClick={(e) => setAnchorLegacy(e.currentTarget)}
                                 startIcon={<Gamepad/>}
-                                sx={{textTransform: 'none'}}
+                                endIcon={<KeyboardArrowDown sx={{fontSize: 18}}/>}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    px: 2,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    '&:hover': {
+                                        bgcolor: 'action.hover',
+                                        transform: 'translateY(-1px)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
                                 Legacy
                             </Button>
@@ -224,53 +238,101 @@ function App() {
                                 anchorEl={anchorLegacy}
                                 open={Boolean(anchorLegacy)}
                                 onClose={() => setAnchorLegacy(null)}
+                                PaperProps={{
+                                    sx: {
+                                        mt: 1,
+                                        borderRadius: 2,
+                                        minWidth: 200,
+                                        boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                                    }
+                                }}
                             >
-                                <MenuItem onClick={() => {
-                                    navigate('/games');
-                                    setAnchorLegacy(null);
-                                }}>
-                                    <Gamepad sx={{mr: 1}}/> Game Catalog
+                                <MenuItem 
+                                    onClick={() => {
+                                        navigate('/games');
+                                        setAnchorLegacy(null);
+                                    }}
+                                    sx={{
+                                        py: 1.5,
+                                        '&:hover': {bgcolor: 'primary.light', color: 'primary.dark'}
+                                    }}
+                                >
+                                    <Gamepad sx={{mr: 1.5}}/> Game Catalog
                                 </MenuItem>
                                 {isAdmin() && (
-                                    <MenuItem onClick={() => {
-                                        navigate('/register');
-                                        setAnchorLegacy(null);
-                                    }}>
-                                        <AddCircleOutline sx={{mr: 1}}/> Register Game
+                                    <MenuItem 
+                                        onClick={() => {
+                                            navigate('/register');
+                                            setAnchorLegacy(null);
+                                        }}
+                                        sx={{
+                                            py: 1.5,
+                                            '&:hover': {bgcolor: 'primary.light', color: 'primary.dark'}
+                                        }}
+                                    >
+                                        <AddCircleOutline sx={{mr: 1.5}}/> Register Game
                                     </MenuItem>
                                 )}
                             </Menu>
 
                             <Button
-                                onClick={(e) => setAnchorBrowse(e.currentTarget)}
-                                startIcon={<Store/>}
-                                sx={{textTransform: 'none'}}
+                                onClick={() => navigate('/library')}
+                                startIcon={<Inventory/>}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    px: 2,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    bgcolor: window.location.pathname === '/library' ? 'primary.main' : 'transparent',
+                                    color: window.location.pathname === '/library' ? 'primary.contrastText' : 'text.primary',
+                                    '&:hover': {
+                                        bgcolor: window.location.pathname === '/library' ? 'primary.dark' : 'action.hover',
+                                        transform: 'translateY(-1px)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
-                                Browse
+                                Library
                             </Button>
-                            <Menu
-                                anchorEl={anchorBrowse}
-                                open={Boolean(anchorBrowse)}
-                                onClose={() => setAnchorBrowse(null)}
+
+                            <Button
+                                onClick={() => navigate('/store')}
+                                startIcon={<Store/>}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    px: 2,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    bgcolor: window.location.pathname === '/store' ? 'secondary.main' : 'transparent',
+                                    color: window.location.pathname === '/store' ? 'secondary.contrastText' : 'text.primary',
+                                    '&:hover': {
+                                        bgcolor: window.location.pathname === '/store' ? 'secondary.dark' : 'action.hover',
+                                        transform: 'translateY(-1px)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
-                                <MenuItem onClick={() => {
-                                    navigate('/library');
-                                    setAnchorBrowse(null);
-                                }}>
-                                    <Inventory sx={{mr: 1}}/> My Library
-                                </MenuItem>
-                                <MenuItem onClick={() => {
-                                    navigate('/store');
-                                    setAnchorBrowse(null);
-                                }}>
-                                    <Store sx={{mr: 1}}/> Store
-                                </MenuItem>
-                            </Menu>
+                                Store
+                            </Button>
 
                             <Button
                                 onClick={(e) => setAnchorRewards(e.currentTarget)}
                                 startIcon={<EmojiEvents/>}
-                                sx={{textTransform: 'none'}}
+                                endIcon={<KeyboardArrowDown sx={{fontSize: 18}}/>}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    px: 2,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    '&:hover': {
+                                        bgcolor: 'action.hover',
+                                        transform: 'translateY(-1px)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
                                 Rewards
                             </Button>
@@ -278,57 +340,107 @@ function App() {
                                 anchorEl={anchorRewards}
                                 open={Boolean(anchorRewards)}
                                 onClose={() => setAnchorRewards(null)}
+                                PaperProps={{
+                                    sx: {
+                                        mt: 1,
+                                        borderRadius: 2,
+                                        minWidth: 200,
+                                        boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                                    }
+                                }}
                             >
-                                <MenuItem onClick={() => {
-                                    navigate('/achievement-store');
-                                    setAnchorRewards(null);
-                                }}>
-                                    <EmojiEvents sx={{mr: 1}}/> Achievement Store
+                                <MenuItem 
+                                    onClick={() => {
+                                        navigate('/achievement-store');
+                                        setAnchorRewards(null);
+                                    }}
+                                    sx={{
+                                        py: 1.5,
+                                        '&:hover': {bgcolor: 'warning.light', color: 'warning.dark'}
+                                    }}
+                                >
+                                    <EmojiEvents sx={{mr: 1.5}}/> Achievement Store
                                 </MenuItem>
-                                <MenuItem onClick={() => {
-                                    navigate('/my-inventory');
-                                    setAnchorRewards(null);
-                                }}>
-                                    <ShoppingBag sx={{mr: 1}}/> My Inventory
+                                <MenuItem 
+                                    onClick={() => {
+                                        navigate('/my-inventory');
+                                        setAnchorRewards(null);
+                                    }}
+                                    sx={{
+                                        py: 1.5,
+                                        '&:hover': {bgcolor: 'warning.light', color: 'warning.dark'}
+                                    }}
+                                >
+                                    <ShoppingBag sx={{mr: 1.5}}/> My Inventory
                                 </MenuItem>
-                                <MenuItem onClick={() => {
-                                    navigate('/transactions');
-                                    setAnchorRewards(null);
-                                }}>
-                                    <History sx={{mr: 1}}/> Transactions
+                                <MenuItem 
+                                    onClick={() => {
+                                        navigate('/transactions');
+                                        setAnchorRewards(null);
+                                    }}
+                                    sx={{
+                                        py: 1.5,
+                                        '&:hover': {bgcolor: 'warning.light', color: 'warning.dark'}
+                                    }}
+                                >
+                                    <History sx={{mr: 1.5}}/> Transactions
                                 </MenuItem>
                             </Menu>
 
                             <Button
-                                onClick={(e) => setAnchorSocial(e.currentTarget)}
+                                onClick={() => navigate('/friends')}
                                 startIcon={<People/>}
-                                sx={{textTransform: 'none'}}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    px: 2,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    bgcolor: window.location.pathname === '/friends' ? 'info.main' : 'transparent',
+                                    color: window.location.pathname === '/friends' ? 'info.contrastText' : 'text.primary',
+                                    '&:hover': {
+                                        bgcolor: window.location.pathname === '/friends' ? 'info.dark' : 'action.hover',
+                                        transform: 'translateY(-1px)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
-                                Social
+                                Friends
                             </Button>
-                            <Menu
-                                anchorEl={anchorSocial}
-                                open={Boolean(anchorSocial)}
-                                onClose={() => setAnchorSocial(null)}
+
+                            <Button
+                                onClick={() => navigate('/chat')}
+                                startIcon={<Chat/>}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    px: 2,
+                                    py: 1,
+                                    borderRadius: 2,
+                                    bgcolor: window.location.pathname === '/chat' ? 'success.main' : 'transparent',
+                                    color: window.location.pathname === '/chat' ? 'success.contrastText' : 'text.primary',
+                                    '&:hover': {
+                                        bgcolor: window.location.pathname === '/chat' ? 'success.dark' : 'action.hover',
+                                        transform: 'translateY(-1px)',
+                                    },
+                                    transition: 'all 0.2s ease',
+                                }}
                             >
-                                <MenuItem onClick={() => {
-                                    navigate('/friends');
-                                    setAnchorSocial(null);
-                                }}>
-                                    <People sx={{mr: 1}}/> Friends
-                                </MenuItem>
-                                <MenuItem onClick={() => {
-                                    navigate('/chat');
-                                    setAnchorSocial(null);
-                                }}>
-                                    <Chat sx={{mr: 1}}/> Chat
-                                </MenuItem>
-                            </Menu>
+                                Chat
+                            </Button>
                         </Box>
 
                         <Box sx={{flexGrow: 1}}/>
 
-                        <WalletDisplay/>
+                        <Box sx={{
+                            bgcolor: 'rgba(255, 176, 32, 0.15)',
+                            borderRadius: 2,
+                            border: '1px solid',
+                            borderColor: 'rgba(255, 176, 32, 0.3)',
+                            px: 1,
+                        }}>
+                            <WalletDisplay/>
+                        </Box>
 
                         <Box sx={{position: 'relative'}}>
                             <NotificationBell/>
@@ -338,7 +450,18 @@ function App() {
                         <Chip
                             label="⌨️ Shift+Tab"
                             onClick={openOverlay}
-                            sx={{cursor: 'pointer'}}
+                            sx={{
+                                cursor: 'pointer',
+                                fontWeight: 600,
+                                bgcolor: 'rgba(192, 132, 252, 0.15)',
+                                borderColor: 'primary.main',
+                                color: 'primary.light',
+                                '&:hover': {
+                                    bgcolor: 'rgba(192, 132, 252, 0.25)',
+                                    borderColor: 'primary.light',
+                                },
+                                transition: 'all 0.2s ease',
+                            }}
                             variant="outlined"
                         />
 
@@ -350,6 +473,18 @@ function App() {
                                 textTransform: 'none',
                                 color: 'text.primary',
                                 gap: 1,
+                                px: 2,
+                                py: 1,
+                                borderRadius: 2,
+                                border: '2px solid',
+                                borderColor: window.location.pathname === '/profile' ? 'primary.main' : 'transparent',
+                                bgcolor: window.location.pathname === '/profile' ? 'rgba(192, 132, 252, 0.2)' : 'transparent',
+                                '&:hover': {
+                                    bgcolor: 'rgba(192, 132, 252, 0.15)',
+                                    borderColor: 'primary.main',
+                                    transform: 'translateY(-1px)',
+                                },
+                                transition: 'all 0.2s ease',
                             }}
                         >
                             {profile?.avatarUrl ? (
@@ -364,7 +499,21 @@ function App() {
                             </Typography>
                         </Button>
 
-                        <Button variant="contained" color="error" onClick={logout}>
+                        <Button 
+                            variant="contained" 
+                            color="error" 
+                            onClick={logout}
+                            sx={{
+                                fontWeight: 600,
+                                px: 3,
+                                borderRadius: 2,
+                                '&:hover': {
+                                    transform: 'translateY(-1px)',
+                                    boxShadow: '0 4px 12px rgba(220, 53, 69, 0.4)',
+                                },
+                                transition: 'all 0.2s ease',
+                            }}
+                        >
                             Logout
                         </Button>
                     </Toolbar>

@@ -25,9 +25,14 @@ const FavoriteGameCard = ({
                 flexDirection: 'column',
                 transition: 'transform 0.2s, box-shadow 0.2s',
                 position: 'relative',
+                background: 'linear-gradient(135deg, rgba(255, 176, 32, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid',
+                borderColor: 'rgba(255, 176, 32, 0.2)',
                 '&:hover': {
                     transform: 'translateY(-4px)',
                     boxShadow: 4,
+                    borderColor: 'rgba(255, 176, 32, 0.4)',
                 },
             }}
         >
@@ -177,11 +182,17 @@ export const FavoriteGamesSection = ({
 
     if (!favorites || favorites.length === 0) {
         return (
-            <Card sx={{mt: 3}}>
+            <Card sx={{
+                background: 'linear-gradient(135deg, rgba(255, 176, 32, 0.1) 0%, rgba(255, 135, 192, 0.1) 100%)',
+                backdropFilter: 'blur(10px)',
+                bgcolor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid',
+                borderColor: 'rgba(255, 176, 32, 0.3)',
+            }}>
                 <CardContent>
                     <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 2}}>
                         <Star sx={{color: 'warning.main'}}/>
-                        <Typography variant="h6">Favorite Games</Typography>
+                        <Typography variant="h6" fontWeight={600}>Favorite Games</Typography>
                     </Box>
                     <Box sx={{textAlign: 'center', py: 3}}>
                         <Typography variant="h2" sx={{mb: 1, opacity: 0.3}}>
@@ -204,17 +215,24 @@ export const FavoriteGamesSection = ({
     }
 
     return (
-        <Card sx={{mt: 3}}>
+        <Card sx={{
+            background: 'linear-gradient(135deg, rgba(255, 176, 32, 0.1) 0%, rgba(255, 135, 192, 0.1) 100%)',
+            backdropFilter: 'blur(10px)',
+            bgcolor: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid',
+            borderColor: 'rgba(255, 176, 32, 0.3)',
+        }}>
             <CardContent>
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1, mb: 2}}>
                     <Star sx={{color: 'warning.main'}}/>
-                    <Typography variant="h6">
+                    <Typography variant="h6" fontWeight={600}>
                         Favorite Games
                     </Typography>
                     <Chip
                         label={favorites.length}
                         size="small"
-                        sx={{ml: 1, height: 20, fontSize: '0.75rem'}}
+                        sx={{ml: 1, height: 20, fontSize: '0.75rem', bgcolor: 'rgba(255, 176, 32, 0.2)', borderColor: 'warning.main'}}
+                        variant="outlined"
                     />
                 </Box>
                 <Grid container spacing={2}>
