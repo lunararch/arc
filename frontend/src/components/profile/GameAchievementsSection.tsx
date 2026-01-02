@@ -107,9 +107,13 @@ const GameAchievementCard = ({ game }: { game: GameAchievements }) => {
         <Card 
             sx={{ 
                 mb: 2,
-                bgcolor: 'background.paper',
+                background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, rgba(255, 176, 32, 0.08) 100%)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid',
+                borderColor: 'rgba(192, 132, 252, 0.2)',
                 '&:hover': {
-                    boxShadow: 2
+                    boxShadow: 2,
+                    borderColor: 'rgba(192, 132, 252, 0.4)',
                 }
             }}
         >
@@ -275,11 +279,19 @@ export const GameAchievementsSection = ({
     if (!achievementsByGame || achievementsByGame.length === 0) {
         return (
             <Box>
-                <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h5" gutterBottom fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <TrophyIcon color="primary" />
                     Recent Activity
                 </Typography>
-                <Card sx={{ p: 4, textAlign: 'center' }}>
+                <Card sx={{ 
+                    p: 4, 
+                    textAlign: 'center',
+                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.1) 0%, rgba(255, 176, 32, 0.1) 100%)',
+                    backdropFilter: 'blur(10px)',
+                    bgcolor: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid',
+                    borderColor: 'rgba(192, 132, 252, 0.3)',
+                }}>
                     <TrophyIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
                     <Typography color="text.secondary">
                         No achievements yet. Start playing games to unlock achievements!
@@ -295,14 +307,18 @@ export const GameAchievementsSection = ({
     return (
         <Box>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                <Typography variant="h5" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Typography variant="h5" fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <TrophyIcon color="primary" />
                     Recent Activity
                 </Typography>
                 <Chip
                     icon={<UnlockedIcon />}
                     label={`${totalUnlocked} / ${totalAchievements} Achievements`}
-                    color="primary"
+                    sx={{
+                        bgcolor: 'rgba(192, 132, 252, 0.15)',
+                        borderColor: 'primary.main',
+                        fontWeight: 600,
+                    }}
                     variant="outlined"
                 />
             </Stack>
