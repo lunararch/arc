@@ -1,6 +1,5 @@
 import {
     Alert,
-    Avatar,
     Box,
     Button,
     Card,
@@ -207,10 +206,6 @@ function InventoryItemCard({item, onEquipToggle, isLoading}: InventoryItemCardPr
                             }}
                         />
                     )
-                ) : item.cssValue && item.category === 'THEME' ? (
-                    <Box sx={{width: '100%', height: '100%', background: item.cssValue}}/>
-                ) : item.cssValue && item.category === 'PROFILE_BORDER' ? (
-                    <Avatar sx={{width: 48, height: 48, border: item.cssValue}}>👤</Avatar>
                 ) : (
                     <Typography variant="h3">{getCategoryIcon(item.category)}</Typography>
                 )}

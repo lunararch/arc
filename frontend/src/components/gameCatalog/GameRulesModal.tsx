@@ -5,7 +5,7 @@ import IconButton from '@mui/material/IconButton';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
-import ReactMarkdown from 'react-markdown';
+import {MarkdownRenderer} from '../common/MarkdownRenderer';
 
 interface Props {
     open: boolean;
@@ -43,33 +43,7 @@ export const GameRulesModal = ({ open, title, rules, loading, ignoreBackdrop, on
                         <CircularProgress/>
                     </div>
                 ) : rules ? (
-                    <ReactMarkdown
-                        components={{
-                            h1: ({...props}) => <Typography variant="h4" gutterBottom {...props} />,
-                            h2: ({...props}) => <Typography variant="h5" gutterBottom {...props} />,
-                            h3: ({...props}) => <Typography variant="h6" gutterBottom {...props} />,
-                            h4: ({...props}) => <Typography variant="subtitle1" gutterBottom {...props} />,
-                            h5: ({...props}) => <Typography variant="subtitle2" gutterBottom {...props} />,
-                            h6: ({...props}) => <Typography variant="subtitle2" gutterBottom {...props} />,
-                            p: ({...props}) => <Typography paragraph {...props} />,
-                            li: ({...props}) => <Typography component="li" {...props} />,
-                            code: ({...props}) => <Typography component="code" sx={{
-                                bgcolor: 'action.hover',
-                                px: 0.5,
-                                borderRadius: 0.5,
-                                fontFamily: 'monospace'
-                            }} {...props} />,
-                            pre: ({...props}) => <Typography component="pre" sx={{
-                                bgcolor: 'action.hover',
-                                p: 2,
-                                borderRadius: 1,
-                                overflow: 'auto',
-                                fontFamily: 'monospace'
-                            }} {...props} />,
-                        }}
-                    >
-                        {rules}
-                    </ReactMarkdown>
+                    <MarkdownRenderer content={rules} />
                 ) : (
                     <Typography color="text.secondary">No rules available for this game.</Typography>
                 )}

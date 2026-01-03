@@ -1,10 +1,6 @@
 export type StoreItemCategory =
-    | 'THEME'
     | 'PROFILE_BACKGROUND'
-    | 'PROFILE_BORDER'
     | 'AVATAR_FRAME'
-    | 'BADGE'
-    | 'TITLE';
 
 export interface StoreItem {
     id: string;
@@ -99,12 +95,8 @@ export interface CategoryInfo {
 }
 
 export const STORE_CATEGORIES: CategoryInfo[] = [
-    {id: 'THEME', label: 'Themes', description: 'Platform color themes', icon: '🎨'},
     {id: 'PROFILE_BACKGROUND', label: 'Backgrounds', description: 'Profile page backgrounds', icon: '🖼️'},
-    {id: 'PROFILE_BORDER', label: 'Borders', description: 'Avatar border styles', icon: '⭕'},
     {id: 'AVATAR_FRAME', label: 'Frames', description: 'Decorative avatar frames', icon: '🖼️'},
-    {id: 'BADGE', label: 'Badges', description: 'Profile badges', icon: '🏅'},
-    {id: 'TITLE', label: 'Titles', description: 'Display titles', icon: '👑'},
 ];
 
 export function getCategoryLabel(category: StoreItemCategory): string {

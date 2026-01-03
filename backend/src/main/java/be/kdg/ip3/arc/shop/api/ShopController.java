@@ -2,6 +2,7 @@ package be.kdg.ip3.arc.shop.api;
 
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.shared.GameId;
+import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
 import be.kdg.ip3.arc.profile.domain.Profile;
 import be.kdg.ip3.arc.profile.shared.ProfileFacade;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
@@ -31,10 +32,12 @@ public class ShopController {
 
     private final ShopService shopService;
     private final ProfileFacade profileService;
+    private final LobbyFacade lobbyFacade;
 
-    public ShopController(ShopService shopService, ProfileFacade profileService) {
+    public ShopController(ShopService shopService, ProfileFacade profileService, LobbyFacade lobbyFacade) {
         this.shopService = shopService;
         this.profileService = profileService;
+        this.lobbyFacade = lobbyFacade;
     }
 
     @GetMapping("/games")
@@ -49,6 +52,10 @@ public class ShopController {
 
         List<ShopGameDto> shopGames = new ArrayList<>();
         for (Game game : games) {
+            int currentPlayersCount = 0;
+            if (game.isOnline()) {
+                currentPlayersCount = lobbyFacade.countPlayersInGame(game.getGameId());
+            }
             shopGames.add(new ShopGameDto(
                     game.getGameId().id(),
                     game.getName(),
@@ -57,7 +64,8 @@ public class ShopController {
                     game.getPrice(),
                     game.getCurrency(),
                     game.isOnline(),
-                    ownedGameIdStrings.contains(game.getGameId().id())
+                    ownedGameIdStrings.contains(game.getGameId().id()),
+                    currentPlayersCount
             ));
         }
 
@@ -79,6 +87,10 @@ public class ShopController {
         List<LibraryGameDto> libraryGames = new ArrayList<>();
         for (Game game : ownedGames) {
             GamePurchase purchase = purchaseMap.get(game.getGameId().id());
+            int currentPlayersCount = 0;
+            if (game.isOnline()) {
+                currentPlayersCount = lobbyFacade.countPlayersInGame(game.getGameId());
+            }
             libraryGames.add(new LibraryGameDto(
                     game.getGameId().id(),
                     game.getName(),
@@ -88,7 +100,8 @@ public class ShopController {
                     game.isOnline(),
                     purchase != null && purchase.getCompletedAt() != null
                             ? purchase.getCompletedAt().toString()
-                            : null
+                            : null,
+                    currentPlayersCount
             ));
         }
 

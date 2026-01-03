@@ -119,9 +119,8 @@ public class Lobby {
             }
         }
 
-        // Allow AI players to be winners/losers even if not in participant list
-        boolean winnerIsAI = winnerId != null && winnerId.id().equalsIgnoreCase("AI");
-        boolean loserIsAI = loserId != null && loserId.id().equalsIgnoreCase("AI");
+        boolean winnerIsAI = winnerId != null && winnerId.id().toUpperCase().startsWith("AI");
+        boolean loserIsAI = loserId != null && loserId.id().toUpperCase().startsWith("AI");
         
         if (winnerId != null && !winnerIsAI && !participantIds.contains(winnerId)) {
             throw new IllegalArgumentException("Winner must be a participant in the lobby");
@@ -273,8 +272,8 @@ public class Lobby {
             throw new IllegalStateException("Lobby has already been completed");
         }
         // Allow AI players to be winners/losers even if not in participant list
-        boolean winnerIsAI = winnerId != null && winnerId.id().equalsIgnoreCase("AI");
-        boolean loserIsAI = loserId != null && loserId.id().equalsIgnoreCase("AI");
+        boolean winnerIsAI = winnerId != null && winnerId.id().toUpperCase().startsWith("AI");
+        boolean loserIsAI = loserId != null && loserId.id().toUpperCase().startsWith("AI");
         
         if (winnerId != null && !winnerIsAI && !participantIds.contains(winnerId)) {
             throw new IllegalArgumentException("Winner must be a participant in the lobby");

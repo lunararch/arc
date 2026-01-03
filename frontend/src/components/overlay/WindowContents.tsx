@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState, useEffect} from 'react';
 import {useChat} from '../../context/ChatContext';
 import {
     useAcceptFriendRequest,
@@ -35,6 +35,9 @@ import {
     Typography
 } from '@mui/material';
 import {ArrowBack, Check, Close,} from '@mui/icons-material';
+import {useActiveGame} from '../../context/ActiveGameContext';
+import {api} from '../../services/api';
+import {MarkdownRenderer} from '../common/MarkdownRenderer';
 
 export function ChatWindowContent() {
   const { activeChatRoom, setActiveChatRoom, gameChatRoom, isLoadingGameChat, unreadCounts } = useChat();
@@ -738,24 +741,119 @@ export function FriendsWindowContent() {
 }
 
 export function GameInfoWindowContent() {
-  return (
+  const { activeGame } = useActiveGame();
+  const [rules, setRules] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchRules = async () => {
+      if (!activeGame?.gameId) {
+        setRules(null);
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        const gameRules = await api.getGameRules(activeGame.gameId);
+        setRules(gameRules);
+      } catch (error) {
+        console.error('Failed to fetch game rules:', error);
+        setRules(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRules();
+  }, [activeGame?.gameId]);
+
+  if (!activeGame) {
+    return (
       <Box sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          p: 4,
-          textAlign: 'center',
-          color: 'rgba(255, 255, 255, 0.6)'
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+        p: 4,
+        textAlign: 'center',
+        color: 'rgba(255, 255, 255, 0.6)'
       }}>
-          <Typography variant="h3" sx={{mb: 1}}>🎮</Typography>
-          <Typography variant="body1" sx={{mb: 1, fontWeight: 600}}>Game Info</Typography>
-          <Typography variant="body2">
-        Game information will be implemented later.
-        <br />
-        View details about the current game you're playing!
-          </Typography>
+        <Typography variant="h3" sx={{mb: 1}}>🎮</Typography>
+        <Typography variant="body1" sx={{mb: 1, fontWeight: 600}}>Game Info</Typography>
+        <Typography variant="body2">
+          No active game
+          <br />
+          Start playing a game to view its information!
+        </Typography>
       </Box>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <Box sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+        p: 4,
+        gap: 2
+      }}>
+        <CircularProgress size={40} />
+        <Typography variant="body2" color="text.secondary">
+          Loading game rules...
+        </Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100%',
+      overflow: 'hidden'
+    }}>
+      <Box sx={{
+        p: 2,
+        borderBottom: 1,
+        borderColor: 'divider',
+        bgcolor: 'background.paper'
+      }}>
+        <Typography variant="h6" sx={{mb: 0.5}}>
+          {activeGame.gameName}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          Game Rules
+        </Typography>
+      </Box>
+      
+      <Box sx={{
+        flex: 1,
+        overflow: 'auto',
+        p: 3
+      }}>
+        {rules ? (
+          <MarkdownRenderer content={rules} />
+        ) : (
+          <Box sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            textAlign: 'center',
+            color: 'text.secondary'
+          }}>
+            <Typography variant="h4" sx={{mb: 1}}>📋</Typography>
+            <Typography variant="body2">
+              No rules available for this game
+            </Typography>
+          </Box>
+        )}
+      </Box>
+    </Box>
   );
 }

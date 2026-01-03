@@ -105,11 +105,33 @@ export const GameRegistrationForm = () => {
     };
 
     return (
-        <Card sx={{maxWidth: 800, mx: 'auto'}}>
+        <Card sx={{
+            maxWidth: 800, 
+            mx: 'auto',
+            background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, rgba(255, 135, 192, 0.06) 100%)',
+            backdropFilter: 'blur(16px)',
+            border: '1px solid rgba(192, 132, 252, 0.2)',
+            borderRadius: 4,
+            boxShadow: '0 8px 32px rgba(192, 132, 252, 0.15)',
+        }}>
             <CardContent sx={{p: 4}}>
-                <Box sx={{mb: 3}}>
-                    <Typography variant="h5" gutterBottom>
-                        Register New Game
+                <Box sx={{
+                    mb: 4, 
+                    pb: 3, 
+                    borderBottom: '1px solid rgba(192, 132, 252, 0.15)',
+                }}>
+                    <Typography 
+                        variant="h5" 
+                        gutterBottom
+                        sx={{
+                            background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                            backgroundClip: 'text',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            fontWeight: 700,
+                        }}
+                    >
+                        🎮 Register New Game
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                         Add a new game to the platform catalog
@@ -117,7 +139,19 @@ export const GameRegistrationForm = () => {
                 </Box>
 
                 {message && (
-                    <Alert severity={message.type} sx={{mb: 3}}>
+                    <Alert 
+                        severity={message.type} 
+                        sx={{
+                            mb: 3,
+                            borderRadius: 2,
+                            border: message.type === 'success' 
+                                ? '1px solid rgba(34, 197, 94, 0.3)'
+                                : '1px solid rgba(239, 68, 68, 0.3)',
+                            background: message.type === 'success'
+                                ? 'rgba(34, 197, 94, 0.1)'
+                                : 'rgba(239, 68, 68, 0.1)',
+                        }}
+                    >
                         {message.text}
                     </Alert>
                 )}
@@ -181,11 +215,26 @@ export const GameRegistrationForm = () => {
                         />
 
                         <Box>
-                            <Typography variant="body2" gutterBottom>
+                            <Typography variant="body2" gutterBottom sx={{ fontWeight: 500 }}>
                                 Achievements (JSON file)
                             </Typography>
-                            <Button variant="outlined" component="label" fullWidth>
-                                {achievementsFile ? `📄 ${achievementsFile.name}` : 'Upload Achievements File'}
+                            <Button 
+                                variant="outlined" 
+                                component="label" 
+                                fullWidth
+                                sx={{
+                                    borderRadius: 2,
+                                    py: 1.5,
+                                    border: '1px dashed rgba(192, 132, 252, 0.4)',
+                                    background: 'rgba(192, 132, 252, 0.05)',
+                                    transition: 'all 0.3s ease',
+                                    '&:hover': {
+                                        border: '1px dashed rgba(192, 132, 252, 0.6)',
+                                        background: 'rgba(192, 132, 252, 0.1)',
+                                    },
+                                }}
+                            >
+                                {achievementsFile ? `📄 ${achievementsFile.name}` : '📁 Upload Achievements File'}
                                 <input
                                     id="achievements-file"
                                     type="file"
@@ -195,13 +244,47 @@ export const GameRegistrationForm = () => {
                                 />
                             </Button>
                             <Typography variant="caption" color="text.secondary" sx={{mt: 1, display: 'block'}}>
-                                Upload a JSON file with achievements. Format: <code>["achievement1",
+                                Upload a JSON file with achievements. Format: <code style={{ 
+                                    background: 'rgba(192, 132, 252, 0.15)', 
+                                    padding: '2px 6px', 
+                                    borderRadius: '4px',
+                                    color: '#C084FC',
+                                }}>["achievement1",
                                 "achievement2"]</code> or{' '}
-                                <code>{`{"achievements": [...]}`}</code>
+                                <code style={{ 
+                                    background: 'rgba(192, 132, 252, 0.15)', 
+                                    padding: '2px 6px', 
+                                    borderRadius: '4px',
+                                    color: '#C084FC',
+                                }}>{`{"achievements": [...]}`}</code>
                             </Typography>
                         </Box>
 
-                        <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth>
+                        <Button 
+                            type="submit" 
+                            variant="contained" 
+                            size="large" 
+                            disabled={loading} 
+                            fullWidth
+                            sx={{
+                                mt: 2,
+                                py: 1.5,
+                                borderRadius: 2,
+                                fontWeight: 700,
+                                fontSize: '1rem',
+                                background: 'linear-gradient(135deg, #C084FC 0%, #A855F7 100%)',
+                                boxShadow: '0 4px 20px rgba(192, 132, 252, 0.4)',
+                                transition: 'all 0.3s ease',
+                                '&:hover': {
+                                    background: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)',
+                                    boxShadow: '0 6px 25px rgba(192, 132, 252, 0.5)',
+                                    transform: 'translateY(-2px)',
+                                },
+                                '&.Mui-disabled': {
+                                    background: 'rgba(192, 132, 252, 0.3)',
+                                },
+                            }}
+                        >
                             {loading ? 'Registering...' : '✓ Register Game'}
                         </Button>
                     </Stack>

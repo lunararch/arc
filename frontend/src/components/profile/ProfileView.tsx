@@ -28,6 +28,7 @@ import {GameAchievementsSection} from './GameAchievementsSection';
 import {PlayerStatsSection} from './PlayerStatsSection';
 import {NotificationSettingsSection} from './NotificationSettingsSection';
 import {FavoriteGamesSection} from './FavoriteGamesSection';
+import {ProfilePreview} from './ProfilePreview';
 import type {PrivacySettings} from '../../types/profile';
 
 export const ProfileView = () => {
@@ -87,125 +88,256 @@ export const ProfileView = () => {
 
     if (isEditing) {
         return (
-            <Card sx={{maxWidth: 800, mx: 'auto'}}>
-                <CardContent sx={{p: 4}}>
-                    <Typography variant="h5" gutterBottom>
-                        Edit Profile
-                    </Typography>
-                    <Stack spacing={3} sx={{mt: 3}}>
-                        <TextField
-                            label="Display Name"
-                            fullWidth
-                            value={editData.displayName}
-                            onChange={(e) => setEditData({...editData, displayName: e.target.value})}
-                        />
-                        <TextField
-                            label="Avatar URL"
-                            fullWidth
-                            value={editData.avatarUrl}
-                            onChange={(e) => setEditData({...editData, avatarUrl: e.target.value})}
-                        />
-                        <TextField
-                            label="Bio"
-                            fullWidth
-                            multiline
-                            rows={4}
-                            value={editData.bio}
-                            onChange={(e) => setEditData({...editData, bio: e.target.value})}
-                        />
+            <Box sx={{ maxWidth: 1000, mx: 'auto' }}>
+                <Box sx={{ mb: 3 }}>
+                    <ProfilePreview
+                        displayName={editData.displayName}
+                        username={profile?.username || ''}
+                        avatarUrl={editData.avatarUrl}
+                        bio={editData.bio}
+                        customization={customization}
+                    />
+                </Box>
 
-                        <Divider sx={{mt: 2, mb: 2}}>
-                            <Typography variant="caption" color="text.secondary">
-                                Privacy Settings
-                            </Typography>
-                        </Divider>
-
-                        <Stack spacing={1}>
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={privacyData.bioPublic}
-                                        onChange={(e) => setPrivacyData({...privacyData, bioPublic: e.target.checked})}
-                                    />
-                                }
-                                label={
-                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                                        {privacyData.bioPublic ? <Public fontSize="small"/> : <Lock fontSize="small"/>}
-                                        <Typography variant="body2">
-                                            Bio {privacyData.bioPublic ? '(Everyone)' : '(Friends only)'}
-                                        </Typography>
-                                    </Box>
-                                }
+                <Card>
+                    <CardContent sx={{ p: 4 }}>
+                        <Typography variant="h5" gutterBottom>
+                            Edit Profile
+                        </Typography>
+                        <Stack spacing={3} sx={{ mt: 3 }}>
+                            <TextField
+                                label="Display Name"
+                                fullWidth
+                                value={editData.displayName}
+                                onChange={(e) => setEditData({ ...editData, displayName: e.target.value })}
                             />
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={privacyData.statisticsPublic}
-                                        onChange={(e) => setPrivacyData({
-                                            ...privacyData,
-                                            statisticsPublic: e.target.checked
-                                        })}
-                                    />
-                                }
-                                label={
-                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                                        {privacyData.statisticsPublic ? <Public fontSize="small"/> :
-                                            <Lock fontSize="small"/>}
-                                        <Typography variant="body2">
-                                            Statistics {privacyData.statisticsPublic ? '(Everyone)' : '(Friends only)'}
-                                        </Typography>
-                                    </Box>
-                                }
+                            <TextField
+                                label="Avatar URL"
+                                fullWidth
+                                value={editData.avatarUrl}
+                                onChange={(e) => setEditData({ ...editData, avatarUrl: e.target.value })}
                             />
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={privacyData.achievementsPublic}
-                                        onChange={(e) => setPrivacyData({
-                                            ...privacyData,
-                                            achievementsPublic: e.target.checked
-                                        })}
-                                    />
-                                }
-                                label={
-                                    <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
-                                        {privacyData.achievementsPublic ? <Public fontSize="small"/> :
-                                            <Lock fontSize="small"/>}
-                                        <Typography variant="body2">
-                                            Achievements {privacyData.achievementsPublic ? '(Everyone)' : '(Friends only)'}
-                                        </Typography>
-                                    </Box>
-                                }
+                            <TextField
+                                label="Bio"
+                                fullWidth
+                                multiline
+                                rows={4}
+                                value={editData.bio}
+                                onChange={(e) => setEditData({ ...editData, bio: e.target.value })}
                             />
-                        </Stack>
 
-                        <Divider sx={{mt: 2, mb: 2}}>
-                            <Typography variant="caption" color="text.secondary">
-                                Notification Settings
-                            </Typography>
-                        </Divider>
+                            <Divider sx={{ mt: 2, mb: 2 }}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Privacy Settings
+                                </Typography>
+                            </Divider>
 
-                        <NotificationSettingsSection />
-
-                        <Stack direction="row" spacing={2} justifyContent="flex-end">
-                            <Button onClick={() => setIsEditing(false)} disabled={saving}>
-                                Cancel
-                            </Button>
-                            <Button
-                                variant="contained"
-                                onClick={async () => {
-                                    await updateProfile(editData);
-                                    await updatePrivacySettings(privacyData);
-                                    setIsEditing(false);
+                            <Box
+                                sx={{
+                                    p: 2,
+                                    borderRadius: 2,
+                                    bgcolor: 'rgba(255, 255, 255, 0.02)',
+                                    border: '1px solid',
+                                    borderColor: 'rgba(255, 255, 255, 0.05)',
                                 }}
-                                disabled={saving}
                             >
-                                {saving ? 'Saving...' : 'Save'}
-                            </Button>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+                                    <Box sx={{ flex: '1 1 calc(33.333% - 16px)', minWidth: '200px', maxWidth: 'calc(33.333% - 16px)' }}>
+                                        <Box
+                                            sx={{
+                                                p: 1.5,
+                                                borderRadius: 2,
+                                                bgcolor: privacyData.bioPublic ? 'rgba(192, 132, 252, 0.08)' : 'transparent',
+                                                border: '1px solid',
+                                                borderColor: privacyData.bioPublic ? 'rgba(192, 132, 252, 0.3)' : 'rgba(255, 255, 255, 0.1)',
+                                                transition: 'all 0.2s ease',
+                                                '&:hover': {
+                                                    bgcolor: privacyData.bioPublic ? 'rgba(192, 132, 252, 0.12)' : 'rgba(255, 255, 255, 0.05)',
+                                                },
+                                            }}
+                                        >
+                                            <FormControlLabel
+                                                sx={{ m: 0, width: '100%' }}
+                                                control={
+                                                    <Switch
+                                                        checked={privacyData.bioPublic}
+                                                        onChange={(e) => setPrivacyData({ ...privacyData, bioPublic: e.target.checked })}
+                                                        sx={{
+                                                            '& .MuiSwitch-switchBase.Mui-checked': {
+                                                                color: '#C084FC',
+                                                            },
+                                                            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                                                                backgroundColor: '#C084FC',
+                                                            },
+                                                        }}
+                                                    />
+                                                }
+                                                label={
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1 }}>
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                width: 32,
+                                                                height: 32,
+                                                                borderRadius: 1.5,
+                                                                bgcolor: privacyData.bioPublic ? 'rgba(192, 132, 252, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                                                                color: privacyData.bioPublic ? '#C084FC' : 'text.secondary',
+                                                                transition: 'all 0.2s ease',
+                                                            }}
+                                                        >
+                                                            {privacyData.bioPublic ? <Public fontSize="small" /> : <Lock fontSize="small" />}
+                                                        </Box>
+                                                        <Typography variant="body2" sx={{ fontWeight: privacyData.bioPublic ? 500 : 400 }}>
+                                                            Bio {privacyData.bioPublic ? '(Everyone)' : '(Friends only)'}
+                                                        </Typography>
+                                                    </Box>
+                                                }
+                                            />
+                                        </Box>
+                                    </Box>
+                                    <Box sx={{ flex: '1 1 calc(33.333% - 16px)', minWidth: '200px', maxWidth: 'calc(33.333% - 16px)' }}>
+                                        <Box
+                                            sx={{
+                                                p: 1.5,
+                                                borderRadius: 2,
+                                                bgcolor: privacyData.statisticsPublic ? 'rgba(192, 132, 252, 0.08)' : 'transparent',
+                                                border: '1px solid',
+                                                borderColor: privacyData.statisticsPublic ? 'rgba(192, 132, 252, 0.3)' : 'rgba(255, 255, 255, 0.1)',
+                                                transition: 'all 0.2s ease',
+                                                '&:hover': {
+                                                    bgcolor: privacyData.statisticsPublic ? 'rgba(192, 132, 252, 0.12)' : 'rgba(255, 255, 255, 0.05)',
+                                                },
+                                            }}
+                                        >
+                                            <FormControlLabel
+                                                sx={{ m: 0, width: '100%' }}
+                                                control={
+                                                    <Switch
+                                                        checked={privacyData.statisticsPublic}
+                                                        onChange={(e) => setPrivacyData({ ...privacyData, statisticsPublic: e.target.checked })}
+                                                        sx={{
+                                                            '& .MuiSwitch-switchBase.Mui-checked': {
+                                                                color: '#C084FC',
+                                                            },
+                                                            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                                                                backgroundColor: '#C084FC',
+                                                            },
+                                                        }}
+                                                    />
+                                                }
+                                                label={
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1 }}>
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                width: 32,
+                                                                height: 32,
+                                                                borderRadius: 1.5,
+                                                                bgcolor: privacyData.statisticsPublic ? 'rgba(192, 132, 252, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                                                                color: privacyData.statisticsPublic ? '#C084FC' : 'text.secondary',
+                                                                transition: 'all 0.2s ease',
+                                                            }}
+                                                        >
+                                                            {privacyData.statisticsPublic ? <Public fontSize="small" /> : <Lock fontSize="small" />}
+                                                        </Box>
+                                                        <Typography variant="body2" sx={{ fontWeight: privacyData.statisticsPublic ? 500 : 400 }}>
+                                                            Statistics {privacyData.statisticsPublic ? '(Everyone)' : '(Friends only)'}
+                                                        </Typography>
+                                                    </Box>
+                                                }
+                                            />
+                                        </Box>
+                                    </Box>
+                                    <Box sx={{ flex: '1 1 calc(33.333% - 16px)', minWidth: '200px', maxWidth: 'calc(33.333% - 16px)' }}>
+                                        <Box
+                                            sx={{
+                                                p: 1.5,
+                                                borderRadius: 2,
+                                                bgcolor: privacyData.achievementsPublic ? 'rgba(192, 132, 252, 0.08)' : 'transparent',
+                                                border: '1px solid',
+                                                borderColor: privacyData.achievementsPublic ? 'rgba(192, 132, 252, 0.3)' : 'rgba(255, 255, 255, 0.1)',
+                                                transition: 'all 0.2s ease',
+                                                '&:hover': {
+                                                    bgcolor: privacyData.achievementsPublic ? 'rgba(192, 132, 252, 0.12)' : 'rgba(255, 255, 255, 0.05)',
+                                                },
+                                            }}
+                                        >
+                                            <FormControlLabel
+                                                sx={{ m: 0, width: '100%' }}
+                                                control={
+                                                    <Switch
+                                                        checked={privacyData.achievementsPublic}
+                                                        onChange={(e) => setPrivacyData({ ...privacyData, achievementsPublic: e.target.checked })}
+                                                        sx={{
+                                                            '& .MuiSwitch-switchBase.Mui-checked': {
+                                                                color: '#C084FC',
+                                                            },
+                                                            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                                                                backgroundColor: '#C084FC',
+                                                            },
+                                                        }}
+                                                    />
+                                                }
+                                                label={
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1 }}>
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                width: 32,
+                                                                height: 32,
+                                                                borderRadius: 1.5,
+                                                                bgcolor: privacyData.achievementsPublic ? 'rgba(192, 132, 252, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                                                                color: privacyData.achievementsPublic ? '#C084FC' : 'text.secondary',
+                                                                transition: 'all 0.2s ease',
+                                                            }}
+                                                        >
+                                                            {privacyData.achievementsPublic ? <Public fontSize="small" /> : <Lock fontSize="small" />}
+                                                        </Box>
+                                                        <Typography variant="body2" sx={{ fontWeight: privacyData.achievementsPublic ? 500 : 400 }}>
+                                                            Achievements {privacyData.achievementsPublic ? '(Everyone)' : '(Friends only)'}
+                                                        </Typography>
+                                                    </Box>
+                                                }
+                                            />
+                                        </Box>
+                                    </Box>
+                                </Box>
+                            </Box>
+
+                            <Divider sx={{ mt: 2, mb: 2 }}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Notification Settings
+                                </Typography>
+                            </Divider>
+
+                            <NotificationSettingsSection />
+
+                            <Stack direction="row" spacing={2} justifyContent="flex-end">
+                                <Button onClick={() => setIsEditing(false)} disabled={saving}>
+                                    Cancel
+                                </Button>
+                                <Button
+                                    variant="contained"
+                                    onClick={async () => {
+                                        await updateProfile(editData);
+                                        await updatePrivacySettings(privacyData);
+                                        setIsEditing(false);
+                                    }}
+                                    disabled={saving}
+                                >
+                                    {saving ? 'Saving...' : 'Save'}
+                                </Button>
+                            </Stack>
                         </Stack>
-                    </Stack>
-                </CardContent>
-            </Card>
+                    </CardContent>
+                </Card>
+            </Box>
         );
     }
 
@@ -358,6 +490,7 @@ export const ProfileView = () => {
                                             color: 'text.primary',
                                             fontStyle: profile.bio ? 'normal' : 'italic',
                                             opacity: profile.bio ? 1 : 0.6,
+                                            whiteSpace: 'pre-wrap',
                                         }}
                                     >
                                         {profile.bio || 'No bio set'}

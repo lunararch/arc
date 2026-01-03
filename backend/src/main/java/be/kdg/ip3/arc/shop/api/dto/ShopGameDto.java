@@ -10,6 +10,7 @@ public record ShopGameDto(
         BigDecimal price,
         String currency,
         boolean isOnline,
-        boolean isOwned
+        boolean isOwned,
+        int currentPlayersCount
 ) {
 }

@@ -166,29 +166,99 @@ function App() {
                     justifyContent: 'center',
                     minHeight: '100vh',
                     p: 3,
-                    bgcolor: 'background.default',
+                    background: 'linear-gradient(135deg, #1a1225 0%, #2d1b3d 50%, #1a1225 100%)',
+                    position: 'relative',
+                    overflow: 'hidden',
                 }}
             >
-                <Card sx={{maxWidth: 400, width: '100%', textAlign: 'center'}}>
-                    <CardContent sx={{p: 4}}>
-                        <Typography variant="h1" gutterBottom>
-                            🎮 Arc Platform
+                <Box sx={{
+                    position: 'absolute',
+                    top: '10%',
+                    left: '10%',
+                    width: 300,
+                    height: 300,
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(192, 132, 252, 0.3) 0%, transparent 70%)',
+                    filter: 'blur(60px)',
+                    animation: 'pulse 4s ease-in-out infinite',
+                }} />
+                <Box sx={{
+                    position: 'absolute',
+                    bottom: '15%',
+                    right: '15%',
+                    width: 250,
+                    height: 250,
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(255, 135, 192, 0.3) 0%, transparent 70%)',
+                    filter: 'blur(60px)',
+                    animation: 'pulse 4s ease-in-out infinite 1s',
+                }} />
+                
+                <Card sx={{
+                    maxWidth: 450, 
+                    width: '100%', 
+                    textAlign: 'center',
+                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.1) 0%, rgba(255, 135, 192, 0.08) 100%)',
+                    backdropFilter: 'blur(20px)',
+                    border: '1px solid rgba(192, 132, 252, 0.3)',
+                    borderRadius: 4,
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+                    position: 'relative',
+                    zIndex: 1,
+                }}>
+                    <CardContent sx={{p: 5}}>
+                        <Box sx={{
+                            width: 80,
+                            height: 80,
+                            borderRadius: 3,
+                            background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            mx: 'auto',
+                            mb: 3,
+                            boxShadow: '0 10px 40px rgba(192, 132, 252, 0.4)',
+                        }}>
+                            <Typography sx={{fontSize: '2.5rem'}}>🎮</Typography>
+                        </Box>
+                        <Typography 
+                            variant="h3" 
+                            sx={{
+                                background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                                backgroundClip: 'text',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                fontWeight: 800,
+                                mb: 1,
+                            }}
+                        >
+                            Arc Platform
                         </Typography>
-                        <Typography variant="body1" color="text.secondary" sx={{mb: 3}}>
-                            Board Game Platform
+                        <Typography variant="body1" color="text.secondary" sx={{mb: 4}}>
+                            Your Ultimate Board Game Destination
                         </Typography>
                         <Button
                             variant="contained"
                             size="large"
                             fullWidth
                             onClick={login}
-                            startIcon={<span>🔐</span>}
+                            sx={{
+                                py: 1.5,
+                                fontSize: '1.1rem',
+                                background: 'linear-gradient(135deg, #C084FC 0%, #9333EA 100%)',
+                                boxShadow: '0 8px 30px rgba(192, 132, 252, 0.4)',
+                                '&:hover': {
+                                    background: 'linear-gradient(135deg, #9333EA 0%, #7C3AED 100%)',
+                                    boxShadow: '0 12px 40px rgba(192, 132, 252, 0.5)',
+                                    transform: 'translateY(-2px)',
+                                },
+                            }}
                         >
-                            Login with Keycloak
+                            🔐 Login with Keycloak
                         </Button>
                     </CardContent>
                 </Card>
-                <Box sx={{position: 'fixed', top: 16, right: 16}}>
+                <Box sx={{position: 'fixed', top: 16, right: 16, zIndex: 10}}>
                     <ThemeSwitcher/>
                 </Box>
             </Box>
@@ -196,7 +266,14 @@ function App() {
     }
 
     return (
-        <Box sx={{display: 'flex', minHeight: '100vh', bgcolor: 'background.default'}}>
+        <Box sx={{
+            display: 'flex', 
+            minHeight: '100vh', 
+            background: (theme) => theme.palette.mode === 'dark' 
+                ? 'linear-gradient(135deg, #1a1225 0%, #2d1b3d 50%, #1a1225 100%)'
+                : theme.palette.background.default,
+            backgroundAttachment: 'fixed',
+        }}>
             <Overlay/>
 
             <Box sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
@@ -205,12 +282,17 @@ function App() {
                     color="default"
                     elevation={0}
                     sx={{
-                        borderBottom: 2,
-                        borderColor: 'primary.main',
+                        borderBottom: '1px solid',
+                        borderColor: (theme) => theme.palette.mode === 'dark' 
+                            ? 'rgba(192, 132, 252, 0.2)' 
+                            : 'primary.main',
                         background: (theme) => theme.palette.mode === 'dark' 
-                            ? 'linear-gradient(90deg, rgba(18, 3, 26, 0.95) 0%, rgba(11, 2, 18, 0.95) 100%)'
+                            ? 'linear-gradient(90deg, rgba(45, 30, 70, 0.85) 0%, rgba(35, 25, 60, 0.85) 100%)'
                             : 'linear-gradient(90deg, rgba(255, 248, 255, 0.98) 0%, rgba(237, 233, 254, 0.98) 100%)',
-                        backdropFilter: 'blur(10px)',
+                        backdropFilter: 'blur(20px)',
+                        boxShadow: (theme) => theme.palette.mode === 'dark'
+                            ? '0 4px 30px rgba(0, 0, 0, 0.3)'
+                            : '0 4px 15px rgba(0, 0, 0, 0.05)',
                     }}
                 >
                     <Toolbar sx={{gap: 2, px: 3}}>
@@ -519,7 +601,12 @@ function App() {
                     </Toolbar>
                 </AppBar>
 
-                <Box component="main" sx={{flexGrow: 1, p: 3, overflow: 'auto', bgcolor: 'background.default'}}>
+                <Box component="main" sx={{
+                    flexGrow: 1, 
+                    p: 3, 
+                    overflow: 'auto', 
+                    background: 'transparent',
+                }}>
                     <Routes>
                         <Route path="/library" element={<LibraryPage onGameSelect={handleGameSelect}/>}/>
                         <Route path="/store" element={<StorePage/>}/>

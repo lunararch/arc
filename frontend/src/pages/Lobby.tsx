@@ -112,23 +112,52 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
 
   return (
       <Box sx={{p: 3}}>
-          <Box sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3}}>
+          <Box sx={{
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              mb: 4,
+              pb: 3,
+              borderBottom: '1px solid rgba(192, 132, 252, 0.15)',
+          }}>
               <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
           {onBack && (
               <Button
                   onClick={onBack}
                   startIcon={<ArrowBack/>}
                   variant="outlined"
+                  sx={{
+                      borderColor: 'rgba(192, 132, 252, 0.4)',
+                      '&:hover': { borderColor: '#C084FC' }
+                  }}
               >
                   Back to Games
               </Button>
           )}
-                  <Typography variant="h4">Game Lobbies</Typography>
+                  <Typography 
+                      variant="h4"
+                      sx={{
+                          background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                          backgroundClip: 'text',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          fontWeight: 700,
+                      }}
+                  >
+                      🎮 Game Lobbies
+                  </Typography>
               </Box>
               <Button
                   onClick={() => setShowCreateModal(true)}
                   startIcon={<Add/>}
                   variant="contained"
+                  sx={{
+                      background: 'linear-gradient(135deg, #C084FC 0%, #9333EA 100%)',
+                      px: 3,
+                      '&:hover': {
+                          background: 'linear-gradient(135deg, #9333EA 0%, #7C3AED 100%)',
+                      },
+                  }}
               >
                   Create Lobby
               </Button>
@@ -138,24 +167,37 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
               <PendingLobbyInvites onAccepted={handleInviteAccepted}/>
           </Box>
 
-          <Tabs
-              value={activeTab}
-              onChange={(_, newValue) => setActiveTab(newValue)}
-              sx={{mb: 3, borderBottom: 1, borderColor: 'divider'}}
-          >
-              <Tab
-                  label={`Looking for Players (${tabCounts.available})`}
-                  value="available"
-              />
-              <Tab
-                  label={`In Progress (${tabCounts.inProgress})`}
-                  value="in-progress"
-              />
-              <Tab
-                  label={`Completed (${tabCounts.completed})`}
-                  value="completed"
-              />
-          </Tabs>
+          <Box sx={{
+              background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.05) 0%, rgba(255, 135, 192, 0.03) 100%)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid rgba(192, 132, 252, 0.15)',
+              borderRadius: 3,
+              p: 1,
+              mb: 3,
+          }}>
+              <Tabs
+                  value={activeTab}
+                  onChange={(_, newValue) => setActiveTab(newValue)}
+                  sx={{
+                      '& .MuiTab-root': {
+                          minHeight: 48,
+                      },
+                  }}
+              >
+                  <Tab
+                      label={`Looking for Players (${tabCounts.available})`}
+                      value="available"
+                  />
+                  <Tab
+                      label={`In Progress (${tabCounts.inProgress})`}
+                      value="in-progress"
+                  />
+                  <Tab
+                      label={`Completed (${tabCounts.completed})`}
+                      value="completed"
+                  />
+              </Tabs>
+          </Box>
 
           {isLoading && (
               <Box sx={{display: 'flex', justifyContent: 'center', py: 8}}>
@@ -168,11 +210,23 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
           )}
 
       {!isLoading && !error && filteredLobbies.length === 0 && (
-          <Box sx={{textAlign: 'center', py: 8}}>
+          <Box sx={{
+              textAlign: 'center', 
+              py: 10,
+              background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.05) 0%, rgba(255, 135, 192, 0.03) 100%)',
+              backdropFilter: 'blur(8px)',
+              border: '1px solid rgba(192, 132, 252, 0.15)',
+              borderRadius: 3,
+          }}>
+              <Typography variant="h4" sx={{ mb: 2, opacity: 0.6 }}>
+            {activeTab === 'available' && '🎮'}
+            {activeTab === 'in-progress' && '⏳'}
+            {activeTab === 'completed' && '✅'}
+              </Typography>
               <Typography variant="h6" color="text.secondary" gutterBottom>
-            {activeTab === 'available' && '🎮 No lobbies looking for players'}
-            {activeTab === 'in-progress' && '⏳ No games in progress'}
-            {activeTab === 'completed' && '✅ No completed games'}
+            {activeTab === 'available' && 'No lobbies looking for players'}
+            {activeTab === 'in-progress' && 'No games in progress'}
+            {activeTab === 'completed' && 'No completed games'}
               </Typography>
               <Typography color="text.disabled">
             {activeTab === 'available' && 'Create a lobby to start playing!'}
@@ -185,7 +239,12 @@ function LobbyPageContent({ gameId, onBack }: LobbyPageContentProps) {
       {!isLoading && !error && filteredLobbies.length > 0 && (
         <>
           {activeTab === 'completed' ? (
-              <TableContainer component={Paper}>
+              <TableContainer component={Paper} sx={{
+                  background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.05) 0%, rgba(255, 135, 192, 0.03) 100%)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(192, 132, 252, 0.15)',
+                  borderRadius: 3,
+              }}>
                   <Table>
                       <TableHead>
                           <TableRow>

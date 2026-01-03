@@ -80,7 +80,18 @@ export function FriendsPage() {
 
             try {
                 const results = await api.searchUsers(debouncedSearchQuery, 10);
-                setSearchResults(results);
+                
+                const friendIds = new Set(friends.map(f => f.friend.id));
+                const pendingIds = new Set(pendingRequests.map(r => r.requester.id));
+                const sentIds = new Set(sentRequests.map(r => r.addressee.id));
+                
+                const filteredResults = results.filter(user => 
+                    !friendIds.has(user.id) && 
+                    !pendingIds.has(user.id) && 
+                    !sentIds.has(user.id)
+                );
+                
+                setSearchResults(filteredResults);
             } catch (error) {
                 setSearchError('Failed to search users');
                 setSearchResults([]);
@@ -90,7 +101,7 @@ export function FriendsPage() {
         };
 
         searchUsers();
-    }, [debouncedSearchQuery]);
+    }, [debouncedSearchQuery, friends, pendingRequests, sentRequests]);
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -415,15 +426,57 @@ export function FriendsPage() {
 
     return (
         <Box sx={{p: 3}}>
-            <Typography variant="h4" gutterBottom sx={{mb: 3}}>
-                👥 Friends
-            </Typography>
+            <Box sx={{
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 2, 
+                mb: 4,
+                pb: 3,
+                borderBottom: '1px solid rgba(192, 132, 252, 0.15)',
+            }}>
+                <Box sx={{
+                    width: 50,
+                    height: 50,
+                    borderRadius: 2,
+                    background: 'linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 8px 25px rgba(56, 189, 248, 0.3)',
+                }}>
+                    <Typography sx={{ fontSize: '1.5rem' }}>👥</Typography>
+                </Box>
+                <Typography 
+                    variant="h4" 
+                    sx={{
+                        background: 'linear-gradient(135deg, #38BDF8 0%, #C084FC 100%)',
+                        backgroundClip: 'text',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        fontWeight: 700,
+                    }}
+                >
+                    Friends
+                </Typography>
+            </Box>
 
-            <Paper>
+            <Paper sx={{
+                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.06) 0%, rgba(192, 132, 252, 0.04) 100%)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(56, 189, 248, 0.2)',
+                borderRadius: 3,
+                overflow: 'hidden',
+            }}>
                 <Tabs
                     value={activeTab}
                     onChange={(_, value) => setActiveTab(value)}
-                    sx={{borderBottom: 1, borderColor: 'divider'}}
+                    sx={{
+                        borderBottom: 1, 
+                        borderColor: 'rgba(192, 132, 252, 0.15)',
+                        '& .MuiTab-root': {
+                            minHeight: 56,
+                        },
+                    }}
                 >
                     <Tab
                         label={

@@ -44,6 +44,9 @@ public class GameEventConsumer {
     public void handleGameEnded(GameEndedEvent event) {
         log.debug("game_ended received for gameId={}", event.getGameId());
         try {
+//            // Update lobby status to COMPLETED
+            orchestrator.processGameEnded(event);
+//            // Translate and publish for notifications
             eventTranslator.translateAndPublish(event);
         } catch (Exception ex) {
             log.error("Failed processing game ended for {}: {}", event.getGameId(), ex.getMessage());
@@ -68,6 +71,11 @@ public class GameEventConsumer {
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_ACHIEVEMENT_QUEUE)
     public void handleAchievementAcquired(AchievementAcquiredEvent event) {
+        if (event.getPlayerId() != null && event.getPlayerId().toUpperCase().startsWith("AI")) {
+            log.debug("Skipping achievement for AI player={}", event.getPlayerId());
+            return;
+        }
+        
         log.info("achievement_acquired received for player={}, achievement={}, game={}",
                 event.getPlayerId(), event.getAchievementId(), event.getGameId());
         try {

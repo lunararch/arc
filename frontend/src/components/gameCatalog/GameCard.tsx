@@ -31,22 +31,30 @@ export const GameCard = ({ game, onSelect }: GameCardProps) => {
                 minHeight: 400,
                 display: 'flex',
                 flexDirection: 'column',
-                backgroundColor: 'background.paper',
-                border: `1px solid ${alpha(primaryMain, 0.12)}`,
+                background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, rgba(255, 135, 192, 0.06) 100%)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(192, 132, 252, 0.2)',
+                borderRadius: 4,
                 cursor: game.isOnline ? 'pointer' : 'not-allowed',
                 opacity: game.isOnline ? 1 : 0.6,
                 transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
+                overflow: 'hidden',
                 '&:hover': game.isOnline
                     ? {
-                        transform: 'translateY(-6px)',
-                        borderColor: alpha(primaryMain, 0.28),
-                        boxShadow: `0 20px 40px ${alpha(primaryMain, 0.12)}, 0 0 30px ${alpha(primaryMain, 0.06)}`,
+                        transform: 'translateY(-8px) scale(1.02)',
+                        borderColor: 'rgba(192, 132, 252, 0.5)',
+                        boxShadow: '0 25px 50px rgba(192, 132, 252, 0.2), 0 0 40px rgba(192, 132, 252, 0.1)',
                         '& .game-card-image': {
-                            transform: 'scale(1.06)',
+                            transform: 'scale(1.08)',
                         },
                         '& .game-card-title': {
-                            color: primaryMain,
-                            textShadow: `0 0 14px ${alpha(primaryMain, 0.25)}`,
+                            background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                            backgroundClip: 'text',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                        },
+                        '& .game-card-overlay': {
+                            opacity: 0.6,
                         },
                     }
                     : {},
@@ -88,15 +96,17 @@ export const GameCard = ({ game, onSelect }: GameCardProps) => {
                 )}
 
                 <Box
+                    className="game-card-overlay"
                     sx={{
                         position: 'absolute',
                         top: 0,
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        background: `linear-gradient(180deg, rgba(0,0,0,0) 0%, ${alpha('#000', 0.18)} 50%, ${alpha(theme.palette.background.default, 0.9)} 100%)`,
-                        opacity: 0.4,
+                        background: 'linear-gradient(180deg, transparent 0%, rgba(26, 18, 37, 0.4) 50%, rgba(26, 18, 37, 0.95) 100%)',
+                        opacity: 0.5,
                         pointerEvents: 'none',
+                        transition: 'opacity 0.35s ease',
                     }}
                 />
 
@@ -111,6 +121,12 @@ export const GameCard = ({ game, onSelect }: GameCardProps) => {
                         zIndex: 2,
                         fontWeight: 700,
                         backdropFilter: 'blur(8px)',
+                        background: game.isOnline 
+                            ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.9) 100%)'
+                            : 'rgba(100, 100, 100, 0.8)',
+                        border: '1px solid',
+                        borderColor: game.isOnline ? 'rgba(16, 185, 129, 0.5)' : 'rgba(100, 100, 100, 0.3)',
+                        boxShadow: game.isOnline ? '0 4px 15px rgba(16, 185, 129, 0.3)' : 'none',
                     }}
                 />
                 
@@ -145,14 +161,36 @@ export const GameCard = ({ game, onSelect }: GameCardProps) => {
                 )}
             </Box>
 
-            <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 1}}>
-                <Typography variant="h6" className="game-card-title" sx={{transition: 'all 0.3s ease', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+            <CardContent sx={{
+                flexGrow: 1, 
+                display: 'flex', 
+                flexDirection: 'column', 
+                gap: 1,
+                background: 'linear-gradient(180deg, rgba(26, 18, 37, 0.3) 0%, rgba(26, 18, 37, 0.7) 100%)',
+            }}>
+                <Typography 
+                    variant="h6" 
+                    className="game-card-title" 
+                    sx={{
+                        transition: 'all 0.3s ease', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'space-between',
+                        fontWeight: 700,
+                    }}
+                >
                     <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
                         {game.name}
                     </Box>
                 </Typography>
                 {!game.isOnline && (
-                    <Typography variant="body2" color="error">
+                    <Typography 
+                        variant="body2" 
+                        sx={{
+                            color: '#EF4444',
+                            fontWeight: 500,
+                        }}
+                    >
                         Currently Unavailable
                     </Typography>
                 )}
