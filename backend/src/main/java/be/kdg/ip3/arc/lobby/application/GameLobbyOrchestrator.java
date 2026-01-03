@@ -6,6 +6,7 @@ import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.lobby.infrastructure.redis.GameCatalogMappingService;
 import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.messaging.events.GameEndedEvent;
 import be.kdg.ip3.arc.messaging.events.GameStartedEvent;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 import org.slf4j.Logger;
@@ -89,5 +90,69 @@ public class GameLobbyOrchestrator {
         Lobby createdLobby = lobbyCreator.createRematchLobby(gameIdForLobby, GameId.of(event.getGameId()), playerIds);
         catalogMappingService.storeCatalogMapping(GameId.of(event.getGameId()), createdLobby.getGameId());
         log.info("Created lobby {} with gameId={}, stored mapping", createdLobby.getLobbyId().id(), createdLobby.getGameId());
+    }
+
+    public void processGameEnded(GameEndedEvent event) {
+        if (event == null || event.getGameId() == null) {
+            log.warn("Received null GameEndedEvent or gameId, skipping");
+            return;
+        }
+
+        log.info("Processing GameEndedEvent for gameId={}, winner={}, loser={}",
+                event.getGameId(), event.getWinnerId(), event.getLoserId());
+
+        try {
+            List<Lobby> lobbies = lobbyFacade.getLobbiesForGame(GameId.of(event.getGameId()), null);
+
+            if (lobbies == null || lobbies.isEmpty()) {
+                String lobbyPrefixedId = "lobby-" + event.getGameId();
+                lobbies = lobbyFacade.getLobbiesForGame(GameId.of(lobbyPrefixedId), null);
+
+                if (lobbies == null || lobbies.isEmpty()) {
+                    try {
+                        Lobby lobby = lobbyFacade.getLobbyById(LobbyId.of(lobbyPrefixedId));
+                        if (lobby != null) {
+                            lobbies = List.of(lobby);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+
+            if (lobbies == null || lobbies.isEmpty()) {
+                log.warn("No lobby found for gameId={} (tried with and without 'lobby-' prefix), cannot mark as completed", event.getGameId());
+                return;
+            }
+
+            Lobby lobby = lobbies.getFirst();
+
+            if (lobby.getStatus() != LobbyStatus.IN_PROGRESS) {
+                log.info("Lobby {} is not IN_PROGRESS (status={}), skipping completion",
+                        lobby.getLobbyId().id(), lobby.getStatus());
+                return;
+            }
+
+            ProfileId winnerId = event.getWinnerId() != null && !event.getWinnerId().isBlank()
+                    ? ProfileId.of(event.getWinnerId())
+                    : null;
+            ProfileId loserId = event.getLoserId() != null && !event.getLoserId().isBlank()
+                    ? ProfileId.of(event.getLoserId())
+                    : null;
+
+            if (winnerId != null || loserId != null) {
+                lobbyFacade.completeLobby(lobby.getLobbyId(), winnerId, loserId);
+                log.info("Lobby {} completed with winner={}, loser={}",
+                        lobby.getLobbyId().id(), winnerId, loserId);
+            } else {
+                lobbyFacade.completeLobby(lobby.getLobbyId());
+                log.info("Lobby {} completed as draw", lobby.getLobbyId().id());
+            }
+
+            log.info("Lobby {} status updated to COMPLETED", lobby.getLobbyId().id());
+
+        } catch (Exception ex) {
+            log.error("Failed to process game ended for gameId={}: {}",
+                    event.getGameId(), ex.getMessage(), ex);
+        }
     }
 }

@@ -174,35 +174,51 @@ export function ChatPage() {
 
   return (
       <Box sx={{display: 'flex', height: 'calc(100vh - 64px)'}}>
-          {/* Sidebar */}
           <Paper
               sx={{
                   width: 320,
                   borderRight: 1,
-                  borderColor: 'divider',
+                  borderColor: 'rgba(192, 132, 252, 0.15)',
                   display: 'flex',
-                  flexDirection: 'column'
+                  flexDirection: 'column',
+                  background: 'linear-gradient(180deg, rgba(45, 30, 70, 0.7) 0%, rgba(35, 25, 60, 0.7) 100%)',
+                  backdropFilter: 'blur(16px)',
               }}
           >
               <Box sx={{
                   p: 2,
                   borderBottom: 1,
-                  borderColor: 'divider',
+                  borderColor: 'rgba(192, 132, 252, 0.15)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center'
               }}>
-                  <Typography variant="h5">Messages</Typography>
+                  <Typography 
+                      variant="h5"
+                      sx={{
+                          background: 'linear-gradient(135deg, #10B981 0%, #C084FC 100%)',
+                          backgroundClip: 'text',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          fontWeight: 700,
+                      }}
+                  >
+                      💬 Messages
+                  </Typography>
                   <IconButton
             onClick={() => setShowNewChatModal(true)}
             color="primary"
             title="New message"
+            sx={{
+                bgcolor: 'rgba(192, 132, 252, 0.1)',
+                '&:hover': { bgcolor: 'rgba(192, 132, 252, 0.2)' }
+            }}
           >
                       <Add/>
                   </IconButton>
               </Box>
 
-              <Box sx={{p: 2, borderBottom: 1, borderColor: 'divider'}}>
+              <Box sx={{p: 2, borderBottom: 1, borderColor: 'rgba(192, 132, 252, 0.15)'}}>
                   <TextField
                       fullWidth
                       size="small"
@@ -210,7 +226,7 @@ export function ChatPage() {
                       InputProps={{
                           startAdornment: (
                               <InputAdornment position="start">
-                                  <Search fontSize="small"/>
+                                  <Search fontSize="small" sx={{ color: 'primary.main' }}/>
                               </InputAdornment>
                           ),
                       }}
@@ -243,14 +259,22 @@ export function ChatPage() {
                           onClick={() => handleSelectRoom(room)}
                           sx={{
                               borderBottom: 1,
-                              borderColor: 'divider',
+                              borderColor: 'rgba(192, 132, 252, 0.1)',
                               '&:hover .delete-btn': {
                                   opacity: 1
+                              },
+                              '&.Mui-selected': {
+                                  background: 'linear-gradient(90deg, rgba(192, 132, 252, 0.15) 0%, rgba(255, 135, 192, 0.1) 100%)',
+                                  borderLeft: '3px solid #C084FC',
                               }
                           }}
                       >
                           <ListItemAvatar>
-                              <Avatar>{getAvatarInitial(getRoomDisplayName(room))}</Avatar>
+                              <Avatar sx={{
+                                  background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                              }}>
+                                  {getAvatarInitial(getRoomDisplayName(room))}
+                              </Avatar>
                           </ListItemAvatar>
                           <ListItemText
                               primary={
@@ -291,13 +315,22 @@ export function ChatPage() {
               </Box>
           </Paper>
 
-          {/* Main Chat Area */}
-          <Box sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
+          <Box sx={{flexGrow: 1, display: 'flex', flexDirection: 'column', background: 'transparent'}}>
         {activeChatRoom ? (
           <>
-              <Paper sx={{p: 2, borderBottom: 1, borderColor: 'divider'}}>
+              <Paper sx={{
+                  p: 2, 
+                  borderBottom: 1, 
+                  borderColor: 'rgba(192, 132, 252, 0.15)',
+                  background: 'linear-gradient(90deg, rgba(45, 30, 70, 0.7) 0%, rgba(35, 25, 60, 0.7) 100%)',
+                  backdropFilter: 'blur(16px)',
+              }}>
                   <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
-                      <Avatar>{getAvatarInitial(getRoomDisplayName(activeChatRoom))}</Avatar>
+                      <Avatar sx={{
+                          background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                      }}>
+                          {getAvatarInitial(getRoomDisplayName(activeChatRoom))}
+                      </Avatar>
                       <Box>
                           <Typography variant="h6">{getRoomDisplayName(activeChatRoom)}</Typography>
                           <Typography variant="caption" color="text.secondary">
@@ -307,13 +340,20 @@ export function ChatPage() {
                   </Box>
               </Paper>
 
-              <Box sx={{flexGrow: 1, overflow: 'auto', p: 2, bgcolor: 'background.default'}}>
+              <Box sx={{flexGrow: 1, overflow: 'auto', p: 2, background: 'transparent'}}>
               {isLoadingMessages ? (
                   <Box sx={{display: 'flex', justifyContent: 'center', py: 4}}>
                       <CircularProgress/>
                   </Box>
               ) : messages.length === 0 ? (
-                  <Box sx={{textAlign: 'center', py: 8}}>
+                  <Box sx={{
+                      textAlign: 'center', 
+                      py: 10,
+                      background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.05) 0%, rgba(255, 135, 192, 0.03) 100%)',
+                      backdropFilter: 'blur(8px)',
+                      border: '1px solid rgba(192, 132, 252, 0.15)',
+                      borderRadius: 3,
+                  }}>
                       <Typography variant="h4" gutterBottom>👋</Typography>
                       <Typography color="text.secondary" gutterBottom>No messages yet</Typography>
                       <Typography variant="caption" color="text.disabled">
@@ -357,7 +397,8 @@ export function ChatPage() {
                                       visibility: isLastOfGroup ? 'visible' : 'hidden',
                                       width: 32,
                                       height: 32,
-                                      cursor: isLastOfGroup && message.senderId ? 'pointer' : 'default'
+                                      cursor: isLastOfGroup && message.senderId ? 'pointer' : 'default',
+                                      background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
                                   }}
                                   onClick={(e) => {
                                       if (isLastOfGroup && message.senderId) {
@@ -386,9 +427,13 @@ export function ChatPage() {
                                   <Paper
                                       sx={{
                                           p: 1.5,
-                                          bgcolor: isOwn ? 'primary.main' : 'background.paper',
-                                          color: isOwn ? 'primary.contrastText' : 'text.primary',
-                                          borderRadius: 2
+                                          background: isOwn 
+                                              ? 'linear-gradient(135deg, #C084FC 0%, #9333EA 100%)'
+                                              : 'linear-gradient(135deg, rgba(192, 132, 252, 0.15) 0%, rgba(255, 135, 192, 0.1) 100%)',
+                                          color: isOwn ? '#ffffff' : 'text.primary',
+                                          borderRadius: 2,
+                                          border: isOwn ? 'none' : '1px solid rgba(192, 132, 252, 0.2)',
+                                          boxShadow: isOwn ? '0 4px 15px rgba(192, 132, 252, 0.3)' : 'none',
                                       }}
                                   >
                                       <Typography variant="body2">{message.content}</Typography>
@@ -407,7 +452,7 @@ export function ChatPage() {
                   <div ref={messagesEndRef} />
                 </>
               )}
-              </Box>
+            </Box>
 
               <Paper
                   component="form"

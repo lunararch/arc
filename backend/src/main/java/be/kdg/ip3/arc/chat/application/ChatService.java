@@ -42,21 +42,40 @@ public class ChatService implements ChatFacade {
 
     @Override
     public void cleanupEmptyGameChatRoom(LobbyId gameSessionId) {
+        log.info("Attempting to cleanup chat room for gameSessionId: {}", gameSessionId);
+        
         var optionalRoom = chatRoomRepository.findByLobbyId(gameSessionId);
 
-        if (optionalRoom.isEmpty() && !gameSessionId.id().startsWith("lobby-")) {
-            optionalRoom = chatRoomRepository.findByLobbyId(LobbyId.of("lobby-" + gameSessionId.id()));
+        if (optionalRoom.isEmpty()) {
+            log.debug("Chat room not found for gameSessionId: {}, trying with lobby- prefix", gameSessionId);
+            if (!gameSessionId.id().startsWith("lobby-")) {
+                optionalRoom = chatRoomRepository.findByLobbyId(LobbyId.of("lobby-" + gameSessionId.id()));
+            }
         }
 
-        optionalRoom.ifPresent(chatRoom -> {
-            if (chatRoom.isGameChat()) {
-                long messageCount = chatMessageRepository.countByChatRoomId(chatRoom.getId());
-                if (messageCount == 0) {
-                    chatRoomRepository.delete(chatRoom);
-                    log.info("Deleted empty game chat room for session: {}", gameSessionId);
-                }
+        if (optionalRoom.isEmpty()) {
+            log.warn("No chat room found for gameSessionId: {} (tried with and without lobby- prefix)", gameSessionId);
+            return;
+        }
+
+        ChatRoom chatRoom = optionalRoom.get();
+        log.debug("Found chat room {} for gameSessionId {}, type: {}",
+                chatRoom.getId(), gameSessionId, chatRoom.getType());
+
+        if (chatRoom.isGameChat()) {
+            long messageCount = chatMessageRepository.countByChatRoomId(chatRoom.getId());
+            log.info("Chat room {} has {} messages", chatRoom.getId(), messageCount);
+
+            if (messageCount == 0) {
+                chatRoomRepository.delete(chatRoom);
+                log.info("Deleted empty game chat room {} for session: {}", chatRoom.getId(), gameSessionId);
+            } else {
+                log.info("Keeping chat room {} for session {} (has {} messages)",
+                        chatRoom.getId(), gameSessionId, messageCount);
             }
-        });
+        } else {
+            log.debug("Chat room {} is not a game chat, skipping cleanup", chatRoom.getId());
+        }
     }
 
     public ChatRoom createGameChatRoomInternal(LobbyId gameSessionId, String gameName, Set<ProfileId> playerIds) {

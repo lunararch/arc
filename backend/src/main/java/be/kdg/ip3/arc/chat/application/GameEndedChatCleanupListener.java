@@ -1,6 +1,5 @@
 package be.kdg.ip3.arc.chat.application;
 
-import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.messaging.events.internal.PlatformGameEndedEvent;
 import org.slf4j.Logger;
@@ -22,12 +21,10 @@ public class GameEndedChatCleanupListener {
     @EventListener
     public void onPlatformGameEnded(PlatformGameEndedEvent event) {
         LobbyId lobbyId = event.getLobbyId();
-        
         if (lobbyId == null) {
-            log.debug("Skipping chat cleanup for game ended event with null lobbyId");
+            log.debug("LobbyId is null in PlatformGameEndedEvent, skipping chat cleanup");
             return;
         }
-        
         cleanupChatRoom(lobbyId);
     }
 

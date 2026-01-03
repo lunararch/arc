@@ -37,6 +37,12 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_GO_PASS_MADE = "game.go.pass_made";
     public static final String ROUTING_KEY_GO_ACHIEVEMENT_ACQUIRED = "game.go.achievement_acquired";
 
+    public static final String ROUTING_KEY_ROLIT_MOVE_MADE = "game.rolit.move_made";
+    public static final String ROUTING_KEY_ROLIT_GAME_ENDED = "game.rolit.game_ended";
+    public static final String ROUTING_KEY_ROLIT_GAME_STARTED = "game.rolit.game_started";
+    public static final String ROUTING_KEY_ROLIT_ACHIEVEMENT_ACQUIRED = "game.rolit.achievement_acquired";
+
+
     public static final String ROUTING_KEY_CHESS_MOVE_MADE = "game.chess.move_made";
     public static final String ROUTING_KEY_CHESS_GAME_ENDED = "game.chess.game_ended";
     public static final String ROUTING_KEY_CHESS_GAME_STARTED = "game.chess.game_started";
@@ -48,6 +54,7 @@ public class RabbitMQTopology {
     public static final String ROUTING_KEY_GAME_REGISTERED = "game.registered";
     public static final String ROUTING_KEY_BLOKUS_REGISTRATION_CONFIRMED = "game.blokus.registration_confirmed";
     public static final String ROUTING_KEY_GO_REGISTRATION_CONFIRMED = "game.go.registration_confirmed";
+    public static final String ROUTING_KEY_ROLIT_REGISTRATION_CONFIRMED = "game.rolit.registration_confirmed";
 
     //QUEUE NAMES
     public static final String PLATFORM_GAME_EVENTS_QUEUE = "platform.game_events.queue";
@@ -259,6 +266,48 @@ public class RabbitMQTopology {
                 .to(gameEventsExchange())
                 .with(ROUTING_KEY_GO_GAME_ENDED);
     }
+
+    // BINDINGS - Rolit Events to Platform
+    @Bean
+    public Binding bindRolitMoveMadeToPlatform() {
+        return BindingBuilder
+                .bind(platformMoveMadeQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_ROLIT_MOVE_MADE);
+    }
+
+    @Bean
+    public Binding bindRolitGameEndedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameEndedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_ROLIT_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindRolitGameStartedToPlatform() {
+        return BindingBuilder
+                .bind(platformGameStartedQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_ROLIT_GAME_STARTED);
+    }
+
+    @Bean
+    public Binding bindRolitGameEndedToStatistics() {
+        return BindingBuilder
+                .bind(platformStatisticsQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_ROLIT_GAME_ENDED);
+    }
+
+    @Bean
+    public Binding bindRolitAchievementAcquiredToPlatform() {
+        return BindingBuilder
+                .bind(platformAchievementQueue())
+                .to(gameEventsExchange())
+                .with(ROUTING_KEY_ROLIT_ACHIEVEMENT_ACQUIRED);
+    }
+
 
     //BINDINGS - Chess Events (External Game via ACL) to Platform
     @Bean

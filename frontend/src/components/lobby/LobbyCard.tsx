@@ -26,7 +26,18 @@ export default function LobbyCard({ lobby, currentUserId, onJoin, onView }: Lobb
   } as const;
 
   return (
-      <Card>
+      <Card sx={{
+          background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, rgba(255, 135, 192, 0.06) 100%)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(192, 132, 252, 0.2)',
+          borderRadius: 3,
+          transition: 'all 0.3s ease',
+          '&:hover': {
+              borderColor: 'rgba(192, 132, 252, 0.4)',
+              boxShadow: '0 12px 30px rgba(192, 132, 252, 0.15)',
+              transform: 'translateY(-4px)',
+          },
+      }}>
           <CardContent>
               <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
                   <Typography variant="h6">{formatLobbyTitle(lobby)}</Typography>

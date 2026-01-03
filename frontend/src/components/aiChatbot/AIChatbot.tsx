@@ -218,7 +218,7 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                 key={message.id}
                 sx={{
                     display: 'flex',
-                    gap: 1,
+                    gap: 1.5,
                     mb: 2,
                     flexDirection: message.isUser ? 'row-reverse' : 'row',
                     alignItems: 'flex-start',
@@ -226,9 +226,14 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
             >
                 <Avatar
                     sx={{
-                        width: 32,
-                        height: 32,
-                        bgcolor: message.isUser ? 'primary.main' : 'secondary.main',
+                        width: 36,
+                        height: 36,
+                        background: message.isUser 
+                            ? 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)'
+                            : 'linear-gradient(135deg, #7C3AED 0%, #A855F7 100%)',
+                        boxShadow: message.isUser 
+                            ? '0 4px 15px rgba(192, 132, 252, 0.3)'
+                            : '0 4px 15px rgba(124, 58, 237, 0.3)',
                     }}
                 >
                     {message.isUser ? (
@@ -242,17 +247,23 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                         px: 2,
                         py: 1.5,
                         maxWidth: '80%',
-                        bgcolor: message.isUser ? 'primary.main' : 'background.paper',
-                        color: message.isUser ? 'primary.contrastText' : 'text.primary',
-                        borderRadius: 2,
-                        borderTopLeftRadius: message.isUser ? 2 : 0,
-                        borderTopRightRadius: message.isUser ? 0 : 2,
+                        background: message.isUser 
+                            ? 'linear-gradient(135deg, rgba(192, 132, 252, 0.25) 0%, rgba(255, 135, 192, 0.2) 100%)'
+                            : 'linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(168, 85, 247, 0.1) 100%)',
+                        backdropFilter: 'blur(10px)',
+                        border: message.isUser 
+                            ? '1px solid rgba(192, 132, 252, 0.3)'
+                            : '1px solid rgba(124, 58, 237, 0.2)',
+                        color: 'text.primary',
+                        borderRadius: 3,
+                        borderTopLeftRadius: message.isUser ? 12 : 4,
+                        borderTopRightRadius: message.isUser ? 4 : 12,
                     }}
                 >
                     {message.isLoading ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <CircularProgress size={16} color="inherit" />
-                            <Typography variant="body2">Thinking...</Typography>
+                            <CircularProgress size={16} sx={{ color: '#C084FC' }} />
+                            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>Thinking...</Typography>
                         </Box>
                     ) : (
                         <>
@@ -276,21 +287,23 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                         position: 'fixed',
                         bottom: 90,
                         right: 24,
-                        width: 380,
-                        height: 520,
+                        width: 400,
+                        height: 550,
                         display: 'flex',
                         flexDirection: 'column',
-                        borderRadius: 3,
+                        borderRadius: 4,
                         overflow: 'hidden',
                         zIndex: 1300,
+                        background: 'linear-gradient(135deg, rgba(26, 18, 37, 0.98) 0%, rgba(30, 22, 42, 0.98) 100%)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(192, 132, 252, 0.25)',
+                        boxShadow: '0 20px 60px rgba(0, 0, 0, 0.4), 0 0 80px rgba(192, 132, 252, 0.15)',
                     }}
                 >
                     <Box
                         sx={{
-                            background: (theme: any) =>
-                                theme.palette.mode === 'dark'
-                                    ? 'linear-gradient(135deg, #7C3AED 0%, #C084FC 100%)'
-                                    : 'linear-gradient(135deg, #7C3AED 0%, #9F7AEA 100%)',
+                            background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.3) 0%, rgba(192, 132, 252, 0.2) 100%)',
+                            borderBottom: '1px solid rgba(192, 132, 252, 0.2)',
                             color: 'white',
                             p: 2,
                         }}
@@ -299,25 +312,36 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                 <Avatar
                                     sx={{
-                                        width: 40,
-                                        height: 40,
-                                        bgcolor: 'rgba(255,255,255,0.2)',
+                                        width: 44,
+                                        height: 44,
+                                        background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                                        boxShadow: '0 4px 15px rgba(192, 132, 252, 0.4)',
                                     }}
                                 >
                                     <BotIcon />
                                 </Avatar>
                                 <Box>
-                                    <Typography variant="h6" fontWeight={700}>
+                                    <Typography variant="h6" fontWeight={700} sx={{
+                                        background: 'linear-gradient(135deg, #ffffff 0%, #E0E0E0 100%)',
+                                        backgroundClip: 'text',
+                                        WebkitBackgroundClip: 'text',
+                                        WebkitTextFillColor: 'transparent',
+                                    }}>
                                         hey!
                                     </Typography>
-                                    <Typography variant="caption" sx={{ opacity: 0.9 }}>
+                                    <Typography variant="caption" sx={{ opacity: 0.8, color: 'rgba(255,255,255,0.9)' }}>
                                         We're here to help
                                     </Typography>
                                 </Box>
                             </Box>
                             <IconButton
                                 onClick={() => setIsOpen(false)}
-                                sx={{ color: 'white' }}
+                                sx={{ 
+                                    color: 'white',
+                                    '&:hover': {
+                                        background: 'rgba(255,255,255,0.1)',
+                                    },
+                                }}
                                 size="small"
                             >
                                 <CloseIcon />
@@ -330,7 +354,7 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                             flexGrow: 1,
                             overflowY: 'auto',
                             p: 2,
-                            bgcolor: 'background.default',
+                            background: 'transparent',
                         }}
                     >
                         {messages.length === 0 ? (
@@ -345,8 +369,25 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                                     px: 3,
                                 }}
                             >
-                                <BotIcon sx={{ fontSize: 48, color: 'text.secondary', mb: 2 }} />
-                                <Typography variant="h6" gutterBottom>
+                                <Box sx={{
+                                    width: 64,
+                                    height: 64,
+                                    borderRadius: '50%',
+                                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.2) 0%, rgba(255, 135, 192, 0.15) 100%)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    mb: 2,
+                                }}>
+                                    <BotIcon sx={{ fontSize: 32, color: '#C084FC' }} />
+                                </Box>
+                                <Typography variant="h6" gutterBottom sx={{
+                                    background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                                    backgroundClip: 'text',
+                                    WebkitBackgroundClip: 'text',
+                                    WebkitTextFillColor: 'transparent',
+                                    fontWeight: 700,
+                                }}>
                                     Hi there! 👋
                                 </Typography>
                                 <Typography variant="body2" color="text.secondary">
@@ -359,16 +400,31 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                         <div ref={messagesEndRef} />
                     </Box>
 
-                    <Divider />
+                    <Divider sx={{ borderColor: 'rgba(192, 132, 252, 0.15)' }} />
 
-                    <Box sx={{ p: 2, bgcolor: 'background.paper' }}>
+                    <Box sx={{ 
+                        p: 2.5, 
+                        background: 'linear-gradient(135deg, rgba(26, 18, 37, 0.95) 0%, rgba(30, 22, 42, 0.95) 100%)',
+                    }}>
                         <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-                            <InputLabel>Game Context</InputLabel>
+                            <InputLabel sx={{ color: 'rgba(255,255,255,0.6)' }}>Game Context</InputLabel>
                             <Select
                                 value={selectedGame}
                                 label="Game Context"
                                 onChange={(e: any) => setSelectedGame(e.target.value)}
                                 disabled={loadingGames}
+                                sx={{
+                                    borderRadius: 2,
+                                    '& .MuiOutlinedInput-notchedOutline': {
+                                        borderColor: 'rgba(192, 132, 252, 0.3)',
+                                    },
+                                    '&:hover .MuiOutlinedInput-notchedOutline': {
+                                        borderColor: 'rgba(192, 132, 252, 0.5)',
+                                    },
+                                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                        borderColor: '#C084FC',
+                                    },
+                                }}
                             >
                                 <MenuItem value="general">General Platform Questions</MenuItem>
                                 {games.map((game) => (
@@ -379,7 +435,7 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                             </Select>
                         </FormControl>
 
-                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
+                        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-end' }}>
                             <TextField
                                 inputRef={inputRef}
                                 fullWidth
@@ -394,6 +450,16 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                                 sx={{
                                     '& .MuiOutlinedInput-root': {
                                         borderRadius: 3,
+                                        background: 'rgba(192, 132, 252, 0.05)',
+                                        '& fieldset': {
+                                            borderColor: 'rgba(192, 132, 252, 0.25)',
+                                        },
+                                        '&:hover fieldset': {
+                                            borderColor: 'rgba(192, 132, 252, 0.4)',
+                                        },
+                                        '&.Mui-focused fieldset': {
+                                            borderColor: '#C084FC',
+                                        },
                                     },
                                 }}
                             />
@@ -404,13 +470,16 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                                         onClick={handleSendMessage}
                                         disabled={!inputValue.trim() || isLoading}
                                         sx={{
-                                            bgcolor: 'primary.main',
+                                            background: 'linear-gradient(135deg, #C084FC 0%, #A855F7 100%)',
                                             color: 'white',
+                                            boxShadow: '0 4px 15px rgba(192, 132, 252, 0.4)',
                                             '&:hover': {
-                                                bgcolor: 'primary.dark',
+                                                background: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)',
+                                                boxShadow: '0 6px 20px rgba(192, 132, 252, 0.5)',
                                             },
                                             '&:disabled': {
-                                                bgcolor: 'action.disabledBackground',
+                                                background: 'rgba(192, 132, 252, 0.2)',
+                                                color: 'rgba(255,255,255,0.3)',
                                             },
                                         }}
                                     >
@@ -432,16 +501,16 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                         bottom: 24,
                         right: 24,
                         zIndex: 1300,
-                        background: (theme: any) =>
-                            theme.palette.mode === 'dark'
-                                ? 'linear-gradient(135deg, #7C3AED 0%, #C084FC 100%)'
-                                : 'linear-gradient(135deg, #7C3AED 0%, #9F7AEA 100%)',
+                        width: 60,
+                        height: 60,
+                        background: 'linear-gradient(135deg, #C084FC 0%, #A855F7 100%)',
+                        boxShadow: '0 6px 25px rgba(192, 132, 252, 0.5)',
                         '&:hover': {
-                            background: (theme: any) =>
-                                theme.palette.mode === 'dark'
-                                    ? 'linear-gradient(135deg, #6D28D9 0%, #A855F7 100%)'
-                                    : 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%)',
+                            background: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)',
+                            boxShadow: '0 8px 30px rgba(192, 132, 252, 0.6)',
+                            transform: 'scale(1.05)',
                         },
+                        transition: 'all 0.3s ease',
                     }}
                 >
                     {isOpen ? <ExpandMoreIcon /> : <ChatIcon />}

@@ -1,4 +1,4 @@
-import {createContext, type ReactNode, useContext, useEffect, useState, useRef} from 'react';
+import {createContext, type ReactNode, useContext, useEffect, useRef, useState} from 'react';
 import type {ChatMessage, ChatRoom} from '../types/chat';
 import {chatApi} from '../services/chatApi';
 import {useActiveGame} from './ActiveGameContext';
@@ -173,8 +173,20 @@ export function ChatProvider({ children }: ChatProviderProps) {
             setLastMessageTime(latestMessages[latestMessages.length - 1].sentAt);
           }
         }
-      } catch (error) {
-        console.error('Failed to poll for new messages:', error);
+      } catch (error: any) {
+          if (error?.status === 404 || error?.message?.includes('not found')) {
+              console.log('Chat room was deleted, clearing active chat');
+              setActiveChatRoom(null);
+              setGameChatRoom(null);
+              setMessages([]);
+              setLastMessageTime(null);
+              if (pollIntervalRef.current) {
+                  clearInterval(pollIntervalRef.current);
+                  pollIntervalRef.current = null;
+              }
+          } else {
+              console.error('Failed to poll for new messages:', error);
+          }
       }
     }, 3000);
 

@@ -7,6 +7,7 @@ public record LibraryGameDto(
         String iconUrl,
         String gameUrl,
         boolean isOnline,
-        String purchasedAt
+        String purchasedAt,
+        int currentPlayersCount
 ) {
 }

@@ -12,11 +12,14 @@ import {
     Tooltip,
     Typography
 } from '@mui/material';
-import {Cloud, CloudOff, Inventory, PlayArrow, Star, StarBorder} from '@mui/icons-material';
+import {Cloud, CloudOff, Inventory, PlayArrow, Star, StarBorder, People} from '@mui/icons-material';
 import {GameRulesButton} from '../gameCatalog/GameRulesButton';
 import {useLibrary, useMyFavoriteIds, useToggleFavorite} from '../../hooks';
 import type {LibraryGame} from '../../types/shop';
 import React from "react";
+import {GameFilter, useGameFilter, filterAndSortGames} from '../common';
+import type {SortOption} from '../common';
+import {alpha} from '@mui/material/styles';
 
 interface LibraryGameCardProps {
     game: LibraryGame;
@@ -27,7 +30,6 @@ interface LibraryGameCardProps {
 }
 
 const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isTogglingFavorite}: LibraryGameCardProps) => {
-
     const handleFavoriteClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         onToggleFavorite(game.gameId, isFavorite);
@@ -39,10 +41,16 @@ const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isToggling
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                transition: 'transform 0.2s, box-shadow 0.2s',
+                background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, rgba(255, 135, 192, 0.06) 100%)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid rgba(192, 132, 252, 0.2)',
+                borderRadius: 4,
+                overflow: 'hidden',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: 6,
+                    transform: 'translateY(-6px)',
+                    borderColor: 'rgba(192, 132, 252, 0.4)',
+                    boxShadow: '0 20px 40px rgba(192, 132, 252, 0.15), 0 0 30px rgba(192, 132, 252, 0.1)',
                 },
             }}
         >
@@ -50,7 +58,7 @@ const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isToggling
                 component="div"
                 sx={{
                     height: 180,
-                    bgcolor: 'grey.800',
+                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.15) 0%, rgba(255, 135, 192, 0.1) 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -82,8 +90,38 @@ const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isToggling
                         position: 'absolute',
                         top: 8,
                         right: 8,
+                        backdropFilter: 'blur(8px)',
+                        fontWeight: 600,
                     }}
                 />
+                {game.isOnline && game.currentPlayersCount !== undefined && (
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: 44,
+                            right: 8,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            backgroundColor: alpha('#000', 0.7),
+                            backdropFilter: 'blur(8px)',
+                            borderRadius: 1,
+                            px: 1,
+                            py: 0.5,
+                        }}
+                    >
+                        <People sx={{ fontSize: 16, color: 'white' }} />
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                color: 'white',
+                                fontWeight: 600,
+                            }}
+                        >
+                            {game.currentPlayersCount}
+                        </Typography>
+                    </Box>
+                )}
             </CardMedia>
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
                 <Box sx={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1}}>
@@ -142,6 +180,17 @@ const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isToggling
                     onClick={() => onPlay(game.gameId)}
                     disabled={!game.isOnline}
                     fullWidth
+                    sx={{
+                        background: game.isOnline 
+                            ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
+                            : undefined,
+                        boxShadow: game.isOnline ? '0 4px 15px rgba(16, 185, 129, 0.3)' : undefined,
+                        '&:hover': {
+                            background: game.isOnline 
+                                ? 'linear-gradient(135deg, #059669 0%, #047857 100%)'
+                                : undefined,
+                        },
+                    }}
                 >
                     {game.isOnline ? 'Play Now' : 'Game Offline'}
                 </Button>
@@ -152,13 +201,19 @@ const LibraryGameCard = ({game, onPlay, isFavorite, onToggleFavorite, isToggling
 };
 
 const LibraryGameCardSkeleton = () => (
-    <Card sx={{height: '100%'}}>
-        <Skeleton variant="rectangular" height={180}/>
+    <Card sx={{
+        height: '100%',
+        background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.08) 0%, rgba(255, 135, 192, 0.06) 100%)',
+        backdropFilter: 'blur(12px)',
+        border: '1px solid rgba(192, 132, 252, 0.2)',
+        borderRadius: 4,
+    }}>
+        <Skeleton variant="rectangular" height={180} sx={{ bgcolor: 'rgba(192, 132, 252, 0.1)' }}/>
         <CardContent>
-            <Skeleton variant="text" width="60%" height={32}/>
-            <Skeleton variant="text" width="100%"/>
-            <Skeleton variant="text" width="80%"/>
-            <Skeleton variant="rectangular" width="100%" height={36} sx={{mt: 2, borderRadius: 1}}/>
+            <Skeleton variant="text" width="60%" height={32} sx={{ bgcolor: 'rgba(192, 132, 252, 0.1)' }}/>
+            <Skeleton variant="text" width="100%" sx={{ bgcolor: 'rgba(192, 132, 252, 0.1)' }}/>
+            <Skeleton variant="text" width="80%" sx={{ bgcolor: 'rgba(192, 132, 252, 0.1)' }}/>
+            <Skeleton variant="rectangular" width="100%" height={36} sx={{mt: 2, borderRadius: 1, bgcolor: 'rgba(192, 132, 252, 0.1)'}}/>
         </CardContent>
     </Card>
 );
@@ -171,6 +226,7 @@ export const LibraryPage = ({onGameSelect}: LibraryPageProps) => {
     const {data: games, isLoading, error, refetch} = useLibrary();
     const {data: favoriteIds = new Set<string>()} = useMyFavoriteIds();
     const {toggle: toggleFavorite, isLoading: isTogglingFavorite} = useToggleFavorite();
+    const [filterState, filterHandlers] = useGameFilter('name');
 
     const handleToggleFavorite = async (gameId: string, isFavorite: boolean) => {
         try {
@@ -222,52 +278,150 @@ export const LibraryPage = ({onGameSelect}: LibraryPageProps) => {
         onGameSelect(gameId);
     };
 
+    const customSort = (a: LibraryGame, b: LibraryGame, sortBy: SortOption) => {
+        switch (sortBy) {
+            case 'date':
+                if (!a.purchasedAt || !b.purchasedAt) return 0;
+                return new Date(a.purchasedAt).getTime() - new Date(b.purchasedAt).getTime();
+            case 'players':
+                return (a.currentPlayersCount || 0) - (b.currentPlayersCount || 0);
+            case 'name':
+            default:
+                return a.name.localeCompare(b.name);
+        }
+    };
+
+    const filteredGames = filterAndSortGames(games || [], filterState, customSort);
+
     return (
         <Box>
-            <Box sx={{display: 'flex', alignItems: 'center', gap: 2, mb: 2}}>
-                <Inventory sx={{fontSize: 40}}/>
-                <Typography variant="h2">My Library</Typography>
+            <Box sx={{
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 2, 
+                mb: 4,
+                pb: 3,
+                borderBottom: '1px solid rgba(192, 132, 252, 0.15)',
+            }}>
+                <Box sx={{
+                    width: 50,
+                    height: 50,
+                    borderRadius: 2,
+                    background: 'linear-gradient(135deg, #C084FC 0%, #9333EA 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 8px 25px rgba(192, 132, 252, 0.3)',
+                }}>
+                    <Inventory sx={{fontSize: 28, color: 'white'}}/>
+                </Box>
+                <Box>
+                    <Typography 
+                        variant="h2"
+                        sx={{
+                            background: 'linear-gradient(135deg, #C084FC 0%, #FF87C0 100%)',
+                            backgroundClip: 'text',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            fontWeight: 700,
+                        }}
+                    >
+                        My Library
+                    </Typography>
+                    <Typography variant="body1" color="text.secondary">
+                        Your purchased games • {games?.length || 0} game{(games?.length || 0) !== 1 ? 's' : ''}
+                    </Typography>
+                </Box>
             </Box>
-            <Typography variant="body1" color="text.secondary" sx={{mb: 4}}>
-                Your purchased games • {games?.length || 0} game{(games?.length || 0) !== 1 ? 's' : ''}
-            </Typography>
+
+            {games && games.length > 0 && (
+                <Box sx={{
+                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.06) 0%, rgba(255, 135, 192, 0.04) 100%)',
+                    backdropFilter: 'blur(12px)',
+                    border: '1px solid rgba(192, 132, 252, 0.15)',
+                    borderRadius: 3,
+                    p: 2.5,
+                    mb: 4,
+                }}>
+                    <GameFilter
+                        searchTerm={filterState.searchTerm}
+                        sortBy={filterState.sortBy}
+                        sortOrder={filterState.sortOrder}
+                        onSearchChange={filterHandlers.setSearchTerm}
+                        onSortByChange={filterHandlers.setSortBy}
+                        onSortOrderToggle={filterHandlers.toggleSortOrder}
+                        showPlayerSort={true}
+                        showDateSort={true}
+                        resultCount={filteredGames.length}
+                    />
+                </Box>
+            )}
 
             {(!games || games.length === 0) ? (
-                <Card sx={{textAlign: 'center', py: 8}}>
-                    <CardContent>
-                        <Typography variant="h1" sx={{mb: 2, opacity: 0.5}}>
-                            📚
-                        </Typography>
-                        <Typography variant="h5" color="text.secondary" gutterBottom>
-                            Your library is empty
-                        </Typography>
-                        <Typography color="text.disabled" sx={{mb: 3}}>
-                            Purchase games from the Store to add them here
-                        </Typography>
-                        <Button
-                            variant="contained"
-                            onClick={() => {
-                                window.dispatchEvent(new CustomEvent('navigate', {detail: 'store'}));
-                            }}
-                        >
-                            Browse Store
-                        </Button>
-                    </CardContent>
-                </Card>
+                <Box sx={{
+                    textAlign: 'center', 
+                    py: 10,
+                    background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.05) 0%, rgba(255, 135, 192, 0.03) 100%)',
+                    backdropFilter: 'blur(8px)',
+                    border: '1px solid rgba(192, 132, 252, 0.15)',
+                    borderRadius: 3,
+                }}>
+                    <Typography variant="h3" sx={{mb: 2, opacity: 0.6}}>
+                        📚
+                    </Typography>
+                    <Typography variant="h5" color="text.secondary" gutterBottom>
+                        Your library is empty
+                    </Typography>
+                    <Typography color="text.disabled" sx={{mb: 3}}>
+                        Purchase games from the Store to add them here
+                    </Typography>
+                    <Button
+                        variant="contained"
+                        onClick={() => {
+                            window.dispatchEvent(new CustomEvent('navigate', {detail: 'store'}));
+                        }}
+                        sx={{
+                            background: 'linear-gradient(135deg, #C084FC 0%, #9333EA 100%)',
+                            px: 4,
+                        }}
+                    >
+                        Browse Store
+                    </Button>
+                </Box>
             ) : (
-                <Grid container spacing={3}>
-                    {games.map((game) => (
-                        <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={game.gameId}>
-                            <LibraryGameCard
-                                game={game}
-                                onPlay={handlePlay}
-                                isFavorite={favoriteIds.has(game.gameId)}
-                                onToggleFavorite={handleToggleFavorite}
-                                isTogglingFavorite={isTogglingFavorite}
-                            />
+                <>
+                    {filteredGames.length === 0 ? (
+                        <Box sx={{
+                            textAlign: 'center', 
+                            py: 6,
+                            background: 'linear-gradient(135deg, rgba(192, 132, 252, 0.05) 0%, rgba(255, 135, 192, 0.03) 100%)',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(192, 132, 252, 0.15)',
+                            borderRadius: 3,
+                        }}>
+                            <Typography variant="h6" color="text.secondary">
+                                No games found matching "{filterState.searchTerm}"
+                            </Typography>
+                            <Typography variant="body2" color="text.disabled">
+                                Try adjusting your search or filters
+                            </Typography>
+                        </Box>
+                    ) : (
+                        <Grid container spacing={3}>
+                            {filteredGames.map((game) => (
+                                <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}} key={game.gameId}>
+                                    <LibraryGameCard
+                                        game={game}
+                                        onPlay={handlePlay}
+                                        isFavorite={favoriteIds.has(game.gameId)}
+                                        onToggleFavorite={handleToggleFavorite}
+                                        isTogglingFavorite={isTogglingFavorite}
+                                    />
+                                </Grid>
+                            ))}
                         </Grid>
-                    ))}
-                </Grid>
+                    )}
+                </>
             )}
         </Box>
     );

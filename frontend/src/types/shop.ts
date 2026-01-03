@@ -7,6 +7,7 @@ export interface ShopGame {
     currency: string;
     isOnline: boolean;
     isOwned: boolean;
+    currentPlayersCount?: number;
 }
 
 export interface LibraryGame {
@@ -17,6 +18,7 @@ export interface LibraryGame {
     gameUrl: string;
     isOnline: boolean;
     purchasedAt?: string;
+    currentPlayersCount?: number;
 }
 
 export interface CheckoutResponse {
