@@ -114,22 +114,14 @@ container_scanning_frontend:
   rules:
     - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE != "merge_request_event"
 
-
-# Optional: Deploy to staging/production
-# deploy-staging:
-#   stage: deploy
-#   script:
-#     - echo "Deploy to staging environment"
-#     - ssh user@staging-server "cd /app && docker-compose pull && docker-compose up -d"
-#   only:
-#     - develop
-#   when: manual
-
-# deploy-production:
-#   stage: deploy
-#   script:
-#     - echo "Deploy to production environment"
-#     - ssh user@prod-server "cd /app && docker-compose pull && docker-compose up -d"
-#   only:
-#     - main
-#   when: manual
+deploy:
+  stage: deploy
+  image: google/cloud-sdk:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - gcloud auth activate-service-account --key-file="$GCP_SA_KEY"
+    - gcloud config set project "$PROJECT_ID"
+    - gcloud container clusters get-credentials "$GKE_CLUSTER_NAME" --zone "$GKE_CLUSTER_ZONE" --project "$PROJECT_ID"
+    - kubectl rollout restart deployment/backend -n "$K8S_NAMESPACE"
+    - kubectl rollout restart deployment/frontend -n "$K8S_NAMESPACE"
