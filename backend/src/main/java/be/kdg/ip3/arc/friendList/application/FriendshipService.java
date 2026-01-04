@@ -140,11 +140,6 @@ public class FriendshipService implements FriendshipFacade {
         return friendshipRepository.findFriendshipBetweenUsers(currentUserId, userId).orElseThrow(() -> new FriendshipNotFoundException("Friendship not found"));
     }
 
-    public Friendship getFriendshipById(FriendshipId friendshipId) {
-        return friendshipRepository.findById(friendshipId)
-                .orElseThrow(() -> new FriendshipNotFoundException("Friendship not found"));
-    }
-
     @Override
     public boolean areFriends(ProfileId userId1, ProfileId userId2) {
         return friendshipRepository.findFriendshipBetweenUsers(userId1, userId2)

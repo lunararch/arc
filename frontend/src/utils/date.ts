@@ -1,4 +1,3 @@
-// Normalizes backend date strings that might omit timezone information.
 export function parseServerDate(value?: string | null): number | null {
     if (!value) return null;
 

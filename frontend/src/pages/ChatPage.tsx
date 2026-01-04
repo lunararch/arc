@@ -27,8 +27,9 @@ import {useChat} from '../context/ChatContext';
 import {useAuth} from '../context/AuthContext';
 import type {ChatRoom, UserProfile} from '../types/chat';
 import {ChatRoomType} from '../types/chat';
-import {useLeaveChatRoom, useSearchUsers, useUserProfile} from "../hooks/useChat.ts";
+import {useLeaveChatRoom, useSearchUsers} from "../hooks/useChat";
 import {UserProfilePopup} from '../components/common/UserProfilePopup';
+import {SenderAvatar} from '../components/chat';
 
 export function ChatPage() {
   const { user } = useAuth();
@@ -135,38 +136,6 @@ export function ChatPage() {
   const getAvatarInitial = (name: string) => {
     return name?.charAt(0)?.toUpperCase() || '?';
   };
-
-    function SenderAvatar({userId, username, show, onClick}: {
-        userId?: string;
-        username: string;
-        show: boolean;
-        onClick?: (e: React.MouseEvent<HTMLElement>) => void
-    }) {
-    const { data: senderProfile } = useUserProfile(show ? userId : undefined);
-    if (!show) return <></>;
-    return (
-      <>
-          {senderProfile?.avatarUrl ? (
-              <img
-                  src={senderProfile.avatarUrl}
-                  alt={username}
-                  onClick={onClick}
-                  style={{
-                      width: 32,
-                      height: 32,
-                      objectFit: 'cover',
-                      borderRadius: 8,
-                      cursor: onClick ? 'pointer' : 'default'
-                  }}
-              />
-          ) : (
-              <span onClick={onClick} style={{cursor: onClick ? 'pointer' : 'default'}}>
-                {getAvatarInitial(username)}
-              </span>
-          )}
-      </>
-    );
-  }
 
   const sortedRooms = [...(chatRooms || [])].sort((a, b) =>
     new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime()

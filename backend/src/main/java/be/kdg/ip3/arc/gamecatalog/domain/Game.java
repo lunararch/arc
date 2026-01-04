@@ -6,7 +6,6 @@ import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -29,8 +28,8 @@ public class Game {
     private String rules;
 
     public static final int HEARTBEAT_TIMEOUT_MINUTES = 5;
-    private BigDecimal price;
-    private String currency;
+    private final BigDecimal price;
+    private final String currency;
 
     private Game(GameId gameId, String name, String description, String version,
                  String iconUrl, String gameUrl, GameStatus status,
@@ -145,18 +144,6 @@ public class Game {
 
     public List<AchievementDefinition> getAchievementDefinitions() {
         return Collections.unmodifiableList(achievementDefinitions);
-    }
-
-    public void updatePrice(BigDecimal price, String currency) {
-        if (price != null && price.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Price cannot be negative");
-        }
-        this.price = price != null ? price : DEFAULT_PRICE;
-        this.currency = currency != null ? currency : DEFAULT_CURRENCY;
-    }
-
-    public boolean isFree() {
-        return this.price == null || this.price.compareTo(BigDecimal.ZERO) == 0;
     }
 
     public long getPriceInCents() {

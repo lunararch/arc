@@ -9,13 +9,9 @@ import be.kdg.ip3.arc.profile.shared.ProfileId;
 import be.kdg.ip3.arc.shop.api.dto.*;
 import be.kdg.ip3.arc.shop.application.ShopService;
 import be.kdg.ip3.arc.shop.domain.GamePurchase;
-import be.kdg.ip3.arc.shop.exceptions.GameAlreadyOwnedException;
-import be.kdg.ip3.arc.shop.exceptions.PaymentProcessingException;
-import be.kdg.ip3.arc.shop.exceptions.StripeConfigurationException;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -118,31 +114,19 @@ public class ShopController {
     }
 
     @PostMapping("/checkout")
-    public ResponseEntity<?> createCheckout(
+    public ResponseEntity<CheckoutResponse> createCheckout(
             @Valid @RequestBody CreateCheckoutRequest request,
             @AuthenticationPrincipal Jwt jwt) {
-        try {
-            Profile profile = profileService.getProfileById(ProfileId.of(jwt.getClaimAsString("sub")));
-            String checkoutUrl = shopService.createCheckoutSession(
-                    profile.getId(),
-                    GameId.of(request.gameId())
-            );
+        Profile profile = profileService.getProfileById(ProfileId.of(jwt.getClaimAsString("sub")));
+        String checkoutUrl = shopService.createCheckoutSession(
+                profile.getId(),
+                GameId.of(request.gameId())
+        );
 
-            log.info("Created checkout for game {} by user {}",
-                    request.gameId(), profile.getUsername());
+        log.info("Created checkout for game {} by user {}",
+                request.gameId(), profile.getUsername());
 
-            return ResponseEntity.ok(new CheckoutResponse(checkoutUrl, null));
-
-        } catch (GameAlreadyOwnedException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (StripeConfigurationException e) {
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body(Map.of("error", "Payment processing is not available"));
-        } catch (PaymentProcessingException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.ok(new CheckoutResponse(checkoutUrl, null));
     }
 
     @GetMapping("/verify-session")

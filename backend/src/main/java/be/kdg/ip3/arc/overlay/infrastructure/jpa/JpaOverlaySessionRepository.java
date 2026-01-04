@@ -11,7 +11,7 @@ public interface JpaOverlaySessionRepository extends JpaRepository<JpaOverlaySes
 
     Optional<JpaOverlaySessionEntity> findByUserIdAndState(String userId, OverlayState state);
 
-    boolean existsByUserId(String userId);
+    Optional<JpaOverlaySessionEntity> findByUserIdAndStateNot(String userId, OverlayState state);
 
-    void deleteByUserId(String userId);
+    boolean existsByUserId(String userId);
 }

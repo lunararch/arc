@@ -1,7 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { lobbyApi } from '../services/lobbyApi';
-import type { CreateLobbyRequest } from '../types/lobby';
-
+import {useMutation, useQueryClient} from '@tanstack/react-query';
+import {lobbyApi} from '../services/lobbyApi';
+import type {CreateLobbyRequest} from '../types/lobby';
 
 export function useCreateLobby(gameId: string, onSuccess?: (lobbyId: string) => void) {
   const queryClient = useQueryClient();

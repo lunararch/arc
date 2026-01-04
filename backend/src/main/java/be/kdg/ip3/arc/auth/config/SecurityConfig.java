@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity()
 public class SecurityConfig {
     @Value("${cors.allowed-origins}")
     private String[] allowedOrigins;
@@ -49,6 +49,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/metrics/**").hasRole("admin")
                         .requestMatchers(HttpMethod.GET, "/actuator/prometheus").hasRole("admin")
+
+                        // Public endpoints - Swagger
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api-docs/**").permitAll()
                         
                         // Public endpoints - Games
                         .requestMatchers(HttpMethod.GET, "/api/games/available").permitAll()
@@ -111,7 +116,6 @@ public class SecurityConfig {
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            // Extract roles from 'realm_access.roles' claim
             Map<String, Object> realmAccess = jwt.getClaim("realm_access");
             if (realmAccess == null) {
                 return List.of();
@@ -122,7 +126,6 @@ public class SecurityConfig {
                 return List.of();
             }
 
-            // Convert roles to Spring Security authorities with ROLE_ prefix
             return roles.stream()
                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                     .collect(Collectors.toList());
@@ -150,7 +153,6 @@ public class SecurityConfig {
                 configuration.setAllowedOrigins(origins);
             }
         }
-        //configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);

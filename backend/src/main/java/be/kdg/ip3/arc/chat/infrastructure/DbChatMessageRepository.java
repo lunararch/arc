@@ -37,14 +37,6 @@ public class DbChatMessageRepository implements ChatMessageRepository {
     }
 
     @Override
-    public List<ChatMessage> findByChatRoomId(ChatRoomId chatRoomId) {
-        return jpaChatMessageRepository.findByChatRoomIdOrderBySentAtAsc(chatRoomId.id())
-                .stream()
-                .map(JpaChatMessageEntity::toDomain)
-                .collect(Collectors.toList());
-    }
-
-    @Override
     public List<ChatMessage> findByChatRoomIdWithPagination(ChatRoomId chatRoomId, int limit, int offset) {
         Pageable pageable = PageRequest.of(offset / limit, limit);
         List<ChatMessage> messages = jpaChatMessageRepository.findByChatRoomIdWithPagination(chatRoomId.id(), pageable)

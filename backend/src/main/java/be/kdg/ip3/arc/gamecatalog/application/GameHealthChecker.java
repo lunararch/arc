@@ -23,7 +23,6 @@ import java.util.Set;
 public class GameHealthChecker {
     private static final Logger log = LoggerFactory.getLogger(GameHealthChecker.class);
 
-    // Valid hosts for local development (*.localhost)
     private static final Set<String> LOCAL_HOSTS = Set.of(
             "localhost",
             "tictactoe.localhost",
@@ -33,7 +32,6 @@ public class GameHealthChecker {
             "blokus.localhost"
     );
 
-    // Valid hosts for deployed environment (*.ip14.be)
     private static final Set<String> DEPLOYED_HOSTS = Set.of(
             "ip14.be",
             "tictactoe.ip14.be",
@@ -79,14 +77,12 @@ public class GameHealthChecker {
 
     private void checkGameHealth(Game game) {
         try {
-            // Validate the game URL format first
             String gameUrl = game.getGameUrl();
             if (gameUrl == null || gameUrl.isBlank()) {
                 log.info("Game '{}' health check failed: Empty game URL", game.getName());
                 return;
             }
 
-            // Try to parse as URI - will throw exception if completely malformed
             URI gameUri;
             try {
                 gameUri = URI.create(gameUrl);
@@ -95,14 +91,12 @@ public class GameHealthChecker {
                 return;
             }
 
-            // Extract and validate the host
             String gameHost = gameUri.getHost();
             if (gameHost == null || gameHost.isBlank()) {
                 log.info("Game '{}' health check failed: No host in URL '{}'", game.getName(), gameUrl);
                 return;
             }
 
-            // Validate that the host is in the allowed list (local or deployed)
             boolean isValidHost = LOCAL_HOSTS.contains(gameHost) || DEPLOYED_HOSTS.contains(gameHost);
 
             if (!isValidHost) {
@@ -111,27 +105,20 @@ public class GameHealthChecker {
                 return;
             }
 
-            // Validate scheme
             String scheme = gameUri.getScheme();
             if (scheme == null || (!scheme.equals("http") && !scheme.equals("https"))) {
                 log.info("Game '{}' health check failed: Invalid scheme '{}' in URL", game.getName(), scheme);
                 return;
             }
 
-            // Determine health check URL and method based on configuration
             String healthCheckUrl;
             HttpHeaders headers = new HttpHeaders();
 
             if (isLocalDevelopment()) {
-                // For Docker local development: route through nginx-proxy
-                // Use nginx-proxy:80 as the actual target, but set Host header to route correctly
                 healthCheckUrl = proxyUrl + "/actuator/health";
                 headers.set("Host", gameHost);
                 log.debug("Using proxy for health check: {} with Host header: {}", healthCheckUrl, gameHost);
             } else {
-                // For Kubernetes deployment: use the game's public URL directly via ingress
-                // The game URL is already the public URL (e.g., https://go.ip14.be)
-                // Just append /actuator/health to it
                 healthCheckUrl = gameUrl + "/actuator/health";
                 log.debug("Using public URL for health check: {}", healthCheckUrl);
             }
@@ -139,7 +126,6 @@ public class GameHealthChecker {
             HttpEntity<String> entity = new HttpEntity<>(headers);
             var response = restTemplate.exchange(healthCheckUrl, HttpMethod.GET, entity, String.class);
 
-            // Verify we got a successful response
             if (response.getStatusCode().is2xxSuccessful()) {
                 gameCatalogService.updateHeartbeat(game.getGameId());
                 log.info("Game '{}' is healthy (via {})", game.getName(), gameHost);

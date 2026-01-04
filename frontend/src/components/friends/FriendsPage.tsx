@@ -25,11 +25,11 @@ import {
     useDebounce,
     useDeclineFriendRequest,
     useFriends,
+    useNotifyFriendRequestAccepted,
     usePendingRequests,
     useRemoveFriend,
     useSendFriendRequestByUsername,
     useSentRequests,
-    useNotifyFriendRequestAccepted,
 } from '../../hooks';
 import {api} from '../../services/api';
 import type {FriendRequest, FriendWithProfile, SentFriendRequest} from '../../types/friends';
@@ -92,7 +92,7 @@ export function FriendsPage() {
                 );
                 
                 setSearchResults(filteredResults);
-            } catch (error) {
+            } catch {
                 setSearchError('Failed to search users');
                 setSearchResults([]);
             } finally {

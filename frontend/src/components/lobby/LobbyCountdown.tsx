@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { parseServerDate } from '../../utils/date';
+import {useEffect, useState} from 'react';
+import {parseServerDate} from '../../utils/date';
 
 interface LobbyCountdownProps {
     createdAt: string;
@@ -16,7 +16,6 @@ export default function LobbyCountdown({ createdAt, durationSeconds = 60, onExpi
     });
 
     useEffect(() => {
-        // Update immediately on mount/prop changes
         const calculateTimeLeft = () => {
             const createdTimestamp = parseServerDate(createdAt);
             if (!createdTimestamp) return durationSeconds;

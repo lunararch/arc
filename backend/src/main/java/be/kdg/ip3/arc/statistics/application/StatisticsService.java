@@ -7,7 +7,6 @@ import be.kdg.ip3.arc.gamecatalog.domain.AchievementDefinition;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.LobbyRepository;
-import be.kdg.ip3.arc.lobby.infrastructure.lobby.jpa.JpaLobbyRepository;
 import be.kdg.ip3.arc.profile.application.ProfileService;
 import be.kdg.ip3.arc.profile.domain.Profile;
 import be.kdg.ip3.arc.profile.shared.ProfileId;

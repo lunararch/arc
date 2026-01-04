@@ -1,7 +1,10 @@
 package be.kdg.ip3.arc.overlay.events;
 
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 
+@Getter
 public abstract class OverlayEvent {
     private final String sessionId;
     private final String userId;
@@ -13,15 +16,4 @@ public abstract class OverlayEvent {
         this.occurredAt = LocalDateTime.now();
     }
 
-    public String getSessionId() {
-        return sessionId;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public LocalDateTime getOccurredAt() {
-        return occurredAt;
-    }
 }

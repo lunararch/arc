@@ -1,6 +1,8 @@
 package be.kdg.ip3.arc.lobby.exceptions;
 
-public class InviteNotFoundException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
+
+public class InviteNotFoundException extends NotFoundException {
     public InviteNotFoundException(String message) {
         super(message);
     }

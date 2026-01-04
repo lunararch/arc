@@ -1,5 +1,8 @@
 package be.kdg.ip3.arc.overlay.events;
 
+import lombok.Getter;
+
+@Getter
 public class GameContextChangedEvent extends OverlayEvent {
     private final String gameId;
     private final String lobbyId;
@@ -8,13 +11,5 @@ public class GameContextChangedEvent extends OverlayEvent {
         super(sessionId, userId);
         this.gameId = gameId;
         this.lobbyId = lobbyId;
-    }
-
-    public String getGameId() {
-        return gameId;
-    }
-
-    public String getLobbyId() {
-        return lobbyId;
     }
 }

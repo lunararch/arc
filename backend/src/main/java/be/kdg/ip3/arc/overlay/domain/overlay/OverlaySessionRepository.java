@@ -13,11 +13,9 @@ public interface OverlaySessionRepository {
 
     Optional<OverlaySession> findById(LobbyId sessionId);
 
-    Optional<OverlaySession> findActiveByUserId(ProfileId userId);
-
     Optional<OverlaySession> findByUserId(ProfileId userId);
 
-    void delete(OverlaySession session);
+    Optional<OverlaySession> findActiveByUserId(ProfileId userId);
 
-    boolean existsByUserId(ProfileId userId);
+    void delete(OverlaySession session);
 }

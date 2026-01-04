@@ -19,6 +19,7 @@
 ## 📋 Table of Contents
 
 - [Overview](#-overview)
+- [Available Games](#-available-games)
 - [Features](#-features)
 - [Architecture](#-architecture)
 - [Tech Stack](#-tech-stack)
@@ -35,11 +36,62 @@
 
 **Arc** is a digital platform where players can discover and play various web-based board games. The platform emphasizes user-friendliness and stimulates social interaction between players through features like lobbies, chat, achievements, and friend systems.
 
+Arc serves as a central hub for board game enthusiasts, providing a seamless experience from browsing available games to playing with friends or strangers online. The platform handles all the complex infrastructure—authentication, matchmaking, social features, and game management—so game developers can focus on creating great gameplay experiences.
+
 ### Key Highlights
 
 - 🎲 **Open Architecture** - Easily integrate new games into the platform
 - 🤖 **AI Integration** - AI-powered NPCs and chatbot assistance
 - ☁️ **Cloud Ready** - Scalable, secure, and reliable cloud deployment
+- 🔗 **Unified Experience** - Single sign-on, cross-game achievements, and social features
+
+---
+
+## 🎮 Available Games
+
+Arc supports multiple board games, each running as an independent microservice. Here's what's available:
+
+### ⚫ Go (Showcase Game) ⚪
+
+**Go** is our flagship showcase game, demonstrating the full integration capabilities of the Arc platform. This ancient strategy game is one of the oldest board games still played today, originating in China over 4,000 years ago.
+
+| Feature | Description |
+|---------|-------------|
+| **Board Sizes** | 9×9, 13×13, and 19×19 grids |
+| **Scoring Systems** | Chinese and Japanese rules supported |
+| **Handicap System** | Configurable handicap stones for balanced play |
+| **Time Controls** | Multiple time control options for competitive play |
+| **Komi Settings** | Adjustable komi (compensation for white) |
+| **Real-time Play** | WebSocket-based live game updates |
+| **Scoring Phase** | Interactive dead stone marking with both players' agreement |
+
+👉 **[Go Game Repository](../go/)**
+
+### ❌ Tic-Tac-Toe ⭕
+
+The classic game of noughts and crosses, perfect for quick matches and demonstrating basic platform integration.
+
+| Feature | Description |
+|---------|-------------|
+| **Simple Rules** | Easy to learn, quick to play |
+| **AI Opponent** | Play against computer with adjustable difficulty |
+| **Platform Integration** | Full lobby and achievement support |
+
+### 🔴 Connect Four 🟡
+
+The popular vertical strategy game where players try to connect four pieces in a row.
+
+### 🟢 Blokus 🔵
+
+A territory-based puzzle game where players place Tetris-like pieces on the board.
+
+### 🎲 Rolit
+
+A multiplayer strategy game similar to Reversi/Othello but supporting up to 4 players.
+
+### ♟️ Chess
+
+The timeless classic strategy game of kings and queens
 
 ---
 
@@ -63,30 +115,36 @@
 Arc follows a **Monolithic Bounded Context** for the platform with **independently deployable game services**.
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                     nginx-proxy (Port 80)                   │
-│                  Reverse Proxy for Development              │
-└─────────────────────────────────────────────────────────────┘
-                              │
-        ┌─────────────────────┼─────────────────────┐
-        │                     │                     │
-        ▼                     ▼                     ▼
-┌──────────────┐      ┌──────────────┐     ┌──────────────┐
-│   Platform   │      │  Tic-Tac-Toe │     │   Showcase   │
-│   Frontend   │      │   Frontend   │     │   Frontend   │
-└──────────────┘      └──────────────┘     └──────────────┘
-        │                     │                     │
-        ▼                     ▼                     ▼
-┌──────────────┐      ┌──────────────┐     ┌──────────────┐
-│   Platform   │      │  Tic-Tac-Toe │     │   Showcase   │
-│   Backend    │      │   Backend    │     │   Backend    │
-└──────────────┘      └──────────────┘     └──────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           nginx-proxy (Port 80)                             │
+│                        Reverse Proxy for Development                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                      │
+        ┌──────────────┬──────────────┼──────────────┬──────────────┐
+        │              │              │              │              │
+        ▼              ▼              ▼              ▼              ▼
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│   Platform   │ │  Tic-Tac-Toe │ │      Go      │ │    Blokus    │ │     ...      │
+│   Frontend   │ │   Frontend   │ │   Frontend   │ │   Frontend   │ │   Frontend   │
+└──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
+        │              │              │              │              │
+        ▼              ▼              ▼              ▼              ▼
+┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+│   Platform   │ │  Tic-Tac-Toe │ │      Go      │ │    Blokus    │ │     ...      │
+│   Backend    │ │   Backend    │ │   Backend    │ │   Backend    │ │   Backend    │
+└──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
+        │              │              │              │              │
+        ▼              ▼              ▼              ▼              ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              Shared Services                                │
+│     PostgreSQL  │  Redis  │  RabbitMQ  │  Keycloak (SSO)                    │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Core Principles
 
 - **Platform**: Monolithic application handling user management, lobby, achievements, chat, notifications
-- **Games**: Independently deployable microservices
+- **Games**: Independently deployable microservices (Go, Tic-Tac-Toe, Blokus, etc.)
 - **Resilience**: Games continue working if platform goes down
 - **Communication**: Hybrid approach - REST (sync) + RabbitMQ (async events)
 - **Authentication**: Centralized SSO via Keycloak

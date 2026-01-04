@@ -41,10 +41,4 @@ public class JwtAuthenticationFacade implements AuthenticationFacade {
         }
         return jwt.getClaimAsString(claimName);
     }
-    
-    @Override
-    public boolean isAuthenticated() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.isAuthenticated();
-    }
 }

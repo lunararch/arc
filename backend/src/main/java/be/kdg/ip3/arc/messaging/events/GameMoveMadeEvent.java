@@ -1,8 +1,11 @@
 package be.kdg.ip3.arc.messaging.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 
+@Getter
 public class GameMoveMadeEvent {
     private String gameId;
     private String gameType; //"tictactoe", "showcase", "external"
@@ -24,41 +27,20 @@ public class GameMoveMadeEvent {
         this.timestamp = LocalDateTime.now();
     }
 
-    
-    public String getGameId() {
-        return gameId;
-    }
-
     public void setGameId(String gameId) {
         this.gameId = gameId;
-    }
-
-    public String getGameType() {
-        return gameType;
     }
 
     public void setGameType(String gameType) {
         this.gameType = gameType;
     }
 
-    public String getUserId() {
-        return userId;
-    }
-
     public void setUserId(String userId) {
         this.userId = userId;
     }
 
-    public Object getMove() {
-        return move;
-    }
-
     public void setMove(Object move) {
         this.move = move;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
     }
 
     public void setTimestamp(LocalDateTime timestamp) {

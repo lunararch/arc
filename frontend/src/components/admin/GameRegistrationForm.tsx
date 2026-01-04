@@ -53,7 +53,7 @@ export const GameRegistrationForm = () => {
                     } else {
                         reject(new Error('Invalid achievements format. Expected an array or object with "achievements" property'));
                     }
-                } catch (error) {
+                } catch {
                     reject(new Error('Invalid JSON file'));
                 }
             };

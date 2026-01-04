@@ -18,49 +18,49 @@ export function AchievementsWindowContent() {
     const { currentGameId } = useOverlay();
 
     useEffect(() => {
+        const loadAchievements = async () => {
+            try {
+                setLoading(true);
+
+                if (!currentGameId) {
+                    const data = await api.getAchievements();
+                    const displayData: AchievementDisplay[] = data.map(a => ({
+                        code: a.achievementCode,
+                        name: a.achievementCode,
+                        description: a.description || 'Achievement unlocked!',
+                        unlocked: true,
+                        unlockedAt: a.unlockedAt
+                    }));
+                    setAchievements(displayData);
+                } else {
+                    const data = await api.getAchievementsForGame(currentGameId);
+                    const unlockedCodes = new Set(data.unlocked.map(a => a.achievementCode));
+
+                    const displayData: AchievementDisplay[] = data.available.map((achievement: AvailableAchievement) => {
+                        const unlockedAchievement = data.unlocked.find(a => a.achievementCode === achievement.code);
+                        return {
+                            code: achievement.code,
+                            name: achievement.name,
+                            description: achievement.description,
+                            unlocked: unlockedCodes.has(achievement.code),
+                            unlockedAt: unlockedAchievement?.unlockedAt
+                        };
+                    });
+
+                    setAchievements(displayData);
+                }
+
+                setError(null);
+            } catch (err) {
+                console.error('Failed to load achievements:', err);
+                setError('Failed to load achievements');
+            } finally {
+                setLoading(false);
+            }
+        };
+
         loadAchievements();
     }, [currentGameId]);
-
-    const loadAchievements = async () => {
-        try {
-            setLoading(true);
-            
-            if (!currentGameId) {
-                const data = await api.getAchievements();
-                const displayData: AchievementDisplay[] = data.map(a => ({
-                    code: a.achievementCode,
-                    name: a.achievementCode,
-                    description: a.description || 'Achievement unlocked!',
-                    unlocked: true,
-                    unlockedAt: a.unlockedAt
-                }));
-                setAchievements(displayData);
-            } else {
-                const data = await api.getAchievementsForGame(currentGameId);
-                const unlockedCodes = new Set(data.unlocked.map(a => a.achievementCode));
-                
-                const displayData: AchievementDisplay[] = data.available.map((achievement: AvailableAchievement) => {
-                    const unlockedAchievement = data.unlocked.find(a => a.achievementCode === achievement.code);
-                    return {
-                        code: achievement.code,
-                        name: achievement.name,
-                        description: achievement.description,
-                        unlocked: unlockedCodes.has(achievement.code),
-                        unlockedAt: unlockedAchievement?.unlockedAt
-                    };
-                });
-                
-                setAchievements(displayData);
-            }
-            
-            setError(null);
-        } catch (err) {
-            console.error('Failed to load achievements:', err);
-            setError('Failed to load achievements');
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const unlockedCount = achievements.filter(a => a.unlocked).length;
     const totalCount = achievements.length;

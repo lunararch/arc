@@ -33,14 +33,14 @@ public class DbOverlaySessionRepository implements OverlaySessionRepository {
     }
 
     @Override
-    public Optional<OverlaySession> findActiveByUserId(ProfileId userId) {
-        return jpaRepository.findByUserIdAndState(userId.id(), OverlayState.ACTIVE)
+    public Optional<OverlaySession> findByUserId(ProfileId userId) {
+        return jpaRepository.findByUserId(userId.id())
                 .map(JpaOverlaySessionEntity::toDomain);
     }
 
     @Override
-    public Optional<OverlaySession> findByUserId(ProfileId userId) {
-        return jpaRepository.findByUserId(userId.id())
+    public Optional<OverlaySession> findActiveByUserId(ProfileId userId) {
+        return jpaRepository.findByUserIdAndStateNot(userId.id(), OverlayState.CLOSED)
                 .map(JpaOverlaySessionEntity::toDomain);
     }
 
@@ -48,10 +48,5 @@ public class DbOverlaySessionRepository implements OverlaySessionRepository {
     public void delete(OverlaySession session) {
         JpaOverlaySessionEntity entity = JpaOverlaySessionEntity.fromDomain(session);
         jpaRepository.delete(entity);
-    }
-
-    @Override
-    public boolean existsByUserId(ProfileId userId) {
-        return jpaRepository.existsByUserId(userId.id());
     }
 }

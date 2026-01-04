@@ -1,26 +1,26 @@
 import {
+    Alert,
+    Avatar,
     Box,
     Card,
     CardContent,
-    Typography,
-    Grid,
-    Avatar,
-    Stack,
     Chip,
-    Skeleton,
-    Alert,
     Divider,
+    Grid,
     Paper,
+    Skeleton,
+    Stack,
+    Typography,
 } from '@mui/material';
 import {
     EmojiEvents as WinIcon,
-    ThumbDown as LossIcon,
     Handshake as DrawIcon,
     SportsEsports as GamesIcon,
+    ThumbDown as LossIcon,
     TrendingUp as WinRateIcon,
     WorkspacePremium as AchievementIcon,
 } from '@mui/icons-material';
-import type { PlayerStats, GameStats } from '../../types/statistics';
+import type {GameStats, PlayerStats} from '../../types/statistics';
 
 interface PlayerStatsSectionProps {
     stats: PlayerStats | undefined;
@@ -211,7 +211,6 @@ export const PlayerStatsSection = ({
                 Statistics
             </Typography>
 
-            {/* Overall Stats Grid */}
             <Grid container spacing={2} sx={{ mb: 3 }}>
                 <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                     <StatBox
@@ -264,7 +263,6 @@ export const PlayerStatsSection = ({
                 </Grid>
             </Grid>
 
-            {/* Per-Game Stats */}
             {stats.gameStats && stats.gameStats.length > 0 && (
                 <Card sx={{
                     background: 'linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%)',
@@ -287,7 +285,6 @@ export const PlayerStatsSection = ({
                 </Card>
             )}
 
-            {/* Empty State */}
             {(!stats.gameStats || stats.gameStats.length === 0) && stats.totalGamesPlayed === 0 && (
                 <Card sx={{ 
                     p: 4, 

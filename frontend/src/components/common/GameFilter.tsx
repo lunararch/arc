@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
     Box,
     FormControl,
@@ -11,7 +10,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { Search, SwapVert } from '@mui/icons-material';
+import {Search, SwapVert} from '@mui/icons-material';
 
 export type SortOption = 'name' | 'players' | 'price' | 'date';
 export type SortOrder = 'asc' | 'desc';
@@ -103,27 +102,6 @@ export const GameFilter = ({
     );
 };
 
-export const useGameFilter = (initialSortBy: SortOption = 'name') => {
-    const [filterState, setFilterState] = useState<GameFilterState>({
-        searchTerm: '',
-        sortBy: initialSortBy,
-        sortOrder: 'asc',
-    });
-
-    const handlers = {
-        setSearchTerm: (value: string) =>
-            setFilterState((prev) => ({ ...prev, searchTerm: value })),
-        setSortBy: (value: SortOption) =>
-            setFilterState((prev) => ({ ...prev, sortBy: value })),
-        toggleSortOrder: () =>
-            setFilterState((prev) => ({
-                ...prev,
-                sortOrder: prev.sortOrder === 'asc' ? 'desc' : 'asc',
-            })),
-    };
-
-    return [filterState, handlers] as const;
-};
 
 export function filterAndSortGames<T extends { name: string; currentPlayersCount?: number }>(
     games: T[],
@@ -132,7 +110,6 @@ export function filterAndSortGames<T extends { name: string; currentPlayersCount
 ): T[] {
     let filtered = games;
 
-    // Apply search filter
     if (filterState.searchTerm) {
         const searchLower = filterState.searchTerm.toLowerCase();
         filtered = filtered.filter((game) =>
@@ -140,7 +117,7 @@ export function filterAndSortGames<T extends { name: string; currentPlayersCount
         );
     }
 
-    const sorted = [...filtered].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
         let comparison = 0;
 
         if (customSort) {
@@ -160,6 +137,4 @@ export function filterAndSortGames<T extends { name: string; currentPlayersCount
 
         return filterState.sortOrder === 'asc' ? comparison : -comparison;
     });
-
-    return sorted;
 }

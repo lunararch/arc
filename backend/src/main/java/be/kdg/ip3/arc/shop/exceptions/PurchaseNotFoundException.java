@@ -1,10 +1,11 @@
 package be.kdg.ip3.arc.shop.exceptions;
 
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
 import be.kdg.ip3.arc.shop.shared.PurchaseId;
 
-public class PurchaseNotFoundException extends RuntimeException {
+public class PurchaseNotFoundException extends NotFoundException {
     public PurchaseNotFoundException(PurchaseId purchaseId) {
-        super("Purchase not found: " + purchaseId);
+        super("Purchase", purchaseId.toString());
     }
 
     public PurchaseNotFoundException(String type, String value) {

@@ -28,16 +28,9 @@ public class DbFriendshipRepository implements FriendshipRepository {
         return jpaFriendshipRepository.save(entity).toDomain();
     }
 
-
     @Override
     public Optional<Friendship> findById(FriendshipId friendshipId) {
         return jpaFriendshipRepository.findById(friendshipId.id()).map(JpaFriendshipEntity::toDomain);
-    }
-
-    @Override
-    public Optional<Friendship> findByRequesterIdAndAddresseeId(ProfileId requesterId, ProfileId addresseeId) {
-        return jpaFriendshipRepository.findByRequesterIdAndAddresseeId(requesterId.id(), addresseeId.id())
-                .map(JpaFriendshipEntity::toDomain);
     }
 
     @Override
@@ -78,10 +71,5 @@ public class DbFriendshipRepository implements FriendshipRepository {
     public void delete(Friendship friendship) {
         JpaFriendshipEntity entity = JpaFriendshipEntity.fromDomain(friendship);
         jpaFriendshipRepository.delete(entity);
-    }
-
-    @Override
-    public boolean existsFriendshipBetweenUsers(ProfileId userId1, ProfileId userId2) {
-        return jpaFriendshipRepository.existsFriendshipBetweenUsers(userId1.id(), userId2.id());
     }
 }

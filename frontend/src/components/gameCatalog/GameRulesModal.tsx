@@ -5,7 +5,7 @@ import IconButton from '@mui/material/IconButton';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
-import {MarkdownRenderer} from '../common/MarkdownRenderer';
+import {MarkdownRenderer} from '../common';
 
 interface Props {
     open: boolean;

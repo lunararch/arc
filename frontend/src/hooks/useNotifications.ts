@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react';
+import {useEffect, useRef} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import { useNotifications } from '../context/NotificationContext';
-import { friendsApi } from '../services/friendsApi';
-
-const NOTIFICATION_POLL_INTERVAL = 10000;
+import {useNotifications} from '../context/NotificationContext';
+import {friendsApi} from '../services/friendsApi';
+import {NOTIFICATION_POLL_INTERVAL} from "../constants";
 
 export function useFriendNotifications() {
   const { showNotification } = useNotifications();

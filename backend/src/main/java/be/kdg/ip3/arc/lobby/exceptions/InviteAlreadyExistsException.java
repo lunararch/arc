@@ -1,7 +1,9 @@
 package be.kdg.ip3.arc.lobby.exceptions;
 
-public class InviteAlreadyExistsException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.ConflictException;
+
+public class InviteAlreadyExistsException extends ConflictException {
     public InviteAlreadyExistsException(String message) {
-        super(message);
+        super(message, "INVITE_ALREADY_EXISTS");
     }
 }

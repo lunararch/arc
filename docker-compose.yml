@@ -397,7 +397,6 @@ services:
       EXTERNAL_RABBITMQ_PORT: '5672'
       EXTERNAL_RABBITMQ_USER: 'user'
       EXTERNAL_RABBITMQ_PASSWORD: 'password'
-      #     TODO deze mag weg denk ik maar not sure en too lazy to test
       CHESS_REGISTRATION_ID: '8496c496-a884-48ed-9bb3-7c3aa50fb8ca'
       KEYCLOAK_AUTH_SERVER_URL: http://keycloak:8080
       ARC_PLATFORM_URL: http://platform-backend:8081

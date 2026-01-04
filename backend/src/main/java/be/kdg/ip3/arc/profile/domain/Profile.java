@@ -116,12 +116,6 @@ public class Profile {
         this.updatedAt = ArcDateTime.now();
     }
 
-    public void clearAvatarUrl() {
-        this.avatarUrl = null;
-        updatedAt();
-    }
-
-
     public void makeBioPublic(boolean bioPublic) {
         this.bioPublic = bioPublic;
         updatedAt();

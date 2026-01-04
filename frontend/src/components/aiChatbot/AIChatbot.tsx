@@ -1,38 +1,39 @@
-import { useState, useRef, useEffect } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
-    Box,
-    Paper,
-    Typography,
-    TextField,
-    IconButton,
     Avatar,
-    Fab,
-    Slide,
+    Box,
     CircularProgress,
     Collapse,
     Divider,
+    Fab,
+    FormControl,
+    IconButton,
+    InputLabel,
     List,
     ListItem,
     ListItemText,
-    Tooltip,
-    Select,
     MenuItem,
-    FormControl,
-    InputLabel,
+    Paper,
+    Select,
+    type SelectChangeEvent,
+    Slide,
+    TextField,
+    Tooltip,
+    Typography,
 } from '@mui/material';
 import {
     Chat as ChatIcon,
     Close as CloseIcon,
-    Send as SendIcon,
-    ExpandMore as ExpandMoreIcon,
     ExpandLess as ExpandLessIcon,
-    SmartToy as BotIcon,
+    ExpandMore as ExpandMoreIcon,
     Person as PersonIcon,
+    Send as SendIcon,
+    SmartToy as BotIcon,
 } from '@mui/icons-material';
-import { aiChatbotApi } from '../../services/aiChatbotApi';
-import { api, type GameCatalogEntry } from '../../services/api';
-import type { ChatbotMessage, ChatbotSource } from '../../types/aiChatbot';
-import { useAuth } from '../../context/AuthContext';
+import {aiChatbotApi} from '../../services/aiChatbotApi';
+import {api, type GameCatalogEntry} from '../../services/api';
+import type {ChatbotMessage, ChatbotSource} from '../../types/aiChatbot';
+import {useAuth} from '../../context/AuthContext';
 
 interface AIChatbotProps {
     teamNumber?: number;
@@ -59,22 +60,21 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
         if (isOpen) {
             setTimeout(() => inputRef.current?.focus(), 100);
             if (games.length === 0 && !loadingGames) {
-                loadGames();
+                const loadGamesData = async () => {
+                    setLoadingGames(true);
+                    try {
+                        const allGames = await api.getActiveGames();
+                        setGames(allGames);
+                    } catch (err) {
+                        console.error('Failed to load games:', err);
+                    } finally {
+                        setLoadingGames(false);
+                    }
+                };
+                loadGamesData();
             }
         }
-    }, [isOpen]);
-
-    const loadGames = async () => {
-        setLoadingGames(true);
-        try {
-            const allGames = await api.getActiveGames();
-            setGames(allGames);
-        } catch (error) {
-            console.error('Failed to load games:', error);
-        } finally {
-            setLoadingGames(false);
-        }
-    };
+    }, [isOpen, games.length, loadingGames]);
 
     const toggleSourceExpanded = (messageId: string) => {
         setExpandedSources(prev => {
@@ -411,7 +411,7 @@ export function AIChatbot({ teamNumber = 19 }: AIChatbotProps) {
                             <Select
                                 value={selectedGame}
                                 label="Game Context"
-                                onChange={(e: any) => setSelectedGame(e.target.value)}
+                                onChange={(e: SelectChangeEvent) => setSelectedGame(e.target.value)}
                                 disabled={loadingGames}
                                 sx={{
                                     borderRadius: 2,

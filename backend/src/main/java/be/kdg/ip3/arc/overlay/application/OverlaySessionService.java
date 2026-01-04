@@ -27,8 +27,7 @@ public class OverlaySessionService {
     public OverlaySession getOrCreateSession(ProfileId userId) {
         log.info("Getting or creating overlay session for user {}", userId);
 
-        return sessionRepository.findByUserId(userId)
-                .filter(session -> !session.isClosed())
+        return sessionRepository.findActiveByUserId(userId)
                 .orElseGet(() -> {
                     OverlaySession newSession = new OverlaySession(userId);
                     return sessionRepository.save(newSession);
@@ -112,10 +111,6 @@ public class OverlaySessionService {
         return findSessionByUserId(userId);
     }
 
-    public OverlaySession getSessionById(LobbyId sessionId) {
-        return sessionRepository.findById(sessionId)
-                .orElseThrow(() -> OverlaySessionNotFoundException.forSessionId(sessionId));
-    }
 
     public void recordActivity(ProfileId userId) {
         sessionRepository.findByUserId(userId).ifPresent(session -> {
@@ -125,8 +120,7 @@ public class OverlaySessionService {
     }
 
     private OverlaySession findSessionByUserId(ProfileId userId) {
-        return sessionRepository.findByUserId(userId)
-                .filter(session -> !session.isClosed())
+        return sessionRepository.findActiveByUserId(userId)
                 .orElseThrow(() -> OverlaySessionNotFoundException.forUserId(userId));
     }
 }

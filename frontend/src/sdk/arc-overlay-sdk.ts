@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
 
-
 export interface OverlayMessage<T extends string = string, P = unknown> {
     readonly type: T;
     readonly payload: P;
@@ -366,18 +365,3 @@ export function useArcOverlay(config: UseArcOverlayConfig): UseArcOverlayResult 
         exitGame,
     };
 }
-
-// let globalSdkInstance: ArcOverlaySDK | null = null;
-//
-// export function initArcOverlay(config: ArcOverlaySDKConfig): ArcOverlaySDK {
-//     if (globalSdkInstance) {
-//         globalSdkInstance.disconnect();
-//     }
-//     globalSdkInstance = new ArcOverlaySDK(config);
-//     globalSdkInstance.connect();
-//     return globalSdkInstance;
-// }
-//
-// export function getArcOverlay(): ArcOverlaySDK | null {
-//     return globalSdkInstance;
-// }

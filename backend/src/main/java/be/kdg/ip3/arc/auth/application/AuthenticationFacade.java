@@ -7,6 +7,4 @@ public interface AuthenticationFacade {
     String getCurrentUsername();
 
     String getClaimAsString(String claimName);
-
-    boolean isAuthenticated();
 }

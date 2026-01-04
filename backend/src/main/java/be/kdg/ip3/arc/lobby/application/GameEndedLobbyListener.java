@@ -1,8 +1,6 @@
 package be.kdg.ip3.arc.lobby.application;
 
-import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
-import be.kdg.ip3.arc.lobby.infrastructure.redis.GameCatalogMappingService;
 import be.kdg.ip3.arc.lobby.shared.LobbyFacade;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.messaging.events.internal.PlatformGameEndedEvent;
@@ -19,12 +17,9 @@ public class GameEndedLobbyListener {
     private static final Logger log = LoggerFactory.getLogger(GameEndedLobbyListener.class);
 
     private final LobbyFacade lobbyFacade;
-    private final GameCatalogMappingService catalogMappingService;
 
-    public GameEndedLobbyListener(LobbyFacade lobbyFacade,
-                                  GameCatalogMappingService catalogMappingService) {
+    public GameEndedLobbyListener(LobbyFacade lobbyFacade) {
         this.lobbyFacade = lobbyFacade;
-        this.catalogMappingService = catalogMappingService;
     }
 
     @EventListener

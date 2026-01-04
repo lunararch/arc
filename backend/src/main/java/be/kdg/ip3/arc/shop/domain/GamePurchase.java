@@ -94,13 +94,6 @@ public class GamePurchase {
         this.status = PurchaseStatus.FAILED;
     }
 
-    public void refund() {
-        if (this.status != PurchaseStatus.COMPLETED) {
-            throw new IllegalStateException("Cannot refund a purchase that is not completed");
-        }
-        this.status = PurchaseStatus.REFUNDED;
-    }
-
     public boolean isCompleted() {
         return this.status == PurchaseStatus.COMPLETED;
     }

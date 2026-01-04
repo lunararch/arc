@@ -11,11 +11,7 @@ public interface StoreItemRepository {
 
     Optional<StoreItem> findById(StoreItemId id);
 
-    List<StoreItem> findAll();
-
     List<StoreItem> findAllActive();
-
-    List<StoreItem> findByCategory(StoreItemCategory category);
 
     List<StoreItem> findActiveByCategoryOrderBySortOrder(StoreItemCategory category);
 

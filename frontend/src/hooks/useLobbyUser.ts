@@ -1,6 +1,5 @@
 import {useProfile} from './useProfile';
 
-
 export function useCurrentUserId() {
     const {data: profile} = useProfile();
 

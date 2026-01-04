@@ -8,10 +8,10 @@ import {
     Gamepad,
     History,
     Inventory,
+    KeyboardArrowDown,
     People,
     ShoppingBag,
     Store,
-    KeyboardArrowDown,
 } from '@mui/icons-material';
 import {useAuth} from './context/AuthContext';
 import {GameCatalog} from './components/gameCatalog/GameCatalog';
@@ -26,7 +26,7 @@ import {
     TransactionHistoryPage,
     WalletDisplay
 } from './components/achievementStore';
-import {AvatarWithFrame} from './components/common/AvatarWithFrame';
+import {AvatarWithFrame, ThemeSwitcher} from './components/common';
 import LobbyPage from './pages/Lobby';
 import LobbyDetail from './components/lobby/LobbyDetail';
 import ChatPage from './pages/ChatPage';
@@ -34,7 +34,6 @@ import {useFriendNotifications, useProfile} from './hooks';
 import {GameHost, Overlay} from './components/overlay';
 import {useOverlay} from './context/OverlayContext';
 import {useActiveGame} from './context/ActiveGameContext';
-import {ThemeSwitcher} from './components/common/ThemeSwitcher';
 import {AIChatbot} from './components/aiChatbot';
 
 function LobbyDetailRoute() {

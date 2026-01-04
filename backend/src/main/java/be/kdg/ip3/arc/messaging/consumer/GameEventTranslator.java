@@ -64,7 +64,7 @@ public class GameEventTranslator {
             List<Lobby> lobbies = lobbyFacade.getLobbiesForGame(GameId.of(gameId), null);
             if (lobbies != null && !lobbies.isEmpty()) {
                 log.debug("Found lobby by catalog gameId {}: {}", gameId, lobbies.get(0).getLobbyId());
-                return lobbies.get(0).getLobbyId();
+                return lobbies.getFirst().getLobbyId();
             }
         } catch (Exception e) {
             log.debug("Error finding lobby by catalog gameId {}: {}", gameId, e.getMessage());

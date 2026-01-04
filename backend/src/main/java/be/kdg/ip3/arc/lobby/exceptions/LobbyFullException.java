@@ -1,7 +1,9 @@
 package be.kdg.ip3.arc.lobby.exceptions;
 
-public class LobbyFullException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.ConflictException;
+
+public class LobbyFullException extends ConflictException {
     public LobbyFullException(String message) {
-        super(message);
+        super(message, "LOBBY_FULL");
     }
 }

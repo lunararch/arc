@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import java.time.ZoneId;
 import java.util.Objects;
 
-
 @Getter
 @AggregateRoot
 public class OverlaySession {
@@ -124,17 +123,6 @@ public class OverlaySession {
         log.debug("Chat window toggled to {} for session {}", chatWindowOpen, sessionId.id());
     }
 
-    public void openChatWindow() {
-        ensureOverlayIsActive();
-        this.chatWindowOpen = true;
-        this.lastActivityAt = ArcDateTime.now();
-    }
-
-    public void closeChatWindow() {
-        this.chatWindowOpen = false;
-        this.lastActivityAt = ArcDateTime.now();
-    }
-
     public void toggleFriendsWindow() {
         ensureOverlayIsActive();
         this.friendsWindowOpen = !this.friendsWindowOpen;
@@ -142,33 +130,11 @@ public class OverlaySession {
         log.debug("Friends window toggled to {} for session {}", friendsWindowOpen, sessionId.id());
     }
 
-    public void openFriendsWindow() {
-        ensureOverlayIsActive();
-        this.friendsWindowOpen = true;
-        this.lastActivityAt = ArcDateTime.now();
-    }
-
-    public void closeFriendsWindow() {
-        this.friendsWindowOpen = false;
-        this.lastActivityAt = ArcDateTime.now();
-    }
-
     public void toggleGameInfoWindow() {
         ensureOverlayIsActive();
         this.gameInfoWindowOpen = !this.gameInfoWindowOpen;
         this.lastActivityAt = ArcDateTime.now();
         log.debug("Game info window toggled to {} for session {}", gameInfoWindowOpen, sessionId.id());
-    }
-
-    public void openGameInfoWindow() {
-        ensureOverlayIsActive();
-        this.gameInfoWindowOpen = true;
-        this.lastActivityAt = ArcDateTime.now();
-    }
-
-    public void closeGameInfoWindow() {
-        this.gameInfoWindowOpen = false;
-        this.lastActivityAt = ArcDateTime.now();
     }
 
     public void putUserTimezone(ZoneId timezone) {

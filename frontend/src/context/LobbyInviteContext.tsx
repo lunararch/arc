@@ -84,7 +84,6 @@ export function LobbyInviteProvider({children}: LobbyInviteProviderProps) {
             declineMutation.mutate(currentInvite.id, {
                 onSuccess: () => {
                     setCurrentInvite(null);
-                    // Check if there are more pending invites to show
                     const nextInvite = pendingInvites?.find(
                         invite => !shownInviteIds.current.has(invite.id)
                     );

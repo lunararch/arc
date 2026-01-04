@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import {useState} from 'react';
+import type {GameFilterState, SortOption} from "../components/common";
 
 export interface GameFilters {
     filter: 'all' | 'active';
@@ -18,6 +19,32 @@ export interface GameFiltersActions {
     setCurrentPage: (page: number) => void;
     setPageSize: (pageSize: number) => void;
 }
+
+
+export const useGameFilter = (initialSortBy: SortOption = 'name') => {
+    const [filterState, setFilterState] = useState<GameFilterState>({
+        searchTerm: '',
+        sortBy: initialSortBy,
+        sortOrder: 'asc',
+    });
+
+    const handlers = {
+        setSearchTerm: (value: string) =>
+            setFilterState((prev) => ({...prev, searchTerm: value})),
+        setSortBy: (value: SortOption) =>
+            setFilterState((prev) => ({...prev, sortBy: value})),
+        toggleSortOrder: () =>
+            setFilterState((prev) => ({
+                ...prev,
+                sortOrder: prev.sortOrder === 'asc' ? 'desc' : 'asc',
+            })),
+    };
+
+    return [filterState, handlers] as const;
+};
+
+
+
 
 export function useGameFilters(): [GameFilters, GameFiltersActions] {
     const [filter, setFilter] = useState<'all' | 'active'>('all');

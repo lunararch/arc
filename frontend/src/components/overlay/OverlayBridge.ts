@@ -197,7 +197,6 @@ export class OverlayBridge {
     this.config.onGameReady?.(payload.gameId, payload.gameName);
   }
 
-  //TODO hardcoded localhost/ip
   private isAllowedOrigin(origin: string): boolean {
       if (origin.includes('localhost') || origin.includes('ip14')) {
       return true;
@@ -240,7 +239,10 @@ export function useOverlayBridge(
   const [gameInfo, setGameInfo] = useState<{ gameId: string; gameName: string } | null>(null);
   
   const callbacksRef = useRef(options);
-  callbacksRef.current = options;
+
+    useEffect(() => {
+        callbacksRef.current = options;
+    });
 
   useEffect(() => {
     if (bridgeRef.current) {
@@ -297,10 +299,11 @@ export function useOverlayBridge(
   }, []);
 
   useEffect(() => {
-    if (bridgeRef.current && options.iframeRef.current) {
-      bridgeRef.current.updateIframe(options.iframeRef.current);
+      const iframe = options.iframeRef.current;
+      if (bridgeRef.current && iframe) {
+          bridgeRef.current.updateIframe(iframe);
     }
-  }, [options.iframeRef.current]);
+  });
 
     const notifyOverlayVisibility = (isVisible: boolean) => {
     bridgeRef.current?.notifyOverlayVisibility(isVisible);
