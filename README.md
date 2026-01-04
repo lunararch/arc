@@ -65,7 +65,7 @@ Arc supports multiple board games, each running as an independent microservice. 
 | **Real-time Play** | WebSocket-based live game updates |
 | **Scoring Phase** | Interactive dead stone marking with both players' agreement |
 
-👉 **[Go Game Repository](../go/)**
+👉 **[Go](../go/README.md)**
 
 ### ❌ Tic-Tac-Toe ⭕
 
@@ -77,17 +77,25 @@ The classic game of noughts and crosses, perfect for quick matches and demonstra
 | **AI Opponent** | Play against computer with adjustable difficulty |
 | **Platform Integration** | Full lobby and achievement support |
 
+👉 **[Tic-Tac-Toe](../tic-tac-toe/README.md)**
+
 ### 🔴 Connect Four 🟡
 
 The popular vertical strategy game where players try to connect four pieces in a row.
+
+👉  **[Connect Four](../showcase-game/README.md)**
 
 ### 🟢 Blokus 🔵
 
 A territory-based puzzle game where players place Tetris-like pieces on the board.
 
+👉  **[Blokus](../blokus/README.md)**
+
 ### 🎲 Rolit
 
 A multiplayer strategy game similar to Reversi/Othello but supporting up to 4 players.
+
+👉  **[README.md](../rolit/README.md)**
 
 ### ♟️ Chess
 
