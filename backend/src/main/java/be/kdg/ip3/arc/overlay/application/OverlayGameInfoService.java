@@ -28,8 +28,7 @@ public class OverlayGameInfoService {
     public OverlayGameInfo getGameInfo(ProfileId userId) {
         log.debug("Getting game info for user {}", userId);
 
-        OverlaySession session = sessionRepository.findByUserId(userId)
-                .filter(s -> !s.isClosed())
+        OverlaySession session = sessionRepository.findActiveByUserId(userId)
                 .orElseThrow(() -> OverlaySessionNotFoundException.forUserId(userId));
 
         if (!session.isInGame()) {

@@ -6,7 +6,7 @@ import {useOverlayBridge} from './OverlayBridge';
 import {getKeycloak} from '../../keycloak';
 import {friendsApi} from '../../services/friendsApi';
 import {NotificationPopupContainer} from '../notifications';
-import {useProfile} from '../../hooks/useProfile';
+import {useProfile} from '../../hooks';
 
 let lastVisibilityState: boolean | null = null;
 
@@ -118,8 +118,8 @@ export function GameHost({
         { achievementId, achievementName: name, gameName }
       );
     },
-      onChatMessageSend: (_message, _recipientId) => {
-
+      onChatMessageSend: () => {
+          // No-op: chat messages handled elsewhere
     },
     onGameStateChanged: (state) => {
       if (state === 'YOUR_TURN') {

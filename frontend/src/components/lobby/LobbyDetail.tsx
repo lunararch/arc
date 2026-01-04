@@ -34,7 +34,6 @@ import {useActiveGame} from '../../context/ActiveGameContext';
 import PlayerName from './PlayerName';
 import formatLobbyTitle from './lobbyUtils';
 import PlayerAvatar from './PlayerAvatar';
-import GameMoveViewer from './GameMoveViewer';
 
 interface LobbyDetailProps {
     lobbyId: string;
@@ -286,13 +285,6 @@ export default function LobbyDetail({lobbyId, onBack}: LobbyDetailProps) {
                                     Finished at {new Date(lobby.endedAt).toLocaleString()}
                                 </Typography>
                             )}
-                            <Box mt={2}>
-                                <GameMoveViewer
-                                    gameId={lobby.lobbyId}
-                                    fallbackId={lobby.lobbyId}
-                                    gameType={lobby.gameId}
-                                />
-                            </Box>
                         </CardContent>
                     </Card>
                 )}

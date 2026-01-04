@@ -13,8 +13,6 @@ public interface FriendshipRepository {
 
     Optional<Friendship> findById(FriendshipId friendshipId);
 
-    Optional<Friendship> findByRequesterIdAndAddresseeId(ProfileId requesterId, ProfileId addresseeId);
-
     Optional<Friendship> findFriendshipBetweenUsers(ProfileId userId1, ProfileId userId2);
 
     List<Friendship> findAllByUserId(ProfileId userId);
@@ -26,6 +24,4 @@ public interface FriendshipRepository {
     List<Friendship> findSentPendingRequestsByUser(ProfileId userId);
 
     void delete(Friendship friendship);
-
-    boolean existsFriendshipBetweenUsers(ProfileId userId1, ProfileId userId2);
 }

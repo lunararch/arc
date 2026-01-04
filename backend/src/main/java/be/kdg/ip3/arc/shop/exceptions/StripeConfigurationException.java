@@ -1,7 +1,9 @@
 package be.kdg.ip3.arc.shop.exceptions;
 
-public class StripeConfigurationException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.ServiceUnavailableException;
+
+public class StripeConfigurationException extends ServiceUnavailableException {
     public StripeConfigurationException(String message) {
-        super(message);
+        super("Payment processing is not available");
     }
 }

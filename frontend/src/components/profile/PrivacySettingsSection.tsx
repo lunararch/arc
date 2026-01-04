@@ -12,7 +12,7 @@ import {
     Typography,
 } from '@mui/material';
 import {Lock, Public} from '@mui/icons-material';
-import {usePrivacySettings, useUpdatePrivacySettings} from '../../hooks/useProfile';
+import {usePrivacySettings, useUpdatePrivacySettings} from '../../hooks';
 import type {PrivacySettings} from '../../types/profile';
 
 interface PrivacySettingRowProps {
@@ -64,7 +64,6 @@ export function PrivacySettingsSection() {
     const {data: settings, isLoading, error} = usePrivacySettings();
     const {mutateAsync: updateSettings, isPending: saving} = useUpdatePrivacySettings();
     const [localSettings, setLocalSettings] = useState<PrivacySettings | null>(null);
-    const [hasChanges, setHasChanges] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [saveSuccess, setSaveSuccess] = useState(false);
 
@@ -74,14 +73,11 @@ export function PrivacySettingsSection() {
         }
     }, [settings]);
 
-    useEffect(() => {
-        if (settings && localSettings) {
-            const changed = Object.keys(settings).some(
-                key => settings[key as keyof PrivacySettings] !== localSettings[key as keyof PrivacySettings]
-            );
-            setHasChanges(changed);
-        }
-    }, [settings, localSettings]);
+    const hasChanges = settings && localSettings
+        ? Object.keys(settings).some(
+            key => settings[key as keyof PrivacySettings] !== localSettings[key as keyof PrivacySettings]
+        )
+        : false;
 
     const handleChange = (key: keyof PrivacySettings) => (value: boolean) => {
         if (localSettings) {
@@ -95,7 +91,6 @@ export function PrivacySettingsSection() {
         if (localSettings) {
             try {
                 await updateSettings(localSettings);
-                setHasChanges(false);
                 setSaveSuccess(true);
                 setSaveError(null);
             } catch (err) {
@@ -108,7 +103,6 @@ export function PrivacySettingsSection() {
     const handleReset = () => {
         if (settings) {
             setLocalSettings(settings);
-            setHasChanges(false);
             setSaveSuccess(false);
             setSaveError(null);
         }

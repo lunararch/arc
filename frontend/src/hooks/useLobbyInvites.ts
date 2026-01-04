@@ -1,7 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import {lobbyInviteApi} from '../services/lobbyInviteApi';
-
-const INVITE_REFETCH_INTERVAL = 10000;
+import {INVITE_REFETCH_INTERVAL} from "../constants";
 
 export function useMyPendingInvites() {
     return useQuery({

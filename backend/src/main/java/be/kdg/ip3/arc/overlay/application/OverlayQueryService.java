@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 @Service
 @Transactional
 public class OverlayQueryService {
@@ -31,34 +30,14 @@ public class OverlayQueryService {
 
     public OverlayState getOverlayState(ProfileId userId) {
         log.debug("Getting overlay state for user {}", userId);
-        
-        OverlaySession session = sessionRepository.findByUserId(userId)
-                .filter(s -> !s.isClosed())
+
+        OverlaySession session = sessionRepository.findActiveByUserId(userId)
                 .orElseThrow(() -> OverlaySessionNotFoundException.forUserId(userId));
 
         OverlayClock clock = clockService.getCurrentTime(session.getUserTimezone());
         OverlayGameInfo gameInfo = gameInfoService.getGameInfo(userId);
 
         return new OverlayState(session, clock, gameInfo);
-    }
-
-    public OverlaySession getSession(ProfileId userId) {
-        return sessionRepository.findByUserId(userId)
-                .filter(s -> !s.isClosed())
-                .orElseThrow(() -> OverlaySessionNotFoundException.forUserId(userId));
-    }
-
-    public boolean hasActiveSession(ProfileId userId) {
-        return sessionRepository.findByUserId(userId)
-                .filter(s -> !s.isClosed())
-                .isPresent();
-    }
-
-    public boolean isOverlayVisible(ProfileId userId) {
-        return sessionRepository.findByUserId(userId)
-                .filter(s -> !s.isClosed())
-                .map(OverlaySession::isActive)
-                .orElse(false);
     }
 
     public record OverlayState(

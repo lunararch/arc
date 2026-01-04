@@ -1,7 +1,9 @@
 package be.kdg.ip3.arc.favorites.exceptions;
 
-public class GameAlreadyFavoritedException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.ConflictException;
+
+public class GameAlreadyFavoritedException extends ConflictException {
     public GameAlreadyFavoritedException(String message) {
-        super(message);
+        super(message, "GAME_ALREADY_FAVORITED");
     }
 }

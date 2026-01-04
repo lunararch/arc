@@ -37,16 +37,13 @@ public class GameEventConsumer {
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_MOVE_MADE_QUEUE)
     public void handleMoveMade(GameMoveMadeEvent event) {
         log.debug("move_made received for gameId={}", event.getGameId());
-        // Future: delegate to a spectator/move tracker service
     }
 
     @RabbitListener(queues = RabbitMQTopology.PLATFORM_GAME_ENDED_QUEUE)
     public void handleGameEnded(GameEndedEvent event) {
         log.debug("game_ended received for gameId={}", event.getGameId());
         try {
-//            // Update lobby status to COMPLETED
             orchestrator.processGameEnded(event);
-//            // Translate and publish for notifications
             eventTranslator.translateAndPublish(event);
         } catch (Exception ex) {
             log.error("Failed processing game ended for {}: {}", event.getGameId(), ex.getMessage());

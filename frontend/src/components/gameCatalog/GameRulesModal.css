@@ -36,7 +36,6 @@
 }
 
 .rules-modal__content {
-  /* allow wrapping while preserving paragraphs */
   white-space: pre-wrap;
 }
 

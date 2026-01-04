@@ -271,7 +271,6 @@ public class Lobby {
         if (endedAt != null) {
             throw new IllegalStateException("Lobby has already been completed");
         }
-        // Allow AI players to be winners/losers even if not in participant list
         boolean winnerIsAI = winnerId != null && winnerId.id().toUpperCase().startsWith("AI");
         boolean loserIsAI = loserId != null && loserId.id().toUpperCase().startsWith("AI");
         
@@ -343,10 +342,6 @@ public class Lobby {
             readyParticipantIds.remove(userId);
             this.readyStartTime = null;
         }
-    }
-
-    public boolean isPlayerReady(ProfileId userId) {
-        return readyParticipantIds.contains(userId);
     }
 
     public boolean areAllPlayersReady() {

@@ -42,10 +42,10 @@ public class JpaGamePurchaseEntity {
     @Column(name = "status", nullable = false)
     private PurchaseStatus status;
 
-    @Column(name = "stripe_session_id", length = 255)
+    @Column(name = "stripe_session_id")
     private String stripeSessionId;
 
-    @Column(name = "stripe_payment_intent_id", length = 255)
+    @Column(name = "stripe_payment_intent_id")
     private String stripePaymentIntentId;
 
     @Column(name = "created_at", nullable = false)

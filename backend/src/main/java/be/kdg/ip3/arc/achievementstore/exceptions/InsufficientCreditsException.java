@@ -1,12 +1,14 @@
 package be.kdg.ip3.arc.achievementstore.exceptions;
 
-public class InsufficientCreditsException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.BadRequestException;
+
+public class InsufficientCreditsException extends BadRequestException {
 
     private final int balance;
     private final int required;
 
     public InsufficientCreditsException(int balance, int required) {
-        super("Insufficient credits. Balance: " + balance + ", Required: " + required);
+        super("Insufficient credits. Balance: " + balance + ", Required: " + required, "INSUFFICIENT_CREDITS");
         this.balance = balance;
         this.required = required;
     }

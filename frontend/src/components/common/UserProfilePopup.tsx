@@ -1,8 +1,7 @@
 import {useState} from 'react';
 import {Avatar, Box, Button, CircularProgress, Popover, Stack, Typography,} from '@mui/material';
 import {Person, PersonAdd} from '@mui/icons-material';
-import {usePublicProfile} from '../../hooks/useProfile';
-import {useSendFriendRequest} from '../../hooks';
+import {usePublicProfile, useSendFriendRequest} from '../../hooks';
 import {friendsApi} from '../../services/friendsApi';
 import {useQuery} from '@tanstack/react-query';
 

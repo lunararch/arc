@@ -1,7 +1,9 @@
 package be.kdg.ip3.arc.lobby.exceptions;
 
-public class NotFriendsException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.BadRequestException;
+
+public class NotFriendsException extends BadRequestException {
     public NotFriendsException(String message) {
-        super(message);
+        super(message, "NOT_FRIENDS");
     }
 }

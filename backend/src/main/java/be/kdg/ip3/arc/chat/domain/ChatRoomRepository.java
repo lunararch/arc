@@ -22,6 +22,4 @@ public interface ChatRoomRepository {
     Optional<ChatRoom> findDirectChatBetween(ProfileId user1Id, ProfileId user2Id);
 
     void delete(ChatRoom chatRoom);
-
-    boolean existsById(ChatRoomId id);
 }

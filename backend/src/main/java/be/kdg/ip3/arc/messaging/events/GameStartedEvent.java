@@ -1,9 +1,12 @@
 package be.kdg.ip3.arc.messaging.events;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Getter
 public class GameStartedEvent {
     private String gameId;
     private String gameType;
@@ -23,34 +26,18 @@ public class GameStartedEvent {
         this.timestamp = LocalDateTime.now();
     }
 
-    public String getGameId() {
-        return gameId;
-    }
-    
     public void assignGameId(String gameId) {
         this.gameId = gameId;
     }
-    
-    public String getGameType() {
-        return gameType;
-    }
-    
+
     public void assignGameType(String gameType) {
         this.gameType = gameType;
     }
 
-    public List<String> getPlayerIds() {
-        return playerIds;
-    }
-    
     public void assignPlayerIds(List<String> playerIds) {
         this.playerIds = playerIds;
     }
-    
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-    
+
     public void assignTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }

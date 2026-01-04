@@ -1,0 +1,1063 @@
+openapi: 3.1.0
+info:
+  title: ARC Platform - External Game Integration API
+  description: |
+    # ARC Platform API for External Game Developers
+
+    Welcome to the ARC Platform API documentation. This API enables external game developers to 
+    integrate their games into the ARC multi-game platform using the **Conformist** context mapping 
+    technique combined with **Open Host Service** (REST API) and **Published Language** (RabbitMQ events) patterns.
+
+    ## Domain-Driven Design Context
+
+    As an external game developer, you are a **downstream bounded context** integrating with the ARC platform 
+    (upstream). We apply the **Conformist** pattern, meaning you must conform to our published interfaces:
+
+    1. **Open Host Service (OHS)**: Our REST API endpoints
+    2. **Published Language (PL)**: Our RabbitMQ message schemas
+
+    This eliminates the need for an Anti-Corruption Layer (ACL) on the platform side, as all external games 
+    speak the same language defined by ARC.
+
+    ## Integration Methods
+
+    ### REST API
+    - Game Registration & Health Checks
+    - Lobby Management
+    - Achievement Unlocking (alternative to messaging)
+
+    ### RabbitMQ Messaging
+    - Game Event Publishing (game started, move made, game ended)
+    - Achievement Notifications
+    - Auto-Registration via Messages
+
+    ## Getting Started
+
+    1. **Register Your Game**: Use REST API or RabbitMQ messaging
+    2. **Implement Health Checks**: Send heartbeats to stay online
+    3. **Integrate Lobbies**: Use platform lobbies for matchmaking
+    4. **Publish Events**: Notify platform of game state changes
+    5. **Track Achievements**: Unlock achievements for players
+
+  version: 1.0.0
+  contact:
+    name: ARC Platform Team
+    email: arc-platform@kdg.be
+    url: https://arc-platform.kdg.be
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8081
+    description: Local Development Server
+  - url: http://localhost/api
+    description: Local via NGINX Proxy
+  - url: https://arc-platform.kdg.be/api
+    description: Production Server
+
+tags:
+  - name: Game Registration
+    description: |
+      Endpoints for registering external games with the ARC platform.
+      Games can register via REST API or RabbitMQ messaging.
+  - name: Game Health
+    description: |
+      Health check endpoints for maintaining game online status.
+      Games should send heartbeats every 30 seconds to remain marked as online.
+  - name: Lobby Management
+    description: |
+      Endpoints for creating and managing game lobbies.
+      Use platform lobbies for multiplayer matchmaking.
+  - name: Achievements
+    description: |
+      Endpoints for managing player achievements.
+      External games can unlock achievements via REST or RabbitMQ.
+  - name: RabbitMQ Events
+    description: |
+      Documentation for RabbitMQ-based event integration.
+      External games publish events to notify the platform about game state changes.
+
+paths:
+  /api/games/register:
+    post:
+      tags:
+        - Game Registration
+      summary: Register a new game
+      description: |
+        Registers a new external game with the ARC platform. Use this when you prefer direct 
+        HTTP communication over RabbitMQ messaging.
+        
+        **Alternative**: Publish a `GameRegisteredMessage` to RabbitMQ for auto-registration.
+      operationId: registerGame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameRegistrationRequest'
+            examples:
+              simple:
+                summary: Simple registration
+                value:
+                  name: "My Board Game"
+                  description: "A fun multiplayer board game"
+                  version: "1.0.0"
+                  gameUrl: "http://localhost:3000"
+              withAchievements:
+                summary: Registration with achievements
+                value:
+                  name: "My Board Game"
+                  description: "A fun multiplayer board game"
+                  version: "1.0.0"
+                  iconUrl: "https://example.com/icon.png"
+                  gameUrl: "http://localhost:3000"
+                  achievements:
+                    - code: "FIRST_WIN"
+                      name: "First Victory"
+                      description: "Win your first game"
+                      creditReward: 100
+                    - code: "WINNING_STREAK"
+                      name: "Winning Streak"
+                      description: "Win 5 games in a row"
+                      creditReward: 500
+                  price: 0
+                  currency: "EUR"
+                  rules: "# Game Rules\n\n## Objective\nBe the first to reach 100 points..."
+      responses:
+        '201':
+          description: Game successfully registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameRegistrationResponse'
+        '400':
+          description: Invalid request - missing required fields
+        '409':
+          description: Game with this name already exists
+
+  /api/games/{gameId}/heartbeat:
+    post:
+      tags:
+        - Game Health
+      summary: Send game heartbeat
+      description: |
+        Updates the last heartbeat timestamp for a game to keep it marked as online.
+        
+        **Important for External Games:**
+        - Call this endpoint every 30 seconds from your game backend
+        - Games without heartbeats for 2+ minutes are marked as offline
+        - Offline games are hidden from the active games catalog
+        
+        Implement this in your game's backend service, not the frontend.
+      operationId: updateHeartbeat
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          description: The unique game identifier received during registration
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Heartbeat received successfully
+        '404':
+          description: Game not found
+
+  /api/games/{gameId}/deactivate:
+    post:
+      tags:
+        - Game Health
+      summary: Deactivate a game
+      description: |
+        Manually deactivates a game, removing it from the active games catalog.
+        Use this when your game is going offline for maintenance.
+      operationId: deactivateGame
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Game deactivated successfully
+        '404':
+          description: Game not found
+
+  /api/games:
+    get:
+      tags:
+        - Game Registration
+      summary: Get all registered games
+      description: Returns all games registered with the platform, including inactive games.
+      operationId: getAllGames
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search term for filtering games by name
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [name, registeredAt, lastHeartbeat]
+        - name: sortOrder
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+      responses:
+        '200':
+          description: List of all games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameDTO'
+
+  /api/games/active:
+    get:
+      tags:
+        - Game Registration
+      summary: Get all active/online games
+      description: |
+        Returns only games that are currently marked as online (receiving heartbeats).
+        This is the primary endpoint for displaying the game catalog.
+      operationId: getActiveGames
+      responses:
+        '200':
+          description: List of active games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameDTO'
+
+  /api/lobby:
+    post:
+      tags:
+        - Lobby Management
+      summary: Create a new game lobby
+      description: |
+        Creates a new lobby for a specific game. The authenticated user becomes the lobby host.
+        
+        **Lobby Lifecycle:**
+        1. Host creates lobby (WAITING status)
+        2. Players join the lobby
+        3. Players mark themselves as ready
+        4. Host starts the game (or auto-start after 60 seconds when all ready)
+        5. Game ends and lobby is marked as COMPLETED
+        
+        **For External Games:**
+        When the lobby status changes to IN_GAME, your game should:
+        1. Create a game session with the lobby's participant IDs
+        2. Publish a `GameStartedEvent` via RabbitMQ
+      operationId: createLobby
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLobbyRequest'
+            example:
+              gameId: "550e8400-e29b-41d4-a716-446655440000"
+              name: "Game Room 1"
+              minPlayers: 2
+              maxPlayers: 4
+      responses:
+        '201':
+          description: Lobby created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyDTO'
+        '400':
+          description: Invalid request
+        '404':
+          description: Game not found
+
+  /api/lobby/{lobbyId}:
+    get:
+      tags:
+        - Lobby Management
+      summary: Get lobby details
+      operationId: getLobby
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lobby found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyDTO'
+        '404':
+          description: Lobby not found
+    delete:
+      tags:
+        - Lobby Management
+      summary: Delete a lobby
+      description: Only the host can delete a lobby while in WAITING status.
+      operationId: deleteLobby
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Lobby deleted
+        '403':
+          description: Only host can delete
+        '404':
+          description: Lobby not found
+
+  /api/lobby/{lobbyId}/join:
+    post:
+      tags:
+        - Lobby Management
+      summary: Join an existing lobby
+      operationId: joinLobby
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successfully joined
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyDTO'
+        '400':
+          description: Lobby full or game started
+        '404':
+          description: Lobby not found
+
+  /api/lobby/{lobbyId}/leave:
+    put:
+      tags:
+        - Lobby Management
+      summary: Leave a lobby
+      operationId: leaveLobby
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Left successfully
+
+  /api/lobby/{lobbyId}/ready:
+    post:
+      tags:
+        - Lobby Management
+      summary: Set player ready status
+      description: |
+        Marks the user as ready/not ready. When all players are ready, a 60-second 
+        auto-start timer begins.
+      operationId: setReady
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: ready
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Ready status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyDTO'
+
+  /api/lobby/{lobbyId}/start:
+    put:
+      tags:
+        - Lobby Management
+      summary: Start the game
+      description: |
+        Starts the game. Only the host can start manually.
+        
+        **For External Games:**
+        When lobby transitions to IN_GAME:
+        1. Create game session with participant IDs
+        2. Publish `GameStartedEvent` via RabbitMQ
+        3. Begin game logic
+      operationId: startGame
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Game started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyDTO'
+        '400':
+          description: Not enough players or not all ready
+        '403':
+          description: Only host can start
+
+  /api/lobby/{lobbyId}/complete:
+    put:
+      tags:
+        - Lobby Management
+      summary: Complete/end the lobby
+      description: |
+        Marks the lobby as completed after the game ends.
+        
+        **For External Games:**
+        Call this when your game ends. Also publish a `GameEndedEvent` via RabbitMQ.
+      operationId: completeLobby
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lobby completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyDTO'
+
+  /api/lobby/game/{gameId}:
+    get:
+      tags:
+        - Lobby Management
+      summary: Get lobbies for a game
+      operationId: getLobbiesForGame
+      parameters:
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [WAITING, IN_GAME, COMPLETED]
+      responses:
+        '200':
+          description: List of lobbies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LobbyDTO'
+
+  /api/achievements/unlock:
+    post:
+      tags:
+        - Achievements
+      summary: Unlock an achievement for a player
+      description: |
+        Unlocks a specific achievement for a player. This is the REST API alternative to 
+        publishing `AchievementAcquiredEvent` via RabbitMQ.
+        
+        **For External Games:**
+        When a player earns an achievement:
+        - Option 1: Use this REST endpoint
+        - Option 2: Publish `AchievementAcquiredEvent` to RabbitMQ (preferred for real-time)
+        
+        The `achievementId` must match a code from your game's registered achievements.
+      operationId: unlockAchievement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnlockAchievementRequest'
+            example:
+              playerId: "user-uuid-here"
+              gameId: "game-uuid-here"
+              achievementId: "FIRST_WIN"
+      responses:
+        '200':
+          description: Achievement unlocked (or already unlocked)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchievementDto'
+        '404':
+          description: Player or game not found
+
+  /api/achievements/profile/{profileId}/game/{gameId}:
+    get:
+      tags:
+        - Achievements
+      summary: Get achievements for a player and game
+      operationId: getAchievementsForProfileAndGame
+      parameters:
+        - name: profileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: gameId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of unlocked achievements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AchievementDto'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token obtained from Keycloak authentication server.
+        External games should use the platform-backend client for service-to-service communication.
+
+  schemas:
+    GameRegistrationRequest:
+      type: object
+      required:
+        - name
+        - description
+        - version
+        - gameUrl
+      properties:
+        name:
+          type: string
+          description: Unique game name (will be displayed in catalog)
+          example: "My Board Game"
+        description:
+          type: string
+          description: Game description for the catalog
+          example: "A fun multiplayer board game for 2-4 players"
+        version:
+          type: string
+          description: Current version of your game
+          example: "1.0.0"
+        iconUrl:
+          type: string
+          format: uri
+          description: URL to game icon/logo image
+          example: "https://example.com/game-icon.png"
+        gameUrl:
+          type: string
+          format: uri
+          description: URL where your game frontend is hosted
+          example: "http://localhost:3000"
+        achievements:
+          type: array
+          description: List of available achievements in your game
+          items:
+            $ref: '#/components/schemas/AchievementDefinitionDto'
+        price:
+          type: number
+          format: decimal
+          description: Price in specified currency (0 for free games)
+          example: 0
+        currency:
+          type: string
+          description: Currency code for price
+          example: "EUR"
+        rules:
+          type: string
+          description: Game rules in Markdown format
+          example: "# Game Rules\n\n## Objective\n..."
+
+    GameRegistrationResponse:
+      type: object
+      properties:
+        gameId:
+          type: string
+          format: uuid
+          description: Assigned game ID (use this for all future API calls)
+        name:
+          type: string
+        status:
+          type: string
+          enum: [REGISTERED]
+        message:
+          type: string
+
+    GameDTO:
+      type: object
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        version:
+          type: string
+        iconUrl:
+          type: string
+          format: uri
+        gameUrl:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum: [ACTIVE, INACTIVE]
+        registeredAt:
+          type: string
+          format: date-time
+        lastHeartbeat:
+          type: string
+          format: date-time
+        isOnline:
+          type: boolean
+          description: Whether the game is currently online (heartbeat within 2 minutes)
+        achievements:
+          type: array
+          items:
+            $ref: '#/components/schemas/AchievementDefinitionDto'
+        currentPlayersCount:
+          type: integer
+          description: Number of players currently in lobbies for this game
+        price:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        rules:
+          type: string
+
+    AchievementDefinitionDto:
+      type: object
+      required:
+        - code
+        - name
+        - description
+      properties:
+        code:
+          type: string
+          description: Unique code for the achievement (used for unlocking)
+          example: "FIRST_WIN"
+        name:
+          type: string
+          description: Display name
+          example: "First Victory"
+        description:
+          type: string
+          description: Achievement description
+          example: "Win your first game"
+        creditReward:
+          type: integer
+          description: Credits awarded when unlocked
+          example: 100
+
+    CreateLobbyRequest:
+      type: object
+      required:
+        - gameId
+        - name
+        - minPlayers
+        - maxPlayers
+      properties:
+        gameId:
+          type: string
+          format: uuid
+          description: The game to create a lobby for
+        name:
+          type: string
+          description: Lobby display name
+          example: "Game Room 1"
+        minPlayers:
+          type: integer
+          minimum: 1
+          description: Minimum players to start
+          example: 2
+        maxPlayers:
+          type: integer
+          minimum: 1
+          description: Maximum players allowed
+          example: 4
+
+    LobbyDTO:
+      type: object
+      properties:
+        lobbyId:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+        hostUserId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [WAITING, IN_GAME, COMPLETED]
+          description: |
+            - WAITING: Lobby is open for players
+            - IN_GAME: Game has started
+            - COMPLETED: Game has ended
+        minPlayers:
+          type: integer
+        maxPlayers:
+          type: integer
+        currentPlayers:
+          type: integer
+        participantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: List of all player IDs in the lobby
+        readyParticipantIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: List of player IDs who are marked as ready
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+        readyStartTime:
+          type: string
+          format: date-time
+          description: When all players became ready (auto-start timer reference)
+        allPlayersReady:
+          type: boolean
+        canAutoStart:
+          type: boolean
+          description: Whether auto-start conditions are met
+        winnerId:
+          type: string
+          format: uuid
+        loserId:
+          type: string
+          format: uuid
+
+    UnlockAchievementRequest:
+      type: object
+      required:
+        - playerId
+        - gameId
+        - achievementId
+      properties:
+        playerId:
+          type: string
+          format: uuid
+          description: The player who earned the achievement
+        gameId:
+          type: string
+          format: uuid
+          description: The game the achievement belongs to
+        achievementId:
+          type: string
+          description: The achievement code (must match registered achievement)
+          example: "FIRST_WIN"
+
+    AchievementDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        gameId:
+          type: string
+          format: uuid
+        unlockedAt:
+          type: string
+          format: date-time
+
+    # RabbitMQ Message Schemas
+    GameRegisteredMessage:
+      type: object
+      description: |
+        **RabbitMQ Message** - Publish to register your game automatically.
+        
+        Exchange: `game.events.topic`
+        Routing Key: `game.registered`
+      required:
+        - eventType
+        - registrationId
+        - gameName
+        - frontendUrl
+      properties:
+        eventType:
+          type: string
+          const: "GAME_REGISTERED"
+        timestamp:
+          type: string
+          format: date-time
+        registrationId:
+          type: string
+          format: uuid
+          description: Unique ID for this registration attempt (generate a UUID)
+        gameName:
+          type: string
+        description:
+          type: string
+        version:
+          type: string
+        frontendUrl:
+          type: string
+          format: uri
+          description: URL where your game frontend is hosted
+        pictureUrl:
+          type: string
+          format: uri
+        rules:
+          type: string
+          description: Game rules in Markdown format
+        availableAchievements:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              name:
+                type: string
+              description:
+                type: string
+
+    GameRegistrationConfirmedEvent:
+      type: object
+      description: |
+        **RabbitMQ Message** - Received when your game registration is confirmed.
+        
+        Listen on: `game.{your-game-name}.registration_confirmed`
+      properties:
+        eventType:
+          type: string
+          const: "GAME_REGISTRATION_CONFIRMED"
+        timestamp:
+          type: string
+          format: date-time
+        registrationId:
+          type: string
+          format: uuid
+        gameId:
+          type: string
+          format: uuid
+          description: Your assigned game ID (save this!)
+        gameName:
+          type: string
+        message:
+          type: string
+
+    GameStartedEvent:
+      type: object
+      description: |
+        **RabbitMQ Message** - Publish when a game session starts.
+        
+        Exchange: `game.events.topic`
+        Routing Key: `game.{your-game-type}.game_started`
+        
+        Example routing keys:
+        - `game.tictactoe.game_started`
+        - `game.chess.game_started`
+        - `game.myboardgame.game_started`
+      required:
+        - gameId
+        - gameType
+        - playerIds
+      properties:
+        gameId:
+          type: string
+          description: Your game's unique identifier (from registration)
+        gameType:
+          type: string
+          description: Your game type identifier (e.g., "tictactoe", "chess")
+        playerIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: List of player IDs participating in this game session
+        timestamp:
+          type: string
+          format: date-time
+      example:
+        gameId: "550e8400-e29b-41d4-a716-446655440000"
+        gameType: "myboardgame"
+        playerIds:
+          - "user1-uuid"
+          - "user2-uuid"
+        timestamp: "2026-01-04T15:30:00"
+
+    GameMoveMadeEvent:
+      type: object
+      description: |
+        **RabbitMQ Message** - Publish when a player makes a move.
+        
+        Exchange: `game.events.topic`
+        Routing Key: `game.{your-game-type}.move_made`
+        
+        The `move` field is game-specific - use any structure that makes sense for your game.
+      properties:
+        gameId:
+          type: string
+        gameType:
+          type: string
+        userId:
+          type: string
+          format: uuid
+          description: The player who made the move
+        move:
+          type: object
+          description: Game-specific move data (any structure)
+        timestamp:
+          type: string
+          format: date-time
+      example:
+        gameId: "game-instance-123"
+        gameType: "tictactoe"
+        userId: "user1-uuid"
+        move:
+          row: 1
+          col: 2
+        timestamp: "2026-01-04T15:31:00"
+
+    GameEndedEvent:
+      type: object
+      description: |
+        **RabbitMQ Message** - Publish when a game session ends.
+        
+        Exchange: `game.events.topic`
+        Routing Key: `game.{your-game-type}.game_ended`
+        
+        This updates player statistics and can complete the associated lobby.
+      required:
+        - gameId
+        - gameType
+        - result
+      properties:
+        gameId:
+          type: string
+        gameType:
+          type: string
+        winnerId:
+          type: string
+          format: uuid
+          description: The winning player's ID (null for draw)
+        loserId:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: array
+              items:
+                type: string
+                format: uuid
+          description: Single loser ID or array for multiplayer games
+        result:
+          type: string
+          enum: [WIN, DRAW, FORFEIT, TIMEOUT]
+          description: How the game ended
+        timestamp:
+          type: string
+          format: date-time
+      example:
+        gameId: "game-instance-123"
+        gameType: "tictactoe"
+        winnerId: "user1-uuid"
+        loserId: "user2-uuid"
+        result: "WIN"
+        timestamp: "2026-01-04T15:45:00"
+
+    AchievementAcquiredEvent:
+      type: object
+      description: |
+        **RabbitMQ Message** - Publish when a player earns an achievement.
+        
+        Exchange: `game.events.topic`
+        Routing Key: `game.{your-game-type}.achievement_acquired`
+        
+        Alternative to the REST `/api/achievements/unlock` endpoint.
+      required:
+        - playerId
+        - achievementId
+        - gameId
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        achievementId:
+          type: string
+          description: Must match a code from your registered achievements
+        gameId:
+          type: string
+          format: uuid
+          description: Your game's ID (from registration)
+        gameInstanceId:
+          type: string
+          description: Optional - the specific game session ID
+        eventType:
+          type: string
+          const: "ACHIEVEMENT_ACQUIRED"
+        timestamp:
+          type: string
+          format: date-time
+      example:
+        playerId: "user1-uuid"
+        achievementId: "FIRST_WIN"
+        gameId: "game-uuid"
+        gameInstanceId: "session-123"
+        eventType: "ACHIEVEMENT_ACQUIRED"
+        timestamp: "2026-01-04T15:45:00"
+
+security:
+  - bearerAuth: []

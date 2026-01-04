@@ -2,8 +2,9 @@ package be.kdg.ip3.arc.overlay.exceptions;
 
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
 
-public class OverlaySessionNotFoundException extends RuntimeException {
+public class OverlaySessionNotFoundException extends NotFoundException {
     
     public OverlaySessionNotFoundException(String message) {
         super(message);

@@ -1,11 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { lobbyApi } from '../services/lobbyApi';
-import {
-  LOBBY_LIST_STALE_TIME,
-  LOBBY_LIST_REFETCH_INTERVAL,
-  LOBBY_DETAIL_REFETCH_INTERVAL,
-} from '../constants';
-
+import {useQuery} from '@tanstack/react-query';
+import {lobbyApi} from '../services/lobbyApi';
+import {LOBBY_DETAIL_REFETCH_INTERVAL, LOBBY_LIST_REFETCH_INTERVAL, LOBBY_LIST_STALE_TIME,} from '../constants';
 
 export function useLobbies(gameId: string) {
   return useQuery({

@@ -17,4 +17,3 @@ export {
   useAddParticipant,
   useRemoveParticipant,
 } from './useChatMutations';
-

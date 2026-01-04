@@ -57,9 +57,4 @@ public class DbChatRoomRepository implements ChatRoomRepository {
     public void delete(ChatRoom chatRoom) {
         jpaChatRoomRepository.deleteById(chatRoom.getId().id());
     }
-
-    @Override
-    public boolean existsById(ChatRoomId id) {
-        return jpaChatRoomRepository.existsById(id.id());
-    }
 }

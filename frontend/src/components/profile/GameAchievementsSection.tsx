@@ -1,27 +1,27 @@
-import { useState } from 'react';
+import {useState} from 'react';
 import {
+    Alert,
+    Avatar,
     Box,
     Card,
     CardContent,
-    Typography,
-    Avatar,
     Chip,
-    LinearProgress,
-    Stack,
     IconButton,
-    Tooltip,
+    LinearProgress,
     Skeleton,
-    Alert,
+    Stack,
+    Tooltip,
+    Typography,
 } from '@mui/material';
 import {
-    EmojiEvents as TrophyIcon,
-    ExpandMore as ExpandMoreIcon,
-    ExpandLess as ExpandLessIcon,
-    Lock as LockIcon,
     CheckCircle as UnlockedIcon,
+    EmojiEvents as TrophyIcon,
+    ExpandLess as ExpandLessIcon,
+    ExpandMore as ExpandMoreIcon,
+    Lock as LockIcon,
     SportsEsports as GameIcon,
 } from '@mui/icons-material';
-import type { GameAchievements, AchievementDetail } from '../../types/statistics';
+import type {AchievementDetail, GameAchievements} from '../../types/statistics';
 
 interface GameAchievementsSectionProps {
     achievementsByGame: GameAchievements[] | undefined;
@@ -118,7 +118,6 @@ const GameAchievementCard = ({ game }: { game: GameAchievements }) => {
             }}
         >
             <CardContent sx={{ p: 2 }}>
-                {/* Game Header */}
                 <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
                     <Avatar
                         src={game.gameIconUrl || undefined}
@@ -153,7 +152,6 @@ const GameAchievementCard = ({ game }: { game: GameAchievements }) => {
                     </Box>
                 </Stack>
 
-                {/* Progress Bar */}
                 <LinearProgress
                     variant="determinate"
                     value={game.progressPercent}
@@ -168,8 +166,7 @@ const GameAchievementCard = ({ game }: { game: GameAchievements }) => {
                     }}
                 />
 
-                {/* Achievement Icons */}
-                <Stack 
+                <Stack
                     direction="row" 
                     spacing={1} 
                     flexWrap="wrap" 
@@ -203,7 +200,6 @@ const GameAchievementCard = ({ game }: { game: GameAchievements }) => {
                     )}
                 </Stack>
 
-                {/* Expand/Collapse */}
                 {game.achievements.length > 5 && (
                     <Box 
                         sx={{ 

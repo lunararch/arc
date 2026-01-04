@@ -6,7 +6,6 @@ import be.kdg.ip3.arc.shared.ArcDateTime;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
-
 @Getter
 @AggregateRoot
 public class Friendship {

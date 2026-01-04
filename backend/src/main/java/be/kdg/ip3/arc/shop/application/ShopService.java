@@ -132,7 +132,7 @@ public class ShopService {
 
         } catch (StripeException e) {
             log.error("Failed to create Stripe checkout session", e);
-            throw new PaymentProcessingException("Failed to create checkout session: " + e.getMessage(), e);
+            throw new PaymentProcessingException("Failed to create checkout session: " + e.getMessage());
         }
     }
 
@@ -192,10 +192,6 @@ public class ShopService {
             purchaseRepository.save(purchase);
             log.info("Purchase failed/expired: {}", purchase.getId().id());
         });
-    }
-
-    public List<GamePurchase> getPurchaseHistory(ProfileId profileId) {
-        return purchaseRepository.findByProfileId(profileId);
     }
 
     public boolean verifyCheckoutSession(String sessionId) {

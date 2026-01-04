@@ -14,9 +14,7 @@ public interface ChatMessageRepository {
     ChatMessage save(ChatMessage message);
     
     Optional<ChatMessage> findById(ChatMessageId id);
-    
-    List<ChatMessage> findByChatRoomId(ChatRoomId chatRoomId);
-    
+
     List<ChatMessage> findByChatRoomIdWithPagination(ChatRoomId chatRoomId, int limit, int offset);
 
     List<ChatMessage> findByChatRoomIdAfter(ChatRoomId chatRoomId, ArcDateTime after);

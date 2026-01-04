@@ -22,7 +22,6 @@ public class ProfileService implements ProfileFacade {
     private final AuthenticationFacade authenticationFacade;
     private final FriendshipFacade friendshipFacade;
 
-    //TODO lazy wegwerken (dit was voor een loop in dependencies tussen FriendshipService en ProfileService)
     public ProfileService(ProfileRepository profileRepository, AuthenticationFacade authenticationFacade,
                           @Lazy FriendshipFacade friendshipFacade) {
         this.profileRepository = profileRepository;

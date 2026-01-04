@@ -33,22 +33,8 @@ public class DbStoreItemRepository implements StoreItemRepository {
     }
 
     @Override
-    public List<StoreItem> findAll() {
-        return jpaRepository.findAll().stream()
-                .map(JpaStoreItemEntity::toDomain)
-                .collect(Collectors.toList());
-    }
-
-    @Override
     public List<StoreItem> findAllActive() {
         return jpaRepository.findByActiveTrue().stream()
-                .map(JpaStoreItemEntity::toDomain)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<StoreItem> findByCategory(StoreItemCategory category) {
-        return jpaRepository.findByCategory(category).stream()
                 .map(JpaStoreItemEntity::toDomain)
                 .collect(Collectors.toList());
     }

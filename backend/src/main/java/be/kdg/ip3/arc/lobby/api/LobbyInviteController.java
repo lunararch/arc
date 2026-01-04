@@ -9,10 +9,6 @@ import be.kdg.ip3.arc.lobby.application.LobbyInviteService;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
 import be.kdg.ip3.arc.lobby.domain.LobbyInvite;
 import be.kdg.ip3.arc.lobby.domain.LobbyRepository;
-import be.kdg.ip3.arc.lobby.exceptions.InviteAlreadyExistsException;
-import be.kdg.ip3.arc.lobby.exceptions.InviteNotFoundException;
-import be.kdg.ip3.arc.lobby.exceptions.LobbyNotFoundException;
-import be.kdg.ip3.arc.lobby.exceptions.NotFriendsException;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.lobby.shared.LobbyInviteId;
 import be.kdg.ip3.arc.profile.domain.Profile;
@@ -47,28 +43,14 @@ public class LobbyInviteController {
     }
 
     @PostMapping("/{lobbyId}/invite")
-    public ResponseEntity<?> sendInvite(
+    public ResponseEntity<LobbyInviteDto> sendInvite(
             @PathVariable String lobbyId,
             @Valid @RequestBody SendInviteRequest request) {
-        try {
-            LobbyInvite invite = inviteService.sendInvite(
-                    LobbyId.of(lobbyId),
-                    ProfileId.of(request.inviteeId())
-            );
-            return ResponseEntity.status(HttpStatus.CREATED).body(toDto(invite));
-        } catch (InviteAlreadyExistsException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (NotFriendsException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (LobbyNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
-        }
+        LobbyInvite invite = inviteService.sendInvite(
+                LobbyId.of(lobbyId),
+                ProfileId.of(request.inviteeId())
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(invite));
     }
 
     @GetMapping("/invites/pending")
@@ -96,48 +78,21 @@ public class LobbyInviteController {
     }
 
     @PostMapping("/invites/{inviteId}/accept")
-    public ResponseEntity<?> acceptInvite(@PathVariable String inviteId) {
-        try {
-            Lobby lobby = inviteService.acceptInvite(LobbyInviteId.of(inviteId));
-            return ResponseEntity.ok(LobbyDTO.from(lobby));
-        } catch (InviteNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (LobbyNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.GONE)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
-        }
+    public ResponseEntity<LobbyDTO> acceptInvite(@PathVariable String inviteId) {
+        Lobby lobby = inviteService.acceptInvite(LobbyInviteId.of(inviteId));
+        return ResponseEntity.ok(LobbyDTO.from(lobby));
     }
 
     @PostMapping("/invites/{inviteId}/decline")
-    public ResponseEntity<?> declineInvite(@PathVariable String inviteId) {
-        try {
-            inviteService.declineInvite(LobbyInviteId.of(inviteId));
-            return ResponseEntity.ok(Map.of("message", "Invite declined"));
-        } catch (InviteNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
-        }
+    public ResponseEntity<Map<String, String>> declineInvite(@PathVariable String inviteId) {
+        inviteService.declineInvite(LobbyInviteId.of(inviteId));
+        return ResponseEntity.ok(Map.of("message", "Invite declined"));
     }
 
     @DeleteMapping("/invites/{inviteId}")
-    public ResponseEntity<?> cancelInvite(@PathVariable String inviteId) {
-        try {
-            inviteService.cancelInvite(LobbyInviteId.of(inviteId));
-            return ResponseEntity.ok(Map.of("message", "Invite cancelled"));
-        } catch (InviteNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", e.getMessage()));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", e.getMessage()));
-        }
+    public ResponseEntity<Map<String, String>> cancelInvite(@PathVariable String inviteId) {
+        inviteService.cancelInvite(LobbyInviteId.of(inviteId));
+        return ResponseEntity.ok(Map.of("message", "Invite cancelled"));
     }
 
     private LobbyInviteDto toDto(LobbyInvite invite) {

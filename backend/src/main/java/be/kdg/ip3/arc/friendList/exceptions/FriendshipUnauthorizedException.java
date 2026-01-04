@@ -1,7 +1,9 @@
 package be.kdg.ip3.arc.friendList.exceptions;
 
-public class FriendshipUnauthorizedException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.ForbiddenException;
+
+public class FriendshipUnauthorizedException extends ForbiddenException {
     public FriendshipUnauthorizedException(String message) {
-        super(message);
+        super(message, "FRIENDSHIP_UNAUTHORIZED");
     }
 }

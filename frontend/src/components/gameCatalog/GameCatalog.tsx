@@ -10,6 +10,7 @@ import {
     MenuItem,
     Pagination,
     Select,
+    type SelectChangeEvent,
     Stack,
     TextField,
     Typography,
@@ -35,12 +36,12 @@ export const GameCatalog = ({ onGameSelect }: GameCatalogProps) => {
         filterActions.setSearchTerm(e.target.value);
     };
 
-    const handleSortChange = (e: any) => {
+    const handleSortChange = (e: SelectChangeEvent) => {
         filterActions.setSortBy(e.target.value);
     };
 
-    const handlePageSizeChange = (e: any) => {
-        filterActions.setPageSize(Number(e.target.value));
+    const handlePageSizeChange = (e: SelectChangeEvent<number>) => {
+        filterActions.setPageSize(e.target.value as number);
     };
 
     const handlePageChange = (_event: React.ChangeEvent<unknown>, newPage: number) => {

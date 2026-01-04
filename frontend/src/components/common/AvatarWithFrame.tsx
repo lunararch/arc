@@ -1,4 +1,4 @@
-import {Avatar, Box} from '@mui/material';
+import {Avatar, Box, type SxProps, type Theme} from '@mui/material';
 import {useCustomization} from '../../hooks';
 import React from "react";
 
@@ -7,7 +7,7 @@ interface AvatarWithFrameProps {
     alt?: string;
     size?: number;
     children?: React.ReactNode;
-    sx?: any;
+    sx?: SxProps<Theme>;
 }
 
 export function AvatarWithFrame({src, alt, size = 40, children, sx}: AvatarWithFrameProps) {

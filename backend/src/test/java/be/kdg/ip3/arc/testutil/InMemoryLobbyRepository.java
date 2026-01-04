@@ -7,7 +7,10 @@ import be.kdg.ip3.arc.lobby.domain.LobbyStatus;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -140,7 +143,6 @@ public class InMemoryLobbyRepository implements LobbyRepository {
                 .collect(Collectors.toList());
     }
 
-    @Override
     public long countCompletedGamesByProfileId(ProfileId profileId) {
         return lobbies.values().stream()
                 .filter(l -> l.getStatus() == LobbyStatus.COMPLETED)
@@ -148,7 +150,6 @@ public class InMemoryLobbyRepository implements LobbyRepository {
                 .count();
     }
 
-    @Override
     public long countCompletedGamesByProfileIdAndGameId(ProfileId profileId, GameId gameId) {
         return lobbies.values().stream()
                 .filter(l -> l.getStatus() == LobbyStatus.COMPLETED)

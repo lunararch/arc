@@ -1,4 +1,4 @@
-import {useState, useEffect} from 'react';
+import {useEffect, useState} from 'react';
 import {useChat} from '../../context/ChatContext';
 import {
     useAcceptFriendRequest,
@@ -37,7 +37,7 @@ import {
 import {ArrowBack, Check, Close,} from '@mui/icons-material';
 import {useActiveGame} from '../../context/ActiveGameContext';
 import {api} from '../../services/api';
-import {MarkdownRenderer} from '../common/MarkdownRenderer';
+import {MarkdownRenderer} from '../common';
 
 export function ChatWindowContent() {
   const { activeChatRoom, setActiveChatRoom, gameChatRoom, isLoadingGameChat, unreadCounts } = useChat();

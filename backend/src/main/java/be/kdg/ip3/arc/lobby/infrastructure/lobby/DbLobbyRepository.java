@@ -115,14 +115,4 @@ public class DbLobbyRepository implements LobbyRepository {
                 .map(GameId::of)
                 .collect(Collectors.toList());
     }
-
-    @Override
-    public long countCompletedGamesByProfileId(ProfileId profileId) {
-        return jpaLobbyRepository.countCompletedGamesByProfileId(profileId.id());
-    }
-
-    @Override
-    public long countCompletedGamesByProfileIdAndGameId(ProfileId profileId, GameId gameId) {
-        return jpaLobbyRepository.countCompletedGamesByProfileIdAndGameId(profileId.id(), gameId.id());
-    }
 }

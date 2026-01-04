@@ -173,8 +173,9 @@ export function ChatProvider({ children }: ChatProviderProps) {
             setLastMessageTime(latestMessages[latestMessages.length - 1].sentAt);
           }
         }
-      } catch (error: any) {
-          if (error?.status === 404 || error?.message?.includes('not found')) {
+      } catch (error: unknown) {
+          const err = error as { status?: number; message?: string };
+          if (err?.status === 404 || err?.message?.includes('not found')) {
               console.log('Chat room was deleted, clearing active chat');
               setActiveChatRoom(null);
               setGameChatRoom(null);

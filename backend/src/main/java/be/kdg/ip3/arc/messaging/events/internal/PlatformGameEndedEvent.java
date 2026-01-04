@@ -1,12 +1,10 @@
 package be.kdg.ip3.arc.messaging.events.internal;
 
-import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 import java.time.LocalDateTime;
-
 
 @Getter
 public class PlatformGameEndedEvent extends ApplicationEvent {

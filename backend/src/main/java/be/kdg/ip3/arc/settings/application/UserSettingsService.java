@@ -36,28 +36,9 @@ public class UserSettingsService {
                 });
     }
 
-    public UserSettings getSettingsByProfileId(ProfileId profileId) {
-        Profile profile = profileFacade.getProfileById(profileId);
-        
-        return settingsRepository.findByProfileId(profileId)
-                .orElseGet(() -> {
-                    UserSettings defaultSettings = new UserSettings(profileId);
-                    defaultSettings.updatePrivacySettings(
-                            profile.isBioPublic(),
-                            profile.isStatisticsPublic(),
-                            profile.isAchievementsPublic()
-                    );
-                    return settingsRepository.save(defaultSettings);
-                });
-    }
-
     public UserSettings updatePrivacySettings(boolean bioPublic, boolean statisticsPublic, boolean achievementsPublic) {
         UserSettings settings = getCurrentUserSettings();
         settings.updatePrivacySettings(bioPublic, statisticsPublic, achievementsPublic);
-        
-        // Note: Privacy settings are also stored in Profile, but we can't update them here
-        // since ProfileFacade doesn't expose update methods. This should be handled by ProfileService directly.
-        
         return settingsRepository.save(settings);
     }
 
@@ -120,10 +101,6 @@ public class UserSettingsService {
                 notifyFriendRequests,
                 notifyFriendAccepted
         );
-        
-        // Note: Privacy settings are also stored in Profile, but we can't update them here
-        // since ProfileFacade doesn't expose update methods. This should be handled by ProfileService directly.
-        
         return settingsRepository.save(settings);
     }
 }

@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {api} from '../../services/api';
 import {UserProfilePopup} from '../common/UserProfilePopup';
+import type {PublicProfileDto} from '../../types/profile';
 
 interface PlayerNameProps {
   id?: string | null;
@@ -23,7 +24,7 @@ export default function PlayerName({
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   
   const shouldFetch = !!id && !name;
-  const { data: profile, isLoading } = useQuery<any>({
+    const {data: profile, isLoading} = useQuery<PublicProfileDto>({
     queryKey: ['profile', id],
     queryFn: () => api.getProfileById(id as string),
     enabled: shouldFetch,
@@ -56,8 +57,7 @@ export default function PlayerName({
         if (name) return name;
         if (isLoading) return id?.substring(0, 8);
         if (profile) {
-            const p: any = profile;
-            return p.displayName || p.display_name || p.username || id?.substring(0, 8);
+            return profile.displayName || profile.username || id?.substring(0, 8);
         }
         return id?.substring(0, 8);
     };

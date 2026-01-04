@@ -2,15 +2,12 @@ package be.kdg.ip3.arc.chat.exceptions;
 
 import be.kdg.ip3.arc.chat.shared.ChatRoomId;
 import be.kdg.ip3.arc.lobby.shared.LobbyId;
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
 
-public class ChatRoomNotFoundException extends RuntimeException {
+public class ChatRoomNotFoundException extends NotFoundException {
     
     public ChatRoomNotFoundException(String message) {
         super(message);
-    }
-
-    public ChatRoomNotFoundException(ChatRoomId chatRoomId, Throwable cause) {
-        super("Chat room with ID " + chatRoomId + " not found", cause);
     }
 
     public static ChatRoomNotFoundException forId(ChatRoomId chatRoomId) {

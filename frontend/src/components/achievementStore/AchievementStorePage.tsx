@@ -69,7 +69,7 @@ export function AchievementStorePage() {
                     severity: 'error',
                 });
             }
-        } catch (error) {
+        } catch {
             setSnackbar({
                 open: true,
                 message: 'Failed to complete purchase',
@@ -96,7 +96,7 @@ export function AchievementStorePage() {
                     severity: 'success',
                 });
             }
-        } catch (error) {
+        } catch {
             setSnackbar({
                 open: true,
                 message: 'Failed to update equipment',

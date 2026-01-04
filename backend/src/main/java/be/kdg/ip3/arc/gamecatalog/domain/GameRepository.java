@@ -17,6 +17,5 @@ public interface GameRepository {
     void delete(GameId gameId);
     boolean existsByName(String name);
     Optional<Integer> findCreditRewardByGameIdAndAchievementCode(GameId gameId, String achievementCode);
-
     List<Game> findAllByIds(List<GameId> gameIds);
 }

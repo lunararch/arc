@@ -1,8 +1,9 @@
 package be.kdg.ip3.arc.achievementstore.exceptions;
 
 import be.kdg.ip3.arc.achievementstore.shared.StoreItemId;
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
 
-public class StoreItemNotFoundException extends RuntimeException {
+public class StoreItemNotFoundException extends NotFoundException {
 
     private final StoreItemId itemId;
 

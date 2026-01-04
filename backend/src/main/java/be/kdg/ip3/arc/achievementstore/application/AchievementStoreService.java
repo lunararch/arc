@@ -13,8 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -91,24 +89,6 @@ public class AchievementStoreService {
         transactionRepository.save(transaction);
 
         log.info("💰 Awarded {} credits to profile {}: {}", amount, profileId.id(), description);
-    }
-
-    public void grantBonusCredits(ProfileId profileId, int amount, String description) {
-        ProfileWallet wallet = getOrCreateWallet(profileId);
-        wallet.addCredits(amount);
-        walletRepository.save(wallet);
-
-        CreditTransaction transaction = new CreditTransaction(
-                profileId,
-                CreditTransactionType.BONUS,
-                amount,
-                wallet.getBalance(),
-                description,
-                null
-        );
-        transactionRepository.save(transaction);
-
-        log.info("🎁 Granted {} bonus credits to profile {}: {}", amount, profileId.id(), description);
     }
 
     public void grantCredits(ProfileId profileId, int amount, String description) {
@@ -224,15 +204,5 @@ public class AchievementStoreService {
 
     public List<CreditTransaction> getTransactionHistory(ProfileId profileId, int limit) {
         return transactionRepository.findByProfileIdOrderByCreatedAtDesc(profileId, limit);
-    }
-
-    public List<StoreItem> getItemsWithOwnership(ProfileId profileId) {
-        List<StoreItem> allItems = storeItemRepository.findAllActive();
-        Set<String> ownedIds = purchaseRepository.findOwnedItemIdsByProfileId(profileId)
-                .stream()
-                .map(StoreItemId::id)
-                .collect(Collectors.toSet());
-
-        return allItems;
     }
 }

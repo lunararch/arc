@@ -1,6 +1,8 @@
 package be.kdg.ip3.arc.friendList.exceptions;
 
-public class FriendshipNotFoundException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
+
+public class FriendshipNotFoundException extends NotFoundException {
     public FriendshipNotFoundException(String message) {
         super(message);
     }

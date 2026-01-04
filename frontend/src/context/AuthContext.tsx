@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { getKeycloak, initKeycloak } from '../keycloak';
-import { type KeycloakInstance, type KeycloakProfile } from 'keycloak-js';
+import {createContext, useContext, useEffect, useState} from 'react';
+import {getKeycloak, initKeycloak} from '../keycloak';
+import {type KeycloakInstance, type KeycloakProfile} from 'keycloak-js';
 
 const STRIPE_AUTH_STORAGE_KEY = 'stripe_redirect_auth';
 const STRIPE_AUTH_MAX_AGE = 5 * 60 * 1000;
@@ -47,7 +47,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     await initKeycloak({
                         onLoad: 'check-sso',
                         checkLoginIframe: false
-                        // pkceMethod is set conditionally in keycloak.ts based on Web Crypto availability
                     });
 
                     try {
@@ -74,7 +73,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         setAuthenticated(true);
 
                         const profile = await keycloak.loadUserProfile();
-                        console.log('Loaded user profile from token:', profile);
                         if (isMounted) setUser(profile);
 
                         setInitialized(true);
@@ -89,7 +87,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                         const auth = await initKeycloak({
                             onLoad: 'login-required',
                             checkLoginIframe: false
-                            // pkceMethod is set conditionally in keycloak.ts based on Web Crypto availability
                         });
                         if (!isMounted) return;
                         setAuthenticated(Boolean(auth));
@@ -104,14 +101,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 const savedAuthStr = sessionStorage.getItem(STRIPE_AUTH_STORAGE_KEY);
                 
                 if (isStripeReturn && savedAuthStr) {
-                    console.log('[AuthContext] Detected return from Stripe, checking saved auth state');
                     try {
                         const savedAuth = JSON.parse(savedAuthStr);
                         const authAge = Date.now() - savedAuth.timestamp;
                         
                         if (authAge < STRIPE_AUTH_MAX_AGE && savedAuth.token && savedAuth.refreshToken) {
-                            console.log('[AuthContext] Restoring auth state from before Stripe redirect');
-                            
+
                             await initKeycloak({
                                 onLoad: 'check-sso',
                                 checkLoginIframe: false
@@ -134,7 +129,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                                 await keycloak.updateToken(-1);
                                 
                                 if (keycloak.authenticated && keycloak.token) {
-                                    console.log('[AuthContext] Successfully restored session after Stripe redirect');
                                     sessionStorage.removeItem(STRIPE_AUTH_STORAGE_KEY);
                                     
                                     if (!isMounted) return;
@@ -152,9 +146,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                                     
                                     return;
                                 }
-                            } catch (refreshError) {
-                                console.log('[AuthContext] Could not refresh with saved token, trying direct restore');
-                                
+                            } catch {
+
                                 const tokenPayload = JSON.parse(atob(savedAuth.token.split('.')[1]));
                                 const tokenExp = tokenPayload.exp * 1000;
                                 
@@ -176,7 +169,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                                     try {
                                         const profile = await keycloak.loadUserProfile();
                                         if (isMounted) setUser(profile);
-                                    } catch (profileError) {
+                                    } catch {
                                         console.warn('[AuthContext] Could not load profile, but session restored');
                                     }
                                     
@@ -204,7 +197,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
                 if (kcAny?.didInitialize) {
                     if (!isMounted) return;
-                    console.log('Already initialized, authenticated:', kcAny.authenticated);
                     setAuthenticated(Boolean(kcAny.authenticated));
                     if (kcAny.authenticated) {
                         const profile = await kcAny.loadUserProfile();
@@ -217,18 +209,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 const auth = await initKeycloak({
                     onLoad: 'check-sso',
                     checkLoginIframe: false
-                    // pkceMethod is set conditionally in keycloak.ts based on Web Crypto availability
                 });
 
                 if (!isMounted) return;
-
-                console.log('Keycloak init result in AuthContext', { auth, authenticated: keycloak.authenticated, token: keycloak.token });
 
                 setAuthenticated(Boolean(auth));
 
                 if (auth) {
                     const profile = await keycloak.loadUserProfile();
-                    console.log('Loaded user profile:', profile);
                     if (isMounted) setUser(profile);
                 }
 
@@ -320,7 +308,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     );
 };
 
-// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {

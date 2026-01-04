@@ -1,6 +1,8 @@
 package be.kdg.ip3.arc.chat.exceptions;
 
-public class ChatMessageNotFoundException extends RuntimeException {
+import be.kdg.ip3.arc.shared.exception.NotFoundException;
+
+public class ChatMessageNotFoundException extends NotFoundException {
     
     public ChatMessageNotFoundException(String message) {
         super(message);

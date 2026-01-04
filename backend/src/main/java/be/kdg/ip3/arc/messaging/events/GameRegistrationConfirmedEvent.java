@@ -1,7 +1,6 @@
 package be.kdg.ip3.arc.messaging.events;
 
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 

@@ -15,10 +15,7 @@ export const shopApi = {
     },
 
     getLibrary: async () => {
-        console.log('[shopApi] Fetching library...');
-        const result = await apiCall<LibraryGame[]>('/shop/library');
-        console.log('[shopApi] Library response:', result);
-        return result;
+        return await apiCall<LibraryGame[]>('/shop/library');
     },
 
     checkOwnership: (gameId: string) => {

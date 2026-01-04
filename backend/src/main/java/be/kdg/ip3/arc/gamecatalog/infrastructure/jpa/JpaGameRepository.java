@@ -11,8 +11,6 @@ import java.util.Optional;
 
 @Repository
 public interface JpaGameRepository extends JpaRepository<JpaGameEntity, String> {
-    Optional<JpaGameEntity> findByName(String name);
-
     Optional<JpaGameEntity> findByNameIgnoreCase(String name);
 
     List<JpaGameEntity> findByStatus(GameStatus status);

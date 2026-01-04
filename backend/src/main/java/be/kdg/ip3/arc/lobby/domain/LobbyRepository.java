@@ -41,8 +41,4 @@ public interface LobbyRepository {
     long countDrawsByProfileIdAndGameId(ProfileId profileId, GameId gameId);
 
     List<GameId> findDistinctGameIdsByProfileId(ProfileId profileId);
-
-    long countCompletedGamesByProfileId(ProfileId profileId);
-
-    long countCompletedGamesByProfileIdAndGameId(ProfileId profileId, GameId gameId);
 }

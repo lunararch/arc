@@ -121,3 +121,21 @@ logging:
     org.springframework.orm.jpa: WARN
     org.springframework.security: WARN
     org.springframework.web: WARN
+
+# OpenAPI / Swagger configuration
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    doc-expansion: none
+    display-request-duration: true
+    filter: true
+  show-actuator: false
+  default-produces-media-type: application/json
+  packages-to-scan: be.kdg.ip3.arc
+  paths-to-match: /api/**

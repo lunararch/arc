@@ -25,7 +25,7 @@ export function AdminCreditsPanel() {
                 severity: 'success',
             });
             queryClient.invalidateQueries({queryKey: ['wallet']});
-        } catch (error) {
+        } catch {
             setSnackbar({
                 open: true,
                 message: 'Failed to grant credits',

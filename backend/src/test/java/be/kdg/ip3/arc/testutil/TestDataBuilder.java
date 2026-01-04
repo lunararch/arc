@@ -1,18 +1,24 @@
 package be.kdg.ip3.arc.testutil;
 
 import be.kdg.ip3.arc.achievement.domain.Achievement;
+import be.kdg.ip3.arc.chat.domain.ChatMessage;
+import be.kdg.ip3.arc.chat.domain.ChatRoom;
+import be.kdg.ip3.arc.chat.domain.ChatRoomType;
+import be.kdg.ip3.arc.chat.shared.ChatRoomId;
+import be.kdg.ip3.arc.friendList.domain.Friendship;
+import be.kdg.ip3.arc.friendList.shared.FriendshipId;
 import be.kdg.ip3.arc.gamecatalog.domain.AchievementDefinition;
 import be.kdg.ip3.arc.gamecatalog.domain.Game;
 import be.kdg.ip3.arc.gamecatalog.shared.GameId;
 import be.kdg.ip3.arc.lobby.domain.Lobby;
+import be.kdg.ip3.arc.lobby.shared.LobbyId;
 import be.kdg.ip3.arc.profile.domain.Profile;
 import be.kdg.ip3.arc.profile.shared.ProfileId;
 import be.kdg.ip3.arc.shared.ArcDateTime;
+import be.kdg.ip3.arc.shop.domain.GamePurchase;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class TestDataBuilder {
 
@@ -257,6 +263,176 @@ public class TestDataBuilder {
         }
     }
 
+    // GamePurchase Builders
+
+    public static GamePurchaseBuilder aGamePurchase() {
+        return new GamePurchaseBuilder();
+    }
+
+    public static class GamePurchaseBuilder {
+        private ProfileId profileId = ProfileId.generate();
+        private GameId gameId = GameId.generate();
+        private java.math.BigDecimal amount = new java.math.BigDecimal("9.99");
+        private String currency = "EUR";
+        private String stripeSessionId = "cs_test_" + java.util.UUID.randomUUID();
+
+        public GamePurchaseBuilder withProfileId(ProfileId profileId) {
+            this.profileId = profileId;
+            return this;
+        }
+
+        public GamePurchaseBuilder withGameId(GameId gameId) {
+            this.gameId = gameId;
+            return this;
+        }
+
+        public GamePurchaseBuilder withAmount(java.math.BigDecimal amount) {
+            this.amount = amount;
+            return this;
+        }
+
+        public GamePurchaseBuilder withCurrency(String currency) {
+            this.currency = currency;
+            return this;
+        }
+
+        public GamePurchaseBuilder withStripeSessionId(String stripeSessionId) {
+            this.stripeSessionId = stripeSessionId;
+            return this;
+        }
+
+        public GamePurchase build() {
+            return GamePurchase.create(profileId, gameId, amount, currency, stripeSessionId);
+        }
+
+        public GamePurchase buildCompleted() {
+            var purchase = build();
+            purchase.complete("pi_test_" + java.util.UUID.randomUUID());
+            return purchase;
+        }
+    }
+
+    // Friendship Builders
+
+    public static FriendshipBuilder aFriendship() {
+        return new FriendshipBuilder();
+    }
+
+    public static class FriendshipBuilder {
+        private ProfileId requesterId = ProfileId.generate();
+        private ProfileId addresseeId = ProfileId.generate();
+
+        public FriendshipBuilder withRequesterId(ProfileId requesterId) {
+            this.requesterId = requesterId;
+            return this;
+        }
+
+        public FriendshipBuilder withAddresseeId(ProfileId addresseeId) {
+            this.addresseeId = addresseeId;
+            return this;
+        }
+
+        public Friendship build() {
+            return Friendship.createRequest(requesterId, addresseeId);
+        }
+
+        public Friendship buildAccepted() {
+            var friendship = build();
+            friendship.accept(addresseeId);
+            return friendship;
+        }
+
+        public Friendship buildBlocked() {
+            return Friendship.createBlock(
+                    FriendshipId.generate(), requesterId, addresseeId);
+        }
+    }
+
+    // ChatRoom Builders
+
+    public static ChatRoomBuilder aChatRoom() {
+        return new ChatRoomBuilder();
+    }
+
+    public static class ChatRoomBuilder {
+        private String name = "Test Chat Room";
+        private ChatRoomType type = ChatRoomType.GROUP;
+        private LobbyId gameSessionId = null;
+        private Set<ProfileId> participantIds = new HashSet<>(
+                Set.of(ProfileId.generate(), ProfileId.generate()));
+
+        public ChatRoomBuilder withName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public ChatRoomBuilder asGameChat(LobbyId gameSessionId) {
+            this.type = ChatRoomType.GAME;
+            this.gameSessionId = gameSessionId;
+            return this;
+        }
+
+        public ChatRoomBuilder asDirectChat() {
+            this.type = ChatRoomType.DIRECT;
+            this.participantIds = new HashSet<>(Set.of(ProfileId.generate(), ProfileId.generate()));
+            return this;
+        }
+
+        public ChatRoomBuilder asGroupChat() {
+            this.type = ChatRoomType.GROUP;
+            return this;
+        }
+
+        public ChatRoomBuilder withParticipants(Set<ProfileId> participantIds) {
+            this.participantIds = new HashSet<>(participantIds);
+            return this;
+        }
+
+        public ChatRoom build() {
+            if (type == ChatRoomType.GAME && gameSessionId == null) {
+                gameSessionId = LobbyId.generate();
+            }
+            return new ChatRoom(name, type, gameSessionId, participantIds);
+        }
+    }
+
+    // ChatMessage Builders
+
+    public static ChatMessageBuilder aChatMessage() {
+        return new ChatMessageBuilder();
+    }
+
+    public static class ChatMessageBuilder {
+        private ChatRoomId chatRoomId = ChatRoomId.generate();
+        private ProfileId senderId = ProfileId.generate();
+        private String senderUsername = "testuser";
+        private String content = "Test message content";
+
+        public ChatMessageBuilder withChatRoomId(ChatRoomId chatRoomId) {
+            this.chatRoomId = chatRoomId;
+            return this;
+        }
+
+        public ChatMessageBuilder withSenderId(ProfileId senderId) {
+            this.senderId = senderId;
+            return this;
+        }
+
+        public ChatMessageBuilder withSenderUsername(String senderUsername) {
+            this.senderUsername = senderUsername;
+            return this;
+        }
+
+        public ChatMessageBuilder withContent(String content) {
+            this.content = content;
+            return this;
+        }
+
+        public ChatMessage build() {
+            return new ChatMessage(chatRoomId, senderId, senderUsername, content);
+        }
+    }
+
     // ProfileId Helpers
 
     public static ProfileId aProfileId() {
@@ -269,5 +445,13 @@ public class TestDataBuilder {
 
     public static GameId aGameId() {
         return GameId.generate();
+    }
+
+    public static LobbyId aLobbyId() {
+        return LobbyId.generate();
+    }
+
+    public static ChatRoomId aChatRoomId() {
+        return ChatRoomId.generate();
     }
 }

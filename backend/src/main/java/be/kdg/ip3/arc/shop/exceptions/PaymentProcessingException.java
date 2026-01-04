@@ -1,11 +1,9 @@
 package be.kdg.ip3.arc.shop.exceptions;
 
-public class PaymentProcessingException extends RuntimeException {
-    public PaymentProcessingException(String message) {
-        super(message);
-    }
+import be.kdg.ip3.arc.shared.exception.BadRequestException;
 
-    public PaymentProcessingException(String message, Throwable cause) {
-        super(message, cause);
+public class PaymentProcessingException extends BadRequestException {
+    public PaymentProcessingException(String message) {
+        super(message, "PAYMENT_PROCESSING_ERROR");
     }
 }
